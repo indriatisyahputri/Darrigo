@@ -590,10 +590,10 @@ export function IllustratedTripMap({
 
   // Subtle styling color per layer
   const layerColors = {
-    station: { ring: '#2b1b12', pill: '#2b1b12', text: '#fffcf7' },
-    destinations: { ring: '#3e6247', pill: '#fffcf7', selectedBg: '#3e6247' },
-    hotels: { ring: '#a97b1e', pill: '#faf1dc', selectedBg: '#8c6313' },
-    dining: { ring: '#9a5a2a', pill: '#f9ecdf', selectedBg: '#9a5a2a' },
+    station: { ring: '#172620', pill: '#172620', text: '#fffdf8' },
+    destinations: { ring: '#2b6e52', pill: '#fffdf8', selectedBg: '#2b6e52' },
+    hotels: { ring: '#b88b2a', pill: '#f9f1de', selectedBg: '#926b17' },
+    dining: { ring: '#c46b2f', pill: '#faeee3', selectedBg: '#c46b2f' },
   };
 
   const compactPins = layer === 'all';
@@ -601,15 +601,15 @@ export function IllustratedTripMap({
   return (
     <div className="space-y-3">
       {/* ONE Single Clean Compact Toolbar above the Map */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d8c7ae] bg-[#fffcf7] px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ccd3cb] bg-[#fffdf8] px-3 py-2">
         {/* Left: Simple Layer Toggle */}
         <div className="inline-flex items-center gap-1" role="tablist" aria-label="Filter layer peta">
           {(
             [
-              ['all', 'Semua', Layers, '#563522'],
-              ['destinations', 'Wisata', MapPin, '#3e6247'],
-              ['hotels', 'Hotel', BedDouble, '#8c6313'],
-              ['dining', 'Makan', Utensils, '#9a5a2a'],
+              ['all', 'Semua', Layers, '#1f4739'],
+              ['destinations', 'Wisata', MapPin, '#2b6e52'],
+              ['hotels', 'Hotel', BedDouble, '#926b17'],
+              ['dining', 'Makan', Utensils, '#c46b2f'],
             ] as const
           ).map(([key, lbl, Icon, activeBg]) => {
             const active = layer === key;
@@ -625,7 +625,7 @@ export function IllustratedTripMap({
                   if (key !== 'all') setCatalogTab(key);
                 }}
                 className={`inline-flex cursor-pointer items-center gap-1 rounded px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                  active ? 'text-white' : 'text-[#543d2d] hover:bg-[#f4ece0]'
+                  active ? 'text-white' : 'text-[#3c4e46] hover:bg-[#f3f1e9]'
                 }`}
                 style={active ? { backgroundColor: activeBg } : undefined}
               >
@@ -639,7 +639,7 @@ export function IllustratedTripMap({
         {/* Right: Compact Dropdowns (Area + Hari + Malam + Kamar) */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isJogja && (
-            <label className="inline-flex items-center gap-1.5 text-[#6b5847]">
+            <label className="inline-flex items-center gap-1.5 text-[#5a6b63]">
               <span className="font-semibold">Area:</span>
               <select
                 value={mapScope}
@@ -647,7 +647,7 @@ export function IllustratedTripMap({
                   setMapScope(e.target.value as MapScope);
                   setHovered(null);
                 }}
-                className="num-tabular cursor-pointer rounded border border-[#d8c7ae] bg-[#faf5ea] px-2 py-1 text-xs font-bold text-[#2b1b12]"
+                className="num-tabular cursor-pointer rounded border border-[#ccd3cb] bg-[#f6f4ec] px-2 py-1 text-xs font-bold text-[#172620]"
               >
                 <option value="populer">Populer ({POPULAR_JOGJA_IDS.size})</option>
                 <option value="pusat">Pusat ({destinations.filter((d) => d.zone === 'pusat').length})</option>
@@ -665,7 +665,7 @@ export function IllustratedTripMap({
               <select
                 value={activeDay}
                 onChange={(e) => onChangeActiveDay(Number(e.target.value))}
-                className="num-tabular cursor-pointer rounded border border-[#9fb592] bg-[#e6efe2] px-2 py-1 text-xs font-bold text-[#2b4732]"
+                className="num-tabular cursor-pointer rounded border border-[#9fb592] bg-[#e3efe9] px-2 py-1 text-xs font-bold text-[#2b4732]"
               >
                 {Array.from({ length: daysCount }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>
@@ -678,12 +678,12 @@ export function IllustratedTripMap({
 
           {nightsCount > 0 && (layer === 'all' || layer === 'hotels') && (
             <>
-              <label className="inline-flex items-center gap-1.5 text-[#5c3f06]">
+              <label className="inline-flex items-center gap-1.5 text-[#5a410b]">
                 <span className="font-semibold">Hotel:</span>
                 <select
                   value={activeNight}
                   onChange={(e) => onChangeActiveNight(Number(e.target.value))}
-                  className="num-tabular cursor-pointer rounded border border-[#c9a34c] bg-[#faf1dc] px-2 py-1 text-xs font-bold text-[#5c3f06]"
+                  className="num-tabular cursor-pointer rounded border border-[#cbb06c] bg-[#f9f1de] px-2 py-1 text-xs font-bold text-[#5a410b]"
                 >
                   {Array.from({ length: nightsCount }, (_, i) => i + 1).map((n) => {
                     const assigned = hotelNights.find((hn) => hn.nightNumber === n);
@@ -702,7 +702,7 @@ export function IllustratedTripMap({
               <select
                 value={hotelRooms}
                 onChange={(e) => onChangeHotelRooms(Number(e.target.value))}
-                className="num-tabular cursor-pointer rounded border border-[#d8c7ae] bg-[#faf5ea] px-2 py-1 text-xs font-bold text-[#2b1b12]"
+                className="num-tabular cursor-pointer rounded border border-[#ccd3cb] bg-[#f6f4ec] px-2 py-1 text-xs font-bold text-[#172620]"
                 aria-label="Jumlah kamar hotel"
               >
                 {[1, 2, 3, 4, 5].map((r) => (
@@ -716,7 +716,7 @@ export function IllustratedTripMap({
                 <button
                   type="button"
                   onClick={() => onApplyHotelAllNights(activeNightEntry.hotelId)}
-                  className="cursor-pointer rounded border border-[#8c6313] bg-[#fffcf7] px-2 py-1 text-[11px] font-bold text-[#5c3f06] hover:bg-[#faf1dc]"
+                  className="cursor-pointer rounded border border-[#926b17] bg-[#fffdf8] px-2 py-1 text-[11px] font-bold text-[#5a410b] hover:bg-[#f9f1de]"
                   title={`Pakai hotel Malam ${activeNight} untuk seluruh ${nightsCount} malam`}
                 >
                   Semua mlm
@@ -751,8 +751,8 @@ export function IllustratedTripMap({
             aria-pressed={measureMode}
             className={`inline-flex cursor-pointer items-center gap-1 rounded px-2.5 py-1 text-xs font-bold transition-colors ${
               measureMode
-                ? 'bg-[#9a5a2a] text-white'
-                : 'border border-[#c9a34c] bg-[#faf1dc] text-[#5c3f06] hover:bg-[#f2e2bf]'
+                ? 'bg-[#c46b2f] text-white'
+                : 'border border-[#cbb06c] bg-[#f9f1de] text-[#5a410b] hover:bg-[#f2e6cf]'
             }`}
             title="Klik dua titik di peta untuk estimasi jarak (km) & waktu tempuh"
           >
@@ -764,14 +764,14 @@ export function IllustratedTripMap({
 
       {/* Inline A -> B Distance Estimator Strip (only shown when Ukur A->B mode is active) */}
       {measureMode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-[#9a5a2a] bg-[#faf1dc] px-3.5 py-2.5 text-xs text-[#2b1b12]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-[#c46b2f] bg-[#f9f1de] px-3.5 py-2.5 text-xs text-[#172620]">
           {!pointA ? (
-            <p className="font-semibold text-[#5c3f06]">
+            <p className="font-semibold text-[#5a410b]">
               Mode Ukur Jarak aktif — klik <strong>Titik A</strong> (stasiun, wisata, hotel, atau tempat makan) di peta.
             </p>
           ) : !pointB ? (
-            <p className="font-semibold text-[#5c3f06]">
-              <span className="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#563522] text-[10px] font-extrabold text-white">
+            <p className="font-semibold text-[#5a410b]">
+              <span className="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#1f4739] text-[10px] font-extrabold text-white">
                 A
               </span>
               <strong>{pointA.label}</strong> — sekarang klik <strong>Titik B</strong> di peta untuk melihat estimasi km &amp; menit.
@@ -779,28 +779,28 @@ export function IllustratedTripMap({
           ) : routeEstimate ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5 font-bold">
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#563522] text-[10px] text-white">
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#1f4739] text-[10px] text-white">
                   A
                 </span>
                 <span className="max-w-[160px] truncate">{pointA.shortLabel}</span>
-                <span className="text-[#9a5a2a]">→</span>
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#9a5a2a] text-[10px] text-white">
+                <span className="text-[#c46b2f]">→</span>
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#c46b2f] text-[10px] text-white">
                   B
                 </span>
                 <span className="max-w-[160px] truncate">{pointB.shortLabel}</span>
               </div>
 
               <div className="num-tabular flex flex-wrap items-center gap-2">
-                <span className="rounded bg-[#563522] px-2 py-0.5 font-extrabold text-[#fffcf7]">
+                <span className="rounded bg-[#1f4739] px-2 py-0.5 font-extrabold text-[#fffdf8]">
                   ±{formatKm(routeEstimate.distanceKm)}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded bg-[#fffcf7] px-2 py-0.5 font-bold text-[#3e6247] ring-1 ring-[#9fb592]">
+                <span className="inline-flex items-center gap-1 rounded bg-[#fffdf8] px-2 py-0.5 font-bold text-[#2b6e52] ring-1 ring-[#9fb592]">
                   <Car className="h-3 w-3" /> Mobil ±{formatTravelMin(routeEstimate.carMinutes)}
                 </span>
-                <span className="rounded bg-[#fffcf7] px-2 py-0.5 font-semibold text-[#543d2d] ring-1 ring-[#d8c7ae]">
+                <span className="rounded bg-[#fffdf8] px-2 py-0.5 font-semibold text-[#3c4e46] ring-1 ring-[#ccd3cb]">
                   Motor ±{formatTravelMin(routeEstimate.bikeMinutes)}
                 </span>
-                <span className="hidden text-[11px] text-[#6b5847] lg:inline">
+                <span className="hidden text-[11px] text-[#5a6b63] lg:inline">
                   ({routeEstimate.roadTypeLabel})
                 </span>
               </div>
@@ -817,7 +817,7 @@ export function IllustratedTripMap({
                     setPointA(pointB);
                     setPointB(tmp);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#c9a34c] bg-[#fffcf7] px-2 py-1 text-[11px] font-bold text-[#563522] hover:bg-white"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#cbb06c] bg-[#fffdf8] px-2 py-1 text-[11px] font-bold text-[#1f4739] hover:bg-white"
                   title="Tukar Titik A dan B"
                 >
                   <ArrowLeftRight className="h-3 w-3" /> Balik
@@ -827,7 +827,7 @@ export function IllustratedTripMap({
                     href={routeEstimate.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded bg-[#3e6247] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#2f4d36]"
+                    className="inline-flex items-center gap-1 rounded bg-[#2b6e52] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#1f533d]"
                   >
                     Google Maps <ExternalLink className="h-3 w-3" />
                   </a>
@@ -841,7 +841,7 @@ export function IllustratedTripMap({
                   setPointA(null);
                   setPointB(null);
                 }}
-                className="cursor-pointer rounded border border-[#d8c7ae] bg-[#fffcf7] px-2 py-1 text-[11px] font-bold text-[#543d2d] hover:bg-white"
+                className="cursor-pointer rounded border border-[#ccd3cb] bg-[#fffdf8] px-2 py-1 text-[11px] font-bold text-[#3c4e46] hover:bg-white"
               >
                 Reset
               </button>
@@ -853,7 +853,7 @@ export function IllustratedTripMap({
                 setPointA(null);
                 setPointB(null);
               }}
-              className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-[#563522] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#3f2617]"
+              className="inline-flex cursor-pointer items-center gap-0.5 rounded bg-[#1f4739] px-2 py-1 text-[11px] font-bold text-white hover:bg-[#16342a]"
             >
               <X className="h-3 w-3" /> Selesai
             </button>
@@ -862,15 +862,15 @@ export function IllustratedTripMap({
       )}
 
       {/* The Illustrated Parchment Map Container */}
-      <div className="relative overflow-hidden rounded-lg border-2 border-[#cbb492] bg-[#faf3e3] shadow-[0_8px_24px_rgba(78,50,32,0.08)]">
+      <div className="relative overflow-hidden rounded-lg border-2 border-[#adbab0] bg-[#f5f2e8] shadow-[0_8px_24px_rgba(31,71,57,0.08)]">
         <div className="relative z-10 px-4 pt-5 text-center sm:pt-6">
-          <h3 className="text-lg font-extrabold tracking-[0.04em] text-[#2b1b12] sm:text-2xl">
+          <h3 className="text-lg font-extrabold tracking-[0.04em] text-[#172620] sm:text-2xl">
             {mapTitle}
           </h3>
-          <p className="mt-0.5 text-xs font-bold tracking-[0.08em] text-[#5c4330] sm:text-sm">
+          <p className="mt-0.5 text-xs font-bold tracking-[0.08em] text-[#42554d] sm:text-sm">
             {mapSubtitle}
           </p>
-          <p className="mt-1 text-[10px] font-semibold text-[#7d451b] md:hidden">
+          <p className="mt-1 text-[10px] font-semibold text-[#9a4f1c] md:hidden">
             Geser peta ke kanan/kiri untuk melihat seluruh area di layar HP
           </p>
         </div>
@@ -909,7 +909,7 @@ export function IllustratedTripMap({
                   <path
                     d={`M ${visibleA.x} ${visibleA.y} Q ${cx} ${cy} ${visibleB.x} ${visibleB.y}`}
                     fill="none"
-                    stroke="#fffcf7"
+                    stroke="#fffdf8"
                     strokeWidth="1.25"
                     strokeLinecap="round"
                     strokeOpacity="0.95"
@@ -917,14 +917,14 @@ export function IllustratedTripMap({
                   <path
                     d={`M ${visibleA.x} ${visibleA.y} Q ${cx} ${cy} ${visibleB.x} ${visibleB.y}`}
                     fill="none"
-                    stroke="#9a5a2a"
+                    stroke="#c46b2f"
                     strokeWidth="0.72"
                     strokeDasharray="1.8 1.2"
                     strokeLinecap="round"
                   />
                 </svg>
                 <div
-                  className="num-tabular pointer-events-none absolute z-[38] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border-2 border-[#fffcf7] bg-[#563522] px-2.5 py-1 text-[11px] font-extrabold text-[#fffcf7] shadow-lg"
+                  className="num-tabular pointer-events-none absolute z-[38] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border-2 border-[#fffdf8] bg-[#1f4739] px-2.5 py-1 text-[11px] font-extrabold text-[#fffdf8] shadow-lg"
                   style={{ left: `${pillX}%`, top: `${pillY}%` }}
                 >
                   ±{formatKm(routeEstimate.distanceKm)} · ±{formatTravelMin(routeEstimate.carMinutes)}
@@ -940,7 +940,7 @@ export function IllustratedTripMap({
               style={{ left: '14%', top: '20%' }}
             >
               <MapLandmarkArt kind="tugu" className="mx-auto h-10 w-10 drop-shadow-sm" />
-              <span className="mt-0.5 inline-block rounded bg-[#fffcf7]/95 px-1.5 py-0.5 text-[9px] font-bold text-[#4e3220] ring-1 ring-[#cbb596]">
+              <span className="mt-0.5 inline-block rounded bg-[#fffdf8]/95 px-1.5 py-0.5 text-[9px] font-bold text-[#1f4739] ring-1 ring-[#c6c1b1]">
                 Tugu Jogja
               </span>
             </div>
@@ -958,16 +958,16 @@ export function IllustratedTripMap({
                 : 'h-11 w-11 sm:h-12 sm:w-12';
 
             const pillStyle = isStation
-              ? 'bg-[#2b1b12] text-[#fffcf7] ring-2 ring-[#fffcf7]'
+              ? 'bg-[#172620] text-[#fffdf8] ring-2 ring-[#fffdf8]'
               : isSelected
                 ? 'text-white'
                 : isHovered
-                  ? 'bg-[#563522] text-[#fffcf7]'
+                  ? 'bg-[#1f4739] text-[#fffdf8]'
                   : item.layer === 'hotels'
-                    ? 'bg-[#faf1dc]/95 text-[#5c3f06] ring-1 ring-[#c9a34c]'
+                    ? 'bg-[#f9f1de]/95 text-[#5a410b] ring-1 ring-[#cbb06c]'
                     : item.layer === 'dining'
-                      ? 'bg-[#f9ecdf]/95 text-[#663612] ring-1 ring-[#c99265]'
-                      : 'bg-[#fffcf7]/95 text-[#2b1b12] ring-1 ring-[#b7c7a9]';
+                      ? 'bg-[#faeee3]/95 text-[#7e4016] ring-1 ring-[#c99265]'
+                      : 'bg-[#fffdf8]/95 text-[#172620] ring-1 ring-[#b7c7a9]';
 
             const selectedPillBg =
               item.layer === 'hotels'
@@ -978,12 +978,12 @@ export function IllustratedTripMap({
 
             const ringColor =
               item.layer === 'station'
-                ? '#2b1b12'
+                ? '#172620'
                 : item.layer === 'hotels'
-                  ? '#a97b1e'
+                  ? '#b88b2a'
                   : item.layer === 'dining'
-                    ? '#9a5a2a'
-                    : '#3e6247';
+                    ? '#c46b2f'
+                    : '#2b6e52';
 
             return (
               <div
@@ -1016,12 +1016,12 @@ export function IllustratedTripMap({
                   <div
                     className={`relative flex items-center justify-center rounded-full p-0.5 transition-all duration-150 ${
                       isStation
-                        ? 'bg-[#efe0c6] ring-2 ring-[#2b1b12] shadow-[0_4px_12px_rgba(43,27,18,0.28)]'
+                        ? 'bg-[#e0ebe4] ring-2 ring-[#172620] shadow-[0_4px_12px_rgba(23,38,32,0.28)]'
                         : isSelected
-                          ? 'scale-105 bg-[#fffcf7] shadow-[0_4px_12px_rgba(43,27,18,0.28)]'
+                          ? 'scale-105 bg-[#fffdf8] shadow-[0_4px_12px_rgba(23,38,32,0.28)]'
                           : isHovered
-                            ? 'scale-110 bg-[#fffcf7] shadow-[0_6px_16px_rgba(43,27,18,0.25)]'
-                            : 'bg-[#fffcf7]/90 shadow-[0_2px_6px_rgba(78,50,32,0.12)] hover:scale-105'
+                            ? 'scale-110 bg-[#fffdf8] shadow-[0_6px_16px_rgba(23,38,32,0.25)]'
+                            : 'bg-[#fffdf8]/90 shadow-[0_2px_6px_rgba(31,71,57,0.12)] hover:scale-105'
                     }`}
                     style={
                       !isStation
@@ -1031,18 +1031,18 @@ export function IllustratedTripMap({
                   >
                     <MapLandmarkArt kind={item.artKind} className={artSize} />
                     {pointA?.id === item.id && (
-                      <span className="absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#563522] text-[10px] font-extrabold text-white ring-2 ring-[#fffcf7]">
+                      <span className="absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#1f4739] text-[10px] font-extrabold text-white ring-2 ring-[#fffdf8]">
                         A
                       </span>
                     )}
                     {pointB?.id === item.id && (
-                      <span className="absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#9a5a2a] text-[10px] font-extrabold text-white ring-2 ring-[#fffcf7]">
+                      <span className="absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#c46b2f] text-[10px] font-extrabold text-white ring-2 ring-[#fffdf8]">
                         B
                       </span>
                     )}
                     {isSelected && (
                       <span
-                        className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full text-white ring-2 ring-[#faf3e3] sm:h-5 sm:w-5"
+                        className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full text-white ring-2 ring-[#f5f2e8] sm:h-5 sm:w-5"
                         style={{ backgroundColor: selectedPillBg }}
                       >
                         <Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" strokeWidth={3} />
@@ -1072,7 +1072,7 @@ export function IllustratedTripMap({
           {/* Floating Hover Card */}
           {hovered && (
             <div
-              className="animate-popover pointer-events-none absolute z-[60] w-72 overflow-hidden rounded-lg border border-[#bca483] bg-[#fffcf7] shadow-[0_14px_32px_rgba(43,27,18,0.24)] sm:w-80"
+              className="animate-popover pointer-events-none absolute z-[60] w-72 overflow-hidden rounded-lg border border-[#9fb0a5] bg-[#fffdf8] shadow-[0_14px_32px_rgba(23,38,32,0.24)] sm:w-80"
               style={{
                 left: hovered.x > 55 ? undefined : `min(${Math.max(2, hovered.x + 5)}%, calc(100% - 332px))`,
                 right: hovered.x > 55 ? `max(12px, calc(${100 - hovered.x}% + 22px))` : undefined,
@@ -1081,54 +1081,54 @@ export function IllustratedTripMap({
               }}
             >
               {hovered.imageUrl ? (
-                <div className="relative h-28 w-full bg-[#ebe0cf]">
+                <div className="relative h-28 w-full bg-[#e3e8e2]">
                   <img src={hovered.imageUrl} alt={hovered.label} className="h-full w-full object-cover" />
-                  <span className="absolute left-2 top-2 rounded bg-[#2b1b12]/85 px-2 py-0.5 text-[10px] font-semibold text-[#fffcf7]">
+                  <span className="absolute left-2 top-2 rounded bg-[#172620]/85 px-2 py-0.5 text-[10px] font-semibold text-[#fffdf8]">
                     {hovered.category}
                   </span>
-                  <span className="num-tabular absolute bottom-2 right-2 rounded bg-[#fffcf7]/95 px-2 py-0.5 text-xs font-extrabold text-[#563522]">
+                  <span className="num-tabular absolute bottom-2 right-2 rounded bg-[#fffdf8]/95 px-2 py-0.5 text-xs font-extrabold text-[#1f4739]">
                     {hovered.priceLabel}
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center justify-between border-b border-[#e8dac5] bg-[#2b1b12] px-3 py-2.5 text-[#fffcf7]">
+                <div className="flex items-center justify-between border-b border-[#dde3dc] bg-[#172620] px-3 py-2.5 text-[#fffdf8]">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold">
                     <TrainFront className="h-4 w-4" /> {hovered.category}
                   </span>
-                  <span className="num-tabular text-xs font-bold text-[#f3d1a1]">{hovered.priceLabel}</span>
+                  <span className="num-tabular text-xs font-bold text-[#f4d5a6]">{hovered.priceLabel}</span>
                 </div>
               )}
 
               <div className="p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-bold leading-snug text-[#2b1b12]">{hovered.label}</h4>
+                  <h4 className="text-sm font-bold leading-snug text-[#172620]">{hovered.label}</h4>
                   {isSelectedItem(hovered) && (
-                    <span className="shrink-0 rounded bg-[#e6efe2] px-1.5 py-0.5 text-[10px] font-bold text-[#3e6247]">
+                    <span className="shrink-0 rounded bg-[#e3efe9] px-1.5 py-0.5 text-[10px] font-bold text-[#2b6e52]">
                       Dipilih
                     </span>
                   )}
                 </div>
 
                 {hovered.priceSub && (
-                  <p className="num-tabular mt-0.5 text-[11px] font-medium text-[#7d451b]">{hovered.priceSub}</p>
+                  <p className="num-tabular mt-0.5 text-[11px] font-medium text-[#9a4f1c]">{hovered.priceSub}</p>
                 )}
 
-                <div className="mt-2 flex items-start gap-1.5 text-[11px] text-[#543d2d]">
+                <div className="mt-2 flex items-start gap-1.5 text-[11px] text-[#3c4e46]">
                   {hovered.layer === 'hotels' ? (
                     <Star className="mt-0.5 h-3 w-3 shrink-0 fill-[#b88628] text-[#b88628]" />
                   ) : hovered.layer === 'dining' ? (
-                    <Utensils className="mt-0.5 h-3 w-3 shrink-0 text-[#9a5a2a]" />
+                    <Utensils className="mt-0.5 h-3 w-3 shrink-0 text-[#c46b2f]" />
                   ) : hovered.layer === 'station' ? (
-                    <TrainFront className="mt-0.5 h-3 w-3 shrink-0 text-[#2b1b12]" />
+                    <TrainFront className="mt-0.5 h-3 w-3 shrink-0 text-[#172620]" />
                   ) : (
-                    <Clock className="mt-0.5 h-3 w-3 shrink-0 text-[#3e6247]" />
+                    <Clock className="mt-0.5 h-3 w-3 shrink-0 text-[#2b6e52]" />
                   )}
                   <span className="line-clamp-2">{hovered.extraLine}</span>
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap gap-1">
                   {hovered.badges.map((b) => (
-                    <span key={b} className="rounded bg-[#f4ece0] px-1.5 py-0.5 text-[10px] font-medium text-[#543d2d]">
+                    <span key={b} className="rounded bg-[#f3f1e9] px-1.5 py-0.5 text-[10px] font-medium text-[#3c4e46]">
                       {b}
                     </span>
                   ))}
@@ -1143,7 +1143,7 @@ export function IllustratedTripMap({
                   );
                   if (!est) return null;
                   return (
-                    <p className="num-tabular mt-2 flex items-center gap-1.5 rounded bg-[#faf1dc] px-2 py-1 text-[10px] font-bold text-[#5c3f06]">
+                    <p className="num-tabular mt-2 flex items-center gap-1.5 rounded bg-[#f9f1de] px-2 py-1 text-[10px] font-bold text-[#5a410b]">
                       <Route className="h-3 w-3 shrink-0" />
                       <span>
                         {measureMode && pointA
@@ -1156,7 +1156,7 @@ export function IllustratedTripMap({
                 })()}
 
                 {hovered.layer !== 'station' && (
-                  <p className="mt-2.5 border-t border-[#e8dac5] pt-2 text-[10px] font-bold text-[#563522]">
+                  <p className="mt-2.5 border-t border-[#dde3dc] pt-2 text-[10px] font-bold text-[#1f4739]">
                     {measureMode
                       ? !pointA
                         ? 'Klik untuk jadikan Titik A (titik awal ukur)'
@@ -1181,20 +1181,20 @@ export function IllustratedTripMap({
           )}
 
           {/* Unified Mini Legend bottom-left */}
-          <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-md border border-[#d8c7ae] bg-[#fffcf7]/95 px-3 py-2 text-[10px] text-[#543d2d] shadow-sm sm:block">
-            <p className="font-bold text-[#2b1b12]">Keterangan Layer</p>
+          <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-md border border-[#ccd3cb] bg-[#fffdf8]/95 px-3 py-2 text-[10px] text-[#3c4e46] shadow-sm sm:block">
+            <p className="font-bold text-[#172620]">Keterangan Layer</p>
             <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2b1b12]" /> Stasiun (Titik Awal)
+                <span className="h-2.5 w-2.5 rounded-full bg-[#172620]" /> Stasiun (Titik Awal)
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#3e6247]" /> Destinasi Wisata
+                <span className="h-2.5 w-2.5 rounded-full bg-[#2b6e52]" /> Destinasi Wisata
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#a97b1e]" /> Hotel Keluarga
+                <span className="h-2.5 w-2.5 rounded-full bg-[#b88b2a]" /> Hotel Keluarga
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#9a5a2a]" /> Tempat Makan
+                <span className="h-2.5 w-2.5 rounded-full bg-[#c46b2f]" /> Tempat Makan
               </span>
             </div>
           </div>
@@ -1203,19 +1203,19 @@ export function IllustratedTripMap({
       </div>
 
       {/* Combined Selected Tray */}
-      <div className="rounded-lg border border-[#d8c7ae] bg-[#fffcf7] p-4">
+      <div className="rounded-lg border border-[#ccd3cb] bg-[#fffdf8] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-[#2b1b12]">
-            <Layers className="h-4 w-4 text-[#9a5a2a]" />
+          <p className="flex items-center gap-1.5 text-sm font-bold text-[#172620]">
+            <Layers className="h-4 w-4 text-[#c46b2f]" />
             Semua Pilihan dari Peta ({chosenSummary.length})
           </p>
-          <span className="text-xs text-[#725947]">
+          <span className="text-xs text-[#5d6e66]">
             Klik tanda × untuk batalkan · ikon pensil untuk ubah harga
           </span>
         </div>
 
         {chosenSummary.length === 0 ? (
-          <p className="mt-2 text-xs italic text-[#725947]">
+          <p className="mt-2 text-xs italic text-[#5d6e66]">
             Belum ada yang dipilih. Arahkan kursor ke ikon di peta untuk melihat HTM/harga &amp; fasilitas, lalu klik untuk memilih.
           </p>
         ) : (
@@ -1223,28 +1223,28 @@ export function IllustratedTripMap({
             {chosenSummary.map(({ item, badge, itemId, assignedDay }) => (
               <div
                 key={`${item.layer}:${item.id}`}
-                className="inline-flex items-center gap-2 rounded-md border border-[#c8b698] bg-[#f4ece0] px-2.5 py-1.5 text-xs"
+                className="inline-flex items-center gap-2 rounded-md border border-[#b8c3b9] bg-[#f3f1e9] px-2.5 py-1.5 text-xs"
               >
                 <span
                   className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
                   style={{
                     backgroundColor:
                       item.layer === 'hotels'
-                        ? '#8c6313'
+                        ? '#926b17'
                         : item.layer === 'dining'
-                          ? '#9a5a2a'
-                          : '#3e6247',
+                          ? '#c46b2f'
+                          : '#2b6e52',
                   }}
                 >
                   {badge}
                 </span>
-                <span className="font-semibold text-[#2b1b12]">{item.shortLabel}</span>
-                <span className="num-tabular text-[#7d451b]">{item.priceLabel}</span>
+                <span className="font-semibold text-[#172620]">{item.shortLabel}</span>
+                <span className="num-tabular text-[#9a4f1c]">{item.priceLabel}</span>
                 {itemId && assignedDay !== undefined && (
                   <select
                     value={assignedDay}
                     onChange={(e) => onMoveStopDay(itemId, Number(e.target.value))}
-                    className="cursor-pointer rounded border border-[#c8b698] bg-white px-1 py-0.5 text-[10px] font-bold text-[#2b1b12]"
+                    className="cursor-pointer rounded border border-[#b8c3b9] bg-white px-1 py-0.5 text-[10px] font-bold text-[#172620]"
                     aria-label={`Pindah hari untuk ${item.label}`}
                   >
                     {Array.from({ length: daysCount }, (_, i) => i + 1).map((d) => (
@@ -1258,7 +1258,7 @@ export function IllustratedTripMap({
                   <button
                     type="button"
                     onClick={() => onEditItem(item)}
-                    className="cursor-pointer rounded p-0.5 text-[#563522] hover:bg-[#e5d6c0]"
+                    className="cursor-pointer rounded p-0.5 text-[#1f4739] hover:bg-[#e5d6c0]"
                     title="Ubah harga"
                     aria-label={`Ubah harga ${item.label}`}
                   >
@@ -1305,8 +1305,8 @@ export function IllustratedTripMap({
         });
 
         return (
-          <section className="rounded-lg border border-[#d8c7ae] bg-[#fffcf7] p-4">
-            <div className="flex flex-col gap-3 border-b border-[#e8dac5] pb-3 lg:flex-row lg:items-center lg:justify-between">
+          <section className="rounded-lg border border-[#ccd3cb] bg-[#fffdf8] p-4">
+            <div className="flex flex-col gap-3 border-b border-[#dde3dc] pb-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Katalog lengkap">
                 <button
                   type="button"
@@ -1314,7 +1314,7 @@ export function IllustratedTripMap({
                   aria-selected={catalogTab === 'destinations'}
                   onClick={() => setCatalogTab('destinations')}
                   className={`cursor-pointer rounded px-3 py-1.5 text-xs font-bold transition-colors ${
-                    catalogTab === 'destinations' ? 'bg-[#3e6247] text-white' : 'bg-[#f4ece0] text-[#543d2d] hover:bg-[#e8dac5]'
+                    catalogTab === 'destinations' ? 'bg-[#2b6e52] text-white' : 'bg-[#f3f1e9] text-[#3c4e46] hover:bg-[#dde3dc]'
                   }`}
                 >
                   Destinasi ({destinations.length})
@@ -1325,7 +1325,7 @@ export function IllustratedTripMap({
                   aria-selected={catalogTab === 'hotels'}
                   onClick={() => setCatalogTab('hotels')}
                   className={`cursor-pointer rounded px-3 py-1.5 text-xs font-bold transition-colors ${
-                    catalogTab === 'hotels' ? 'bg-[#8c6313] text-white' : 'bg-[#faf1dc] text-[#5c3f06] hover:bg-[#f2e2bf]'
+                    catalogTab === 'hotels' ? 'bg-[#926b17] text-white' : 'bg-[#f9f1de] text-[#5a410b] hover:bg-[#f2e6cf]'
                   }`}
                 >
                   Hotel ({hotels.length})
@@ -1336,7 +1336,7 @@ export function IllustratedTripMap({
                   aria-selected={catalogTab === 'dining'}
                   onClick={() => setCatalogTab('dining')}
                   className={`cursor-pointer rounded px-3 py-1.5 text-xs font-bold transition-colors ${
-                    catalogTab === 'dining' ? 'bg-[#9a5a2a] text-white' : 'bg-[#f9ecdf] text-[#7d451b] hover:bg-[#efd7bf]'
+                    catalogTab === 'dining' ? 'bg-[#c46b2f] text-white' : 'bg-[#faeee3] text-[#9a4f1c] hover:bg-[#efd7bf]'
                   }`}
                 >
                   Tempat Makan ({diningSpots.length})
@@ -1345,7 +1345,7 @@ export function IllustratedTripMap({
 
               <div className="flex flex-wrap items-center gap-2">
                 <label className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#725947]" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5d6e66]" />
                   <input
                     type="search"
                     value={catalogSearch}
@@ -1357,13 +1357,13 @@ export function IllustratedTripMap({
                           ? 'Cari kuliner...'
                           : 'Cari wisata...'
                     }
-                    className="w-44 rounded border border-[#d8c7ae] bg-[#fffdf9] py-1.5 pl-8 pr-2.5 text-xs text-[#2b1b12]"
+                    className="w-44 rounded border border-[#ccd3cb] bg-[#fefdf9] py-1.5 pl-8 pr-2.5 text-xs text-[#172620]"
                   />
                 </label>
                 <select
                   value={catalogZone}
                   onChange={(e) => setCatalogZone(e.target.value)}
-                  className="cursor-pointer rounded border border-[#d8c7ae] bg-white px-2.5 py-1.5 text-xs font-medium text-[#2b1b12]"
+                  className="cursor-pointer rounded border border-[#ccd3cb] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172620]"
                   aria-label="Filter zona"
                 >
                   <option value="all">Semua Zona</option>
@@ -1377,7 +1377,7 @@ export function IllustratedTripMap({
                   <select
                     value={catalogCat}
                     onChange={(e) => setCatalogCat(e.target.value)}
-                    className="cursor-pointer rounded border border-[#d8c7ae] bg-white px-2.5 py-1.5 text-xs font-medium text-[#2b1b12]"
+                    className="cursor-pointer rounded border border-[#ccd3cb] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172620]"
                     aria-label="Filter kategori destinasi"
                   >
                     <option value="all">Semua Kategori</option>
@@ -1392,7 +1392,7 @@ export function IllustratedTripMap({
                   <select
                     value={hotelStarFilter}
                     onChange={(e) => setHotelStarFilter(e.target.value)}
-                    className="cursor-pointer rounded border border-[#c9a34c] bg-[#faf1dc] px-2.5 py-1.5 text-xs font-bold text-[#5c3f06]"
+                    className="cursor-pointer rounded border border-[#cbb06c] bg-[#f9f1de] px-2.5 py-1.5 text-xs font-bold text-[#5a410b]"
                     aria-label="Filter bintang hotel"
                   >
                     <option value="all">Semua Bintang</option>
@@ -1414,23 +1414,23 @@ export function IllustratedTripMap({
                       <div
                         key={d.id}
                         className={`flex gap-3 rounded-md border p-2.5 transition-colors ${
-                          meta ? 'border-[#3e6247] bg-[#e6efe2]/45' : 'border-[#e5d5bc] bg-[#faf5ea]'
+                          meta ? 'border-[#2b6e52] bg-[#e3efe9]/45' : 'border-[#d8dfd8] bg-[#f6f4ec]'
                         }`}
                       >
                         <img
                           src={d.imageUrl}
                           alt={d.name}
-                          className="h-16 w-20 shrink-0 rounded bg-[#ebe0cf] object-cover"
+                          className="h-16 w-20 shrink-0 rounded bg-[#e3e8e2] object-cover"
                           loading="lazy"
                         />
                         <div className="flex min-w-0 flex-1 flex-col">
-                          <p className="truncate text-xs font-bold text-[#2b1b12]" title={d.name}>
+                          <p className="truncate text-xs font-bold text-[#172620]" title={d.name}>
                             {d.name}
                           </p>
-                          <p className="text-[10px] text-[#725947]">
+                          <p className="text-[10px] text-[#5d6e66]">
                             {ZONE_LABELS[d.zone] || d.zone} · {d.category}
                           </p>
-                          <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#7d451b]">
+                          <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#9a4f1c]">
                             {d.pricingUnit === 'free'
                               ? 'Gratis Masuk'
                               : d.pricingUnit === 'per_jeep_4'
@@ -1438,16 +1438,16 @@ export function IllustratedTripMap({
                                 : `${formatRp(htm)}/org`}
                           </p>
                           <div className="mt-auto flex items-center justify-between gap-1 pt-1">
-                            <span className="truncate text-[10px] text-[#6b5847]">{d.openHours}</span>
+                            <span className="truncate text-[10px] text-[#5a6b63]">{d.openHours}</span>
                             <button
                               type="button"
                               onClick={() => onToggleDestination(d.id)}
                               className={`shrink-0 cursor-pointer rounded px-2 py-0.5 text-[10px] font-bold transition-colors ${
                                 meta && meta.day === activeDay
-                                  ? 'bg-[#3e6247] text-white'
+                                  ? 'bg-[#2b6e52] text-white'
                                   : meta
-                                    ? 'bg-[#9a5a2a] text-white'
-                                    : 'border border-[#3e6247] bg-white text-[#3e6247] hover:bg-[#e6efe2]'
+                                    ? 'bg-[#c46b2f] text-white'
+                                    : 'border border-[#2b6e52] bg-white text-[#2b6e52] hover:bg-[#e3efe9]'
                               }`}
                             >
                               {meta && meta.day === activeDay
@@ -1463,7 +1463,7 @@ export function IllustratedTripMap({
                   })}
                 </div>
                 {destFiltered.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#725947]">
+                  <p className="py-6 text-center text-xs text-[#5d6e66]">
                     Tidak ada destinasi yang cocok dengan pencarian &quot;{catalogSearch}&quot;.
                   </p>
                 )}
@@ -1472,7 +1472,7 @@ export function IllustratedTripMap({
 
             {catalogTab === 'hotels' && (
               <>
-                <p className="mt-2.5 text-[11px] text-[#6b5847]">
+                <p className="mt-2.5 text-[11px] text-[#5a6b63]">
                   Diurutkan dari harga termurah · klik <strong>+ Malam {activeNight}</strong> untuk menetapkan hotel pada <strong>Malam {activeNight}</strong> (estimasi 2025–2026, bisa diubah kapan saja).
                 </p>
                 <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1484,30 +1484,30 @@ export function IllustratedTripMap({
                         key={h.id}
                         className={`flex gap-3 rounded-md border p-2.5 transition-colors ${
                           isActiveNightHere
-                            ? 'border-[#8c6313] bg-[#faf1dc]'
+                            ? 'border-[#926b17] bg-[#f9f1de]'
                             : assignedNights.length > 0
-                              ? 'border-[#c9a34c] bg-[#faf1dc]/55'
-                              : 'border-[#e5d5bc] bg-[#faf5ea]'
+                              ? 'border-[#cbb06c] bg-[#f9f1de]/55'
+                              : 'border-[#d8dfd8] bg-[#f6f4ec]'
                         }`}
                       >
                         <img
                           src={h.imageUrl}
                           alt={h.name}
-                          className="h-16 w-20 shrink-0 rounded bg-[#ebe0cf] object-cover"
+                          className="h-16 w-20 shrink-0 rounded bg-[#e3e8e2] object-cover"
                           loading="lazy"
                         />
                         <div className="flex min-w-0 flex-1 flex-col">
-                          <p className="truncate text-xs font-bold text-[#2b1b12]" title={h.name}>
+                          <p className="truncate text-xs font-bold text-[#172620]" title={h.name}>
                             {h.name}
                           </p>
-                          <p className="truncate text-[10px] text-[#725947]">
+                          <p className="truncate text-[10px] text-[#5d6e66]">
                             {'★'.repeat(h.stars)} · {ZONE_LABELS[h.zone] || h.zone} · {h.breakfastIncluded ? 'Sarapan' : 'Room only'}
                           </p>
-                          <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#5c3f06]">
+                          <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#5a410b]">
                             {formatRp(h.pricePerNight)} / mlm
                           </p>
                           <div className="mt-auto flex items-center justify-between gap-1 pt-1">
-                            <span className="truncate text-[10px] text-[#6b5847]" title={h.distanceNote}>
+                            <span className="truncate text-[10px] text-[#5a6b63]" title={h.distanceNote}>
                               {assignedNights.length > 0 ? `Dipakai: ${formatNightBadge(assignedNights)}` : h.area}
                             </span>
                             <button
@@ -1515,8 +1515,8 @@ export function IllustratedTripMap({
                               onClick={() => onToggleHotel(h.id)}
                               className={`shrink-0 cursor-pointer rounded px-2 py-0.5 text-[10px] font-bold transition-colors ${
                                 isActiveNightHere
-                                  ? 'bg-[#8c6313] text-white'
-                                  : 'border border-[#8c6313] bg-white text-[#5c3f06] hover:bg-[#faf1dc]'
+                                  ? 'bg-[#926b17] text-white'
+                                  : 'border border-[#926b17] bg-white text-[#5a410b] hover:bg-[#f9f1de]'
                               }`}
                             >
                               {isActiveNightHere ? `✓ M${activeNight}` : `+ Malam ${activeNight}`}
@@ -1528,7 +1528,7 @@ export function IllustratedTripMap({
                   })}
                 </div>
                 {hotelFiltered.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#725947]">
+                  <p className="py-6 text-center text-xs text-[#5d6e66]">
                     Tidak ada hotel yang cocok dengan filter tersebut.
                   </p>
                 )}
@@ -1544,36 +1544,36 @@ export function IllustratedTripMap({
                       <div
                         key={d.id}
                         className={`flex gap-3 rounded-md border p-2.5 transition-colors ${
-                          meta ? 'border-[#9a5a2a] bg-[#f9ecdf]/65' : 'border-[#e5d5bc] bg-[#faf5ea]'
+                          meta ? 'border-[#c46b2f] bg-[#faeee3]/65' : 'border-[#d8dfd8] bg-[#f6f4ec]'
                         }`}
                       >
                         <img
                           src={d.imageUrl}
                           alt={d.name}
-                          className="h-16 w-20 shrink-0 rounded bg-[#ebe0cf] object-cover"
+                          className="h-16 w-20 shrink-0 rounded bg-[#e3e8e2] object-cover"
                           loading="lazy"
                         />
                         <div className="flex min-w-0 flex-1 flex-col">
-                          <p className="truncate text-xs font-bold text-[#2b1b12]" title={d.name}>
+                          <p className="truncate text-xs font-bold text-[#172620]" title={d.name}>
                             {d.name}
                           </p>
-                          <p className="text-[10px] text-[#725947]">
+                          <p className="text-[10px] text-[#5d6e66]">
                             {ZONE_LABELS[d.zone] || d.zone} · {d.cuisine}
                           </p>
-                          <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#7d451b]">
+                          <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#9a4f1c]">
                             ±{formatRp(d.avgPricePerPerson)} / org
                           </p>
                           <div className="mt-auto flex items-center justify-between gap-1 pt-1">
-                            <span className="truncate text-[10px] text-[#6b5847]">{d.openHours}</span>
+                            <span className="truncate text-[10px] text-[#5a6b63]">{d.openHours}</span>
                             <button
                               type="button"
                               onClick={() => onToggleDining(d.id)}
                               className={`shrink-0 cursor-pointer rounded px-2 py-0.5 text-[10px] font-bold transition-colors ${
                                 meta && meta.day === activeDay
-                                  ? 'bg-[#9a5a2a] text-white'
+                                  ? 'bg-[#c46b2f] text-white'
                                   : meta
-                                    ? 'bg-[#563522] text-white'
-                                    : 'border border-[#9a5a2a] bg-white text-[#7d451b] hover:bg-[#f9ecdf]'
+                                    ? 'bg-[#1f4739] text-white'
+                                    : 'border border-[#c46b2f] bg-white text-[#9a4f1c] hover:bg-[#faeee3]'
                               }`}
                             >
                               {meta && meta.day === activeDay
@@ -1589,7 +1589,7 @@ export function IllustratedTripMap({
                   })}
                 </div>
                 {diningFiltered.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#725947]">
+                  <p className="py-6 text-center text-xs text-[#5d6e66]">
                     Tidak ada tempat makan yang cocok dengan pencarian &quot;{catalogSearch}&quot;.
                   </p>
                 )}

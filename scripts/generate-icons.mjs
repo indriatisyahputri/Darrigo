@@ -107,20 +107,20 @@ function sdPin(px, py, cx, cy, r) {
 }
 
 function samplePixel(nx, ny) {
-  // 1. Rich warm espresso gradient background with subtle top-left glow
+  // 1. Rich Deep Forest Green gradient background (#285c49 -> #122c23) with subtle top-left sheen
   const t = clamp((nx + 1) * 0.25 + (ny + 1) * 0.25);
   const glow = Math.max(0, 1 - Math.hypot(nx + 0.35, ny + 0.35) * 0.9);
-  let r = 98 - t * 44 + glow * 16;
-  let g = 60 - t * 30 + glow * 10;
-  let b = 37 - t * 20 + glow * 5;
+  let r = 42 - t * 24 + glow * 10;
+  let g = 96 - t * 52 + glow * 16;
+  let b = 76 - t * 41 + glow * 12;
 
-  // 2. Subtle warm parchment compass hairline circle behind monogram
+  // 2. Subtle warm sand compass hairline circle behind monogram
   const ringDist = Math.abs(Math.hypot(nx, ny) - 0.78);
   if (ringDist < 0.012) {
-    const a = 0.22;
-    r = r * (1 - a) + 250 * a;
-    g = g * (1 - a) + 243 * a;
-    b = b * (1 - a) + 227 * a;
+    const a = 0.26;
+    r = r * (1 - a) + 243 * a;
+    g = g * (1 - a) + 241 * a;
+    b = b * (1 - a) + 233 * a;
   }
 
   // Soft corner compass ticks (N, E, S, W)
@@ -129,58 +129,57 @@ function samplePixel(nx, ny) {
   const tickE = Math.abs(ny) < 0.012 && nx > 0.72 && nx < 0.84;
   const tickW = Math.abs(ny) < 0.012 && nx > -0.84 && nx < -0.72;
   if (tickN || tickS || tickE || tickW) {
-    const a = 0.32;
+    const a = 0.36;
     r = r * (1 - a) + 235 * a;
-    g = g * (1 - a) + 210 * a;
-    b = b * (1 - a) + 172 * a;
+    g = g * (1 - a) + 225 * a;
+    b = b * (1 - a) + 195 * a;
   }
 
   // 3. Soft drop shadow behind monogram "D"
   const shD = sdLetterD(nx - 0.025, ny - 0.035);
   if (shD < 0.05) {
-    const sa = clamp((0.05 - shD) / 0.07) * 0.28;
+    const sa = clamp((0.05 - shD) / 0.07) * 0.32;
     r *= 1 - sa;
     g *= 1 - sa;
     b *= 1 - sa;
   }
 
-  // 4. Bold parchment cream "D" monogram (#faf3e3)
+  // 4. Bold warm sand / ivory "D" monogram (#f7f4ec)
   const dD = sdLetterD(nx, ny);
   if (dD <= 0) {
-    // Subtle vertical warm ivory gradient on letter
     const lv = clamp((ny + 0.5) * 0.85);
-    r = 252 - lv * 10;
-    g = 247 - lv * 13;
-    b = 234 - lv * 20;
+    r = 250 - lv * 10;
+    g = 247 - lv * 11;
+    b = 238 - lv * 16;
   }
 
-  // 5. Inside the D counter: miniature travel route (sage start dot -> gold arc -> terracotta map pin)
+  // 5. Inside the D counter: miniature travel route (sage-gold start dot -> brass curve -> amber/terracotta map pin)
   const startX = -0.13;
   const startY = 0.14;
   const pinX = 0.02;
   const pinY = -0.085;
 
-  // Route curve
+  // Route curve (warm sand/gold)
   const cDist = distToQuadBezier(nx, ny, startX, startY, -0.11, -0.09, pinX, pinY + 0.075);
   if (cDist < 0.022) {
-    r = 216; g = 171; b = 92; // warm antique gold route line
+    r = 224; g = 186; b = 104;
   }
 
-  // Sage start dot
+  // Soft sage-mint start dot
   if (Math.hypot(nx - startX, ny - startY) < 0.056) {
-    r = 88; g = 138; b = 98; // fresh sage green
+    r = 128; g = 184; b = 152;
   }
   if (Math.hypot(nx - startX, ny - startY) < 0.023) {
-    r = 250; g = 243; b = 227; // cream center dot
+    r = 248; g = 245; b = 236;
   }
 
-  // Terracotta destination pin
+  // Warm amber-terracotta destination pin (pops sharply against deep forest green!)
   const pinD = sdPin(nx, ny, pinX, pinY, 0.086);
   if (pinD <= 0) {
-    r = 202; g = 112; b = 51; // warm terracotta soga
+    r = 217; g = 122; b = 56;
   }
   if (Math.hypot(nx - pinX, ny - pinY) < 0.034) {
-    r = 250; g = 243; b = 227; // cream pin hole
+    r = 248; g = 245; b = 236;
   }
 
   return [Math.round(clamp(r, 0, 255)), Math.round(clamp(g, 0, 255)), Math.round(clamp(b, 0, 255))];

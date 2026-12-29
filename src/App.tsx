@@ -403,10 +403,10 @@ export default function App() {
 
   if (!authReady || (household && loading)) {
     return (
-      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f4ece0] p-6">
-        <div className="w-full max-w-sm rounded-xl border border-[#d8c7ae] bg-[#fffcf7] p-6 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#d8c7ae] border-t-[#563522]" />
-          <p className="mt-3 text-sm font-semibold text-[#543d2d]">Menghubungkan ke cloud keluarga...</p>
+      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] p-6">
+        <div className="w-full max-w-sm rounded-xl border border-[#ccd3cb] bg-[#fffdf8] p-6 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#ccd3cb] border-t-[#1f4739]" />
+          <p className="mt-3 text-sm font-semibold text-[#3c4e46]">Menghubungkan ke cloud keluarga...</p>
         </div>
       </div>
     );
@@ -418,22 +418,22 @@ export default function App() {
 
   if (error || !tripDetail) {
     return (
-      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f4ece0] p-6">
-        <div className="w-full max-w-md rounded-xl border border-[#d8c7ae] bg-[#fffcf7] p-6">
-          <h1 className="text-lg font-extrabold text-[#2b1b12]">Belum Bisa Memuat Aplikasi</h1>
-          <p className="mt-2 text-sm text-[#6b5847]">{error || 'Belum ada rencana tersimpan.'}</p>
+      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] p-6">
+        <div className="w-full max-w-md rounded-xl border border-[#ccd3cb] bg-[#fffdf8] p-6">
+          <h1 className="text-lg font-extrabold text-[#172620]">Belum Bisa Memuat Aplikasi</h1>
+          <p className="mt-2 text-sm text-[#5a6b63]">{error || 'Belum ada rencana tersimpan.'}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void bootstrapAuthenticatedApp()}
-              className="cursor-pointer rounded bg-[#563522] px-4 py-2 text-sm font-bold text-white"
+              className="cursor-pointer rounded bg-[#1f4739] px-4 py-2 text-sm font-bold text-white"
             >
               Coba Lagi
             </button>
             <button
               type="button"
               onClick={() => setShowChangePin(true)}
-              className="cursor-pointer rounded border border-[#8e6749] bg-[#462a1a] p-1.5 text-[#f5e7d3] hover:bg-[#3b2214]"
+              className="cursor-pointer rounded border border-[#3e7460] bg-[#18382d] p-1.5 text-[#e6f0eb] hover:bg-[#132c23]"
               title="Ganti PIN Keluarga"
               aria-label="Ganti PIN Keluarga"
             >
@@ -442,7 +442,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="cursor-pointer rounded border border-[#d8c7ae] px-4 py-2 text-sm font-bold text-[#563522]"
+              className="cursor-pointer rounded border border-[#ccd3cb] px-4 py-2 text-sm font-bold text-[#1f4739]"
             >
               Keluar
             </button>
@@ -462,21 +462,21 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#f4ece0] text-[#2b1b12]">
+    <div className="flex min-h-[100dvh] flex-col bg-[#f3f1e9] text-[#172620]">
       {/* Simple Warm Brown Top Bar (iPhone 11 / 11 Pro notch safe) */}
-      <header className="ios-safe-top-header sticky top-0 z-30 border-b border-[#c9b495] bg-[#563522] text-[#fffcf7] shadow-sm">
+      <header className="ios-safe-top-header sticky top-0 z-30 border-b border-[#b3bfb6] bg-[#1f4739] text-[#fffdf8] shadow-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <img
-              src="/apple-touch-icon.png?v=2"
+              src="/apple-touch-icon.png?v=3"
               alt="Darrigo"
-              className="h-8 w-8 shrink-0 rounded-lg shadow-sm ring-1 ring-[#cbb492]/60 sm:h-9 sm:w-9"
+              className="h-8 w-8 shrink-0 rounded-lg shadow-sm ring-1 ring-[#adbab0]/60 sm:h-9 sm:w-9"
             />
             <div className="min-w-0">
               <p className="truncate text-xs font-extrabold leading-tight sm:text-base">
                 Darrigo · {tripDetail.trip.title}
               </p>
-              <div className="flex items-center gap-1.5 text-[10px] text-[#e8d5bd] sm:text-[11px]">
+              <div className="flex items-center gap-1.5 text-[10px] text-[#cfe0d8] sm:text-[11px]">
                 <span className="truncate">
                   {activeCity?.name} · {tripDetail.trip.daysCount}H{tripDetail.trip.nightsCount}M
                 </span>
@@ -486,9 +486,9 @@ export default function App() {
                   title={syncStatus === 'synced' ? 'Tersinkron real-time ke Supabase Cloud' : syncStatus === 'syncing' ? 'Menyimpan...' : 'Offline'}
                 >
                   {syncStatus === 'offline' ? (
-                    <CloudOff className="h-3 w-3 text-[#d8c7ae]" />
+                    <CloudOff className="h-3 w-3 text-[#ccd3cb]" />
                   ) : (
-                    <Cloud className={`h-3 w-3 ${syncStatus === 'synced' ? 'text-[#a3d49b]' : 'text-[#f3d1a1]'}`} />
+                    <Cloud className={`h-3 w-3 ${syncStatus === 'synced' ? 'text-[#a3d49b]' : 'text-[#f4d5a6]'}`} />
                   )}
                   <span className="hidden sm:inline">
                     {syncStatus === 'synced' ? 'Tersinkron' : syncStatus === 'syncing' ? 'Menyimpan...' : 'Offline'}
@@ -502,21 +502,21 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowPriceModal(true)}
-              className="hidden cursor-pointer items-center gap-1.5 rounded border border-[#8e6749] bg-[#462a1a] px-3 py-1.5 text-xs font-semibold text-[#f5e7d3] hover:bg-[#3b2214] md:inline-flex"
+              className="hidden cursor-pointer items-center gap-1.5 rounded border border-[#3e7460] bg-[#18382d] px-3 py-1.5 text-xs font-semibold text-[#e6f0eb] hover:bg-[#132c23] md:inline-flex"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Update Harga
             </button>
             <button
               type="button"
               onClick={() => setStep(4)}
-              className="num-tabular cursor-pointer rounded bg-[#faf3e3] px-2.5 py-1.5 text-[11px] font-extrabold text-[#4e3220] hover:bg-white sm:px-3 sm:text-sm"
+              className="num-tabular cursor-pointer rounded bg-[#f5f2e8] px-2.5 py-1.5 text-[11px] font-extrabold text-[#1f4739] hover:bg-white sm:px-3 sm:text-sm"
             >
               {formatRp(tripDetail.budgetSummary.total)}
             </button>
             <button
               type="button"
               onClick={() => setShowChangePin(true)}
-              className="cursor-pointer rounded border border-[#8e6749] bg-[#462a1a] p-1.5 text-[#f5e7d3] hover:bg-[#3b2214]"
+              className="cursor-pointer rounded border border-[#3e7460] bg-[#18382d] p-1.5 text-[#e6f0eb] hover:bg-[#132c23]"
               title="Ganti PIN Keluarga"
               aria-label="Ganti PIN Keluarga"
             >
@@ -525,7 +525,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="cursor-pointer rounded border border-[#8e6749] bg-[#462a1a] p-1.5 text-[#f5e7d3] hover:bg-[#3b2214]"
+              className="cursor-pointer rounded border border-[#3e7460] bg-[#18382d] p-1.5 text-[#e6f0eb] hover:bg-[#132c23]"
               title={`Keluar (${household.displayName})`}
               aria-label={`Keluar dari akun ${household.displayName}`}
             >
@@ -535,7 +535,7 @@ export default function App() {
         </div>
 
         {/* Clean Horizontal 6-Step Progress Bar (thumb-scrollable on iPhone 11 / 11 Pro) */}
-        <div className="border-t border-[#6e472f] bg-[#ebe0cf]">
+        <div className="border-t border-[#2d5f4d] bg-[#e3e8e2]">
           <div className="hide-scrollbar ios-scroll mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2.5 py-1.5 sm:px-3 sm:py-2">
             {STEPS.map((s) => {
               const Icon = s.icon;
@@ -548,10 +548,10 @@ export default function App() {
                   onClick={() => setStep(s.id)}
                   className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
                     active
-                      ? 'bg-[#563522] text-[#fffcf7] shadow-sm'
+                      ? 'bg-[#1f4739] text-[#fffdf8] shadow-sm'
                       : passed
-                        ? 'bg-[#e6efe2] text-[#3e6247] hover:bg-[#d8e6d1]'
-                        : 'text-[#543d2d] hover:bg-[#dfd0b8]'
+                        ? 'bg-[#e3efe9] text-[#2b6e52] hover:bg-[#d0e3d9]'
+                        : 'text-[#3c4e46] hover:bg-[#d2dbd3]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -593,10 +593,10 @@ export default function App() {
         {step === 3 && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-extrabold text-[#2b1b12] sm:text-xl">
+              <h2 className="text-lg font-extrabold text-[#172620] sm:text-xl">
                 Peta Pilihan — Wisata, Hotel &amp; Makan
               </h2>
-              <span className="text-xs text-[#6b5847]">
+              <span className="text-xs text-[#5a6b63]">
                 Hover ikon untuk lihat harga &amp; fasilitas · klik untuk pilih/pindah
               </span>
             </div>
@@ -761,22 +761,22 @@ export default function App() {
       </main>
 
       {/* Simple Sticky Bottom Wizard Footer (calibrated for iPhone Home Indicator) */}
-      <footer className="ios-safe-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t border-[#c9b495] bg-[#fffcf7]/95 backdrop-blur-sm">
+      <footer className="ios-safe-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t border-[#b3bfb6] bg-[#fffdf8]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3.5 pt-2.5 sm:px-4 sm:py-3">
           <button
             type="button"
             disabled={step === 1}
             onClick={() => setStep((s) => Math.max(1, s - 1))}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded border border-[#c9b495] bg-[#fffcf7] px-3.5 py-2 text-xs font-bold text-[#563522] hover:bg-[#f0e4d4] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+            className="cursor-pointer inline-flex items-center gap-1.5 rounded border border-[#b3bfb6] bg-[#fffdf8] px-3.5 py-2 text-xs font-bold text-[#1f4739] hover:bg-[#e4ece7] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" /> Kembali
           </button>
 
           <div className="hidden text-center sm:block">
-            <p className="text-[11px] text-[#725947]">
+            <p className="text-[11px] text-[#5d6e66]">
               Langkah {step} dari {STEPS.length} · Pilihan tersimpan otomatis
             </p>
-            <p className="num-tabular text-xs font-extrabold text-[#563522]">
+            <p className="num-tabular text-xs font-extrabold text-[#1f4739]">
               Total Sementara: {formatRp(tripDetail.budgetSummary.total)}
             </p>
           </div>
@@ -788,7 +788,7 @@ export default function App() {
                 setStep((s) => Math.min(6, s + 1));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#563522] px-4 py-2 text-xs font-bold text-white hover:bg-[#3f2617] sm:text-sm"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#1f4739] px-4 py-2 text-xs font-bold text-white hover:bg-[#16342a] sm:text-sm"
             >
               Lanjut: {STEPS[step].label} <ArrowRight className="h-4 w-4" />
             </button>
@@ -796,7 +796,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowPriceModal(true)}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#3e6247] px-4 py-2 text-xs font-bold text-white hover:bg-[#2f4d36] sm:text-sm"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#2b6e52] px-4 py-2 text-xs font-bold text-white hover:bg-[#1f533d] sm:text-sm"
             >
               <RefreshCw className="h-4 w-4" /> Cek Update Harga
             </button>
@@ -807,16 +807,16 @@ export default function App() {
       {/* Quick Inline Price Edit Modal from Map Tray */}
       {quickEditItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1b12]/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#172620]/45 p-4"
           onClick={() => setQuickEditItem(null)}
         >
           <div
-            className="w-full max-w-sm rounded-lg border-2 border-[#bca483] bg-[#fffcf7] p-5"
+            className="w-full max-w-sm rounded-lg border-2 border-[#9fb0a5] bg-[#fffdf8] p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-extrabold text-[#2b1b12]">Ubah Harga: {quickEditItem.item.label}</h3>
+            <h3 className="text-sm font-extrabold text-[#172620]">Ubah Harga: {quickEditItem.item.label}</h3>
             <label className="mt-3 block">
-              <span className="mb-1 block text-xs text-[#6b5847]">Tarif Baru (Rp)</span>
+              <span className="mb-1 block text-xs text-[#5a6b63]">Tarif Baru (Rp)</span>
               <input
                 type="number"
                 min={0}
@@ -825,14 +825,14 @@ export default function App() {
                 onChange={(e) =>
                   setQuickEditItem({ ...quickEditItem, price: Math.max(0, Number(e.target.value) || 0) })
                 }
-                className="num-tabular w-full rounded border border-[#563522] bg-white px-3 py-2 text-sm font-bold"
+                className="num-tabular w-full rounded border border-[#1f4739] bg-white px-3 py-2 text-sm font-bold"
               />
             </label>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setQuickEditItem(null)}
-                className="cursor-pointer rounded border border-[#d8c7ae] px-3 py-1.5 text-xs font-bold"
+                className="cursor-pointer rounded border border-[#ccd3cb] px-3 py-1.5 text-xs font-bold"
               >
                 Batal
               </button>
@@ -851,7 +851,7 @@ export default function App() {
                   });
                   setQuickEditItem(null);
                 }}
-                className="cursor-pointer rounded bg-[#563522] px-3.5 py-1.5 text-xs font-bold text-white"
+                className="cursor-pointer rounded bg-[#1f4739] px-3.5 py-1.5 text-xs font-bold text-white"
               >
                 Simpan
               </button>
@@ -937,7 +937,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-5 z-50 rounded-md border border-[#9a5a2a] bg-[#2b1b12] px-4 py-2.5 text-xs font-semibold text-[#fffcf7] shadow-lg"
+          className="fixed bottom-20 right-5 z-50 rounded-md border border-[#c46b2f] bg-[#172620] px-4 py-2.5 text-xs font-semibold text-[#fffdf8] shadow-lg"
         >
           {toast}
         </div>

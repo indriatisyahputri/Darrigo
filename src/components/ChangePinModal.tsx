@@ -88,41 +88,41 @@ export function ChangePinModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1b12]/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#172620]/50 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border-2 border-[#cbb492] bg-[#fffcf7] p-5 shadow-2xl"
+        className="w-full max-w-sm rounded-2xl border-2 border-[#adbab0] bg-[#fffdf8] p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#563522] text-[#fffcf7]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1f4739] text-[#fffdf8]">
               <KeyRound className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-[#2b1b12]">Ganti PIN Keluarga</h3>
-              <p className="text-[11px] text-[#6b5847]">Wajib 6 digit angka</p>
+              <h3 className="text-base font-extrabold text-[#172620]">Ganti PIN Keluarga</h3>
+              <p className="text-[11px] text-[#5a6b63]">Wajib 6 digit angka</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog ganti PIN"
-            className="cursor-pointer rounded p-1 text-[#725947] hover:bg-[#f0e4d4]"
+            className="cursor-pointer rounded p-1 text-[#5d6e66] hover:bg-[#e4ece7]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-3 rounded-lg border border-[#c3d3b8] bg-[#edf3ea] px-3 py-2 text-[11px] leading-relaxed text-[#2b4732]">
+        <p className="mt-3 rounded-lg border border-[#c3d3b8] bg-[#e7f1ec] px-3 py-2 text-[11px] leading-relaxed text-[#2b4732]">
           PIN ini <strong>khusus untuk Darrigo</strong> dan <strong>tidak mengubah PIN Elfoody</strong> Anda.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {role === 'owner' && (
             <div>
-              <span className="mb-1 block text-xs font-bold text-[#543d2d]">Akun yang Diganti</span>
+              <span className="mb-1 block text-xs font-bold text-[#3c4e46]">Akun yang Diganti</span>
               <div className="grid grid-cols-2 gap-2">
                 {(['istri', 'suami'] as const).map((k) => (
                   <button
@@ -134,8 +134,8 @@ export function ChangePinModal({
                     }}
                     className={`cursor-pointer rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${
                       target === k
-                        ? 'border-[#563522] bg-[#563522] text-white'
-                        : 'border-[#d8c7ae] bg-[#faf5ea] text-[#543d2d] hover:bg-[#efe4d2]'
+                        ? 'border-[#1f4739] bg-[#1f4739] text-white'
+                        : 'border-[#ccd3cb] bg-[#f6f4ec] text-[#3c4e46] hover:bg-[#e9e7de]'
                     }`}
                   >
                     {k === 'istri' ? 'Akun Istri' : 'Akun Suami'}
@@ -147,7 +147,7 @@ export function ChangePinModal({
 
           {needsOld && (
             <label className="block">
-              <span className="mb-1 block text-xs font-bold text-[#543d2d]">PIN Lama (6 digit)</span>
+              <span className="mb-1 block text-xs font-bold text-[#3c4e46]">PIN Lama (6 digit)</span>
               <input
                 type={showDigits ? 'text' : 'password'}
                 inputMode="numeric"
@@ -156,13 +156,13 @@ export function ChangePinModal({
                 value={oldPin}
                 onChange={(e) => setOldPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="••••••"
-                className="num-tabular w-full rounded-lg border border-[#c9b495] bg-white px-3 py-2.5 text-sm font-bold tracking-[0.25em] text-[#2b1b12]"
+                className="num-tabular w-full rounded-lg border border-[#b3bfb6] bg-white px-3 py-2.5 text-sm font-bold tracking-[0.25em] text-[#172620]"
               />
             </label>
           )}
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-[#543d2d]">PIN Baru (6 digit)</span>
+            <span className="mb-1 block text-xs font-bold text-[#3c4e46]">PIN Baru (6 digit)</span>
             <input
               type={showDigits ? 'text' : 'password'}
               inputMode="numeric"
@@ -171,12 +171,12 @@ export function ChangePinModal({
               value={newPin}
               onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder="••••••"
-              className="num-tabular w-full rounded-lg border border-[#c9b495] bg-white px-3 py-2.5 text-sm font-bold tracking-[0.25em] text-[#2b1b12]"
+              className="num-tabular w-full rounded-lg border border-[#b3bfb6] bg-white px-3 py-2.5 text-sm font-bold tracking-[0.25em] text-[#172620]"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-[#543d2d]">Ulangi PIN Baru</span>
+            <span className="mb-1 block text-xs font-bold text-[#3c4e46]">Ulangi PIN Baru</span>
             <input
               type={showDigits ? 'text' : 'password'}
               inputMode="numeric"
@@ -185,14 +185,14 @@ export function ChangePinModal({
               value={confirmPin}
               onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               placeholder="••••••"
-              className="num-tabular w-full rounded-lg border border-[#c9b495] bg-white px-3 py-2.5 text-sm font-bold tracking-[0.25em] text-[#2b1b12]"
+              className="num-tabular w-full rounded-lg border border-[#b3bfb6] bg-white px-3 py-2.5 text-sm font-bold tracking-[0.25em] text-[#172620]"
             />
           </label>
 
           <button
             type="button"
             onClick={() => setShowDigits((s) => !s)}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#6b5847] hover:text-[#2b1b12]"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#5a6b63] hover:text-[#172620]"
           >
             {showDigits ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {showDigits ? 'Sembunyikan angka PIN' : 'Tampilkan angka PIN'}
@@ -208,14 +208,14 @@ export function ChangePinModal({
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-[#d8c7ae] bg-[#fffcf7] px-3.5 py-2 text-xs font-bold text-[#543d2d] hover:bg-[#f0e4d4]"
+              className="cursor-pointer rounded-lg border border-[#ccd3cb] bg-[#fffdf8] px-3.5 py-2 text-xs font-bold text-[#3c4e46] hover:bg-[#e4ece7]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#563522] px-4 py-2 text-xs font-bold text-white hover:bg-[#3f2617] disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1f4739] px-4 py-2 text-xs font-bold text-white hover:bg-[#16342a] disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {busy ? 'Menyimpan...' : 'Simpan PIN Baru'}

@@ -47,7 +47,7 @@ interface FinalMapPin {
   dayNumbers: number[]; // All days this pin belongs to
 }
 
-const DAY_ROUTE_COLORS = ['#3e6247', '#9a5a2a', '#4e6d82', '#8c6313', '#6b4775', '#7a3f32'];
+const DAY_ROUTE_COLORS = ['#2b6e52', '#c46b2f', '#4e6d82', '#926b17', '#6b4775', '#7a3f32'];
 
 export function StepFinalMap({
   tripDetail,
@@ -364,17 +364,17 @@ export function StepFinalMap({
       {/* Compact Header */}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold text-[#2b1b12] sm:text-xl">
+          <h2 className="text-lg font-extrabold text-[#172620] sm:text-xl">
             Peta Akhir — Rute Terpilih Anda
           </h2>
-          <p className="text-xs text-[#6b5847]">
+          <p className="text-xs text-[#5a6b63]">
             Hanya menampilkan titik awal, wisata, hotel &amp; tempat makan yang sudah dipilih · klik ikon untuk cek detail &amp; tanda sudah sampai
           </p>
         </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="cursor-pointer inline-flex items-center gap-1.5 rounded border border-[#d8c7ae] bg-[#fffcf7] px-3 py-1.5 text-xs font-bold text-[#563522] hover:bg-[#f0e4d4] print:hidden"
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded border border-[#ccd3cb] bg-[#fffdf8] px-3 py-1.5 text-xs font-bold text-[#1f4739] hover:bg-[#e4ece7] print:hidden"
         >
           <Printer className="h-3.5 w-3.5" /> Cetak Peta
         </button>
@@ -382,16 +382,16 @@ export function StepFinalMap({
 
       {/* Empty State if nothing chosen yet */}
       {!hasSelections ? (
-        <div className="rounded-lg border border-dashed border-[#bca483] bg-[#fffcf7] p-8 text-center">
-          <MapPin className="mx-auto h-8 w-8 text-[#9a5a2a]" />
-          <p className="mt-2 text-sm font-extrabold text-[#2b1b12]">Belum ada lokasi yang dipilih</p>
-          <p className="mt-1 text-xs text-[#6b5847]">
+        <div className="rounded-lg border border-dashed border-[#9fb0a5] bg-[#fffdf8] p-8 text-center">
+          <MapPin className="mx-auto h-8 w-8 text-[#c46b2f]" />
+          <p className="mt-2 text-sm font-extrabold text-[#172620]">Belum ada lokasi yang dipilih</p>
+          <p className="mt-1 text-xs text-[#5a6b63]">
             Pilih destinasi wisata, hotel, dan tempat makan di Peta Pilihan terlebih dahulu agar peta akhir dan garis rutenya terbentuk otomatis.
           </p>
           <button
             type="button"
             onClick={() => onJumpStep(3)}
-            className="mt-4 cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#563522] px-4 py-2 text-xs font-bold text-white hover:bg-[#3f2617]"
+            className="mt-4 cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#1f4739] px-4 py-2 text-xs font-bold text-white hover:bg-[#16342a]"
           >
             Buka Peta Pilihan <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -399,7 +399,7 @@ export function StepFinalMap({
       ) : (
         <>
           {/* Single Compact Toolbar above the Final Map */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d8c7ae] bg-[#fffcf7] px-3 py-2 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ccd3cb] bg-[#fffdf8] px-3 py-2 print:hidden">
             <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Filter hari peta akhir">
               <button
                 type="button"
@@ -410,7 +410,7 @@ export function StepFinalMap({
                   setActivePinId(null);
                 }}
                 className={`cursor-pointer rounded px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                  selectedDay === 'all' ? 'bg-[#563522] text-white' : 'text-[#543d2d] hover:bg-[#f4ece0]'
+                  selectedDay === 'all' ? 'bg-[#1f4739] text-white' : 'text-[#3c4e46] hover:bg-[#f3f1e9]'
                 }`}
               >
                 Semua Hari
@@ -429,13 +429,13 @@ export function StepFinalMap({
                       setActivePinId(null);
                     }}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                      active ? 'text-white' : 'text-[#543d2d] hover:bg-[#f4ece0]'
+                      active ? 'text-white' : 'text-[#3c4e46] hover:bg-[#f3f1e9]'
                     }`}
                     style={active ? { backgroundColor: color } : undefined}
                   >
                     <span
                       className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: active ? '#fffcf7' : color }}
+                      style={{ backgroundColor: active ? '#fffdf8' : color }}
                     />
                     Hari {dayNum}
                   </button>
@@ -444,39 +444,39 @@ export function StepFinalMap({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <div className="hidden items-center gap-2.5 text-[#543d2d] md:flex">
+              <div className="hidden items-center gap-2.5 text-[#3c4e46] md:flex">
                 <span className="inline-flex items-center gap-1 font-semibold">
-                  <TrainFront className="h-3.5 w-3.5 text-[#2b1b12]" /> Awal
+                  <TrainFront className="h-3.5 w-3.5 text-[#172620]" /> Awal
                 </span>
                 <span className="inline-flex items-center gap-1 font-semibold">
-                  <MapPin className="h-3.5 w-3.5 text-[#3e6247]" /> {destCount} wisata
+                  <MapPin className="h-3.5 w-3.5 text-[#2b6e52]" /> {destCount} wisata
                 </span>
                 <span className="inline-flex items-center gap-1 font-semibold">
-                  <BedDouble className="h-3.5 w-3.5 text-[#8c6313]" /> {hotelCount} hotel
+                  <BedDouble className="h-3.5 w-3.5 text-[#926b17]" /> {hotelCount} hotel
                 </span>
                 <span className="inline-flex items-center gap-1 font-semibold">
-                  <Utensils className="h-3.5 w-3.5 text-[#9a5a2a]" /> {dineCount} makan
+                  <Utensils className="h-3.5 w-3.5 text-[#c46b2f]" /> {dineCount} makan
                 </span>
               </div>
 
-              <span className="num-tabular inline-flex items-center gap-1.5 rounded bg-[#edf3ea] px-2.5 py-1 font-bold text-[#2b4732] ring-1 ring-[#c3d3b8]">
+              <span className="num-tabular inline-flex items-center gap-1.5 rounded bg-[#e7f1ec] px-2.5 py-1 font-bold text-[#2b4732] ring-1 ring-[#c3d3b8]">
                 <Check className="h-3.5 w-3.5" /> {checkedStopsCount}/{totalStopsCount} ({progressPct}%)
               </span>
             </div>
           </div>
 
           {/* Illustrated Parchment Final Route Map */}
-          <div className="relative overflow-hidden rounded-lg border-2 border-[#cbb492] bg-[#faf3e3] shadow-[0_8px_24px_rgba(78,50,32,0.08)]">
+          <div className="relative overflow-hidden rounded-lg border-2 border-[#adbab0] bg-[#f5f2e8] shadow-[0_8px_24px_rgba(31,71,57,0.08)]">
             <div className="relative z-10 px-4 pt-4 text-center sm:pt-5">
-              <h3 className="text-base font-extrabold tracking-[0.04em] text-[#2b1b12] sm:text-xl">
+              <h3 className="text-base font-extrabold tracking-[0.04em] text-[#172620] sm:text-xl">
                 {tripDetail.trip.title.toUpperCase()}
               </h3>
-              <p className="mt-0.5 text-[11px] font-bold tracking-[0.08em] text-[#5c4330] sm:text-xs">
+              <p className="mt-0.5 text-[11px] font-bold tracking-[0.08em] text-[#42554d] sm:text-xs">
                 {selectedDay === 'all'
                   ? `PETA RUTE TERPILIH · ${visibleDayNumbers.length || tripDetail.trip.daysCount} HARI (${destCount} WISATA · ${hotelCount} HOTEL · ${dineCount} MAKAN)`
                   : `RUTE HARI ${selectedDay} · GARIS SOLID = SUDAH SAMPAI · GARIS PUTUS = BELUM`}
               </p>
-              <p className="mt-1 text-[10px] font-semibold text-[#7d451b] md:hidden">
+              <p className="mt-1 text-[10px] font-semibold text-[#9a4f1c] md:hidden">
                 Geser peta ke kanan/kiri untuk melihat seluruh rute di layar HP
               </p>
             </div>
@@ -493,14 +493,14 @@ export function StepFinalMap({
                 className="pointer-events-none absolute inset-0 h-full w-full"
                 aria-hidden="true"
               >
-                <rect x="0" y="0" width="100" height="100" fill="#faf3e3" />
+                <rect x="0" y="0" width="100" height="100" fill="#f5f2e8" />
 
                 {isJogja ? (
                   <g>
                     <ellipse cx="52" cy="17.7" rx="24" ry="14.5" fill="#e2ebd0" stroke="#c3cfa9" strokeWidth="0.35" strokeDasharray="1.3 0.9" />
                     <ellipse cx="14" cy="25.8" rx="11.5" ry="14.5" fill="#efe2cc" stroke="#d0be9e" strokeWidth="0.35" strokeDasharray="1.3 0.9" />
-                    <ellipse cx="45.5" cy="47.5" rx="20.5" ry="23" fill="#f3e6d1" stroke="#c8b191" strokeWidth="0.4" />
-                    <ellipse cx="79.5" cy="41" rx="15.5" ry="20" fill="#f5e3d0" stroke="#d6b38f" strokeWidth="0.35" strokeDasharray="1.3 0.9" />
+                    <ellipse cx="45.5" cy="47.5" rx="20.5" ry="23" fill="#eceae0" stroke="#c4c0b0" strokeWidth="0.4" />
+                    <ellipse cx="79.5" cy="41" rx="15.5" ry="20" fill="#f1e7db" stroke="#d6b38f" strokeWidth="0.35" strokeDasharray="1.3 0.9" />
                     <ellipse cx="64" cy="70" rx="16.5" ry="9.5" fill="#e3ebd2" stroke="#c1cea7" strokeWidth="0.35" strokeDasharray="1.3 0.9" />
                     <path
                       d="M 0 83 Q 24 77 50 81 T 100 80 L 100 100 L 0 100 Z"
@@ -527,7 +527,7 @@ export function StepFinalMap({
                       key={seg.id}
                       d={`M ${seg.from.x} ${seg.from.y} Q ${cx} ${cy} ${seg.to.x} ${seg.to.y}`}
                       fill="none"
-                      stroke={seg.done ? '#3e6247' : seg.color}
+                      stroke={seg.done ? '#2b6e52' : seg.color}
                       strokeWidth={seg.done ? '0.68' : '0.52'}
                       strokeDasharray={seg.done ? undefined : '1.4 1'}
                       strokeOpacity={seg.done ? '0.92' : '0.78'}
@@ -546,7 +546,7 @@ export function StepFinalMap({
                   <span className="pointer-events-none absolute left-[14%] top-[10%] -translate-x-1/2 text-[10px] font-extrabold tracking-[0.12em] text-[#6b4d2e]">
                     BARAT
                   </span>
-                  <span className="pointer-events-none absolute left-[79%] top-[19%] -translate-x-1/2 text-[10px] font-extrabold tracking-[0.12em] text-[#7d451b]">
+                  <span className="pointer-events-none absolute left-[79%] top-[19%] -translate-x-1/2 text-[10px] font-extrabold tracking-[0.12em] text-[#9a4f1c]">
                     TIMUR · PRAMBANAN
                   </span>
                   <span className="pointer-events-none absolute bottom-[3%] left-1/2 -translate-x-1/2 text-[10px] font-extrabold tracking-[0.16em] text-[#3a6170]">
@@ -556,12 +556,12 @@ export function StepFinalMap({
               )}
 
               {/* Compass badge */}
-              <div className="pointer-events-none absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#cbb596] bg-[#fffcf7]/90 text-[9px] font-extrabold text-[#4e3220] shadow-sm">
+              <div className="pointer-events-none absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#c6c1b1] bg-[#fffdf8]/90 text-[9px] font-extrabold text-[#1f4739] shadow-sm">
                 <span className="absolute top-0.5">U</span>
-                <span className="absolute bottom-0.5 text-[#725947]">S</span>
-                <span className="absolute right-1 text-[#9a5a2a]">T</span>
-                <span className="absolute left-1 text-[#725947]">B</span>
-                <span className="h-2.5 w-2.5 rotate-45 bg-[#563522]" />
+                <span className="absolute bottom-0.5 text-[#5d6e66]">S</span>
+                <span className="absolute right-1 text-[#c46b2f]">T</span>
+                <span className="absolute left-1 text-[#5d6e66]">B</span>
+                <span className="h-2.5 w-2.5 rotate-45 bg-[#1f4739]" />
               </div>
 
               {/* Selected Landmark Pins */}
@@ -570,14 +570,14 @@ export function StepFinalMap({
                 const isActive = activePinId === pin.id;
                 const badgeColor =
                   pin.kind === 'station'
-                    ? '#2b1b12'
+                    ? '#172620'
                     : pin.kind === 'hotel'
-                      ? '#8c6313'
+                      ? '#926b17'
                       : pin.kind === 'dining'
-                        ? '#9a5a2a'
+                        ? '#c46b2f'
                         : pin.dayNumber
                           ? DAY_ROUTE_COLORS[(pin.dayNumber - 1) % DAY_ROUTE_COLORS.length]
-                          : '#3e6247';
+                          : '#2b6e52';
 
                 return (
                   <button
@@ -596,7 +596,7 @@ export function StepFinalMap({
                       {/* Sequence or Hotel/Start indicator badge */}
                       {pin.orderNumber !== undefined && !checked && (
                         <span
-                          className="absolute -left-2 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold text-white ring-2 ring-[#fffcf7]"
+                          className="absolute -left-2 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold text-white ring-2 ring-[#fffdf8]"
                           style={{ backgroundColor: badgeColor }}
                         >
                           {pin.orderNumber}
@@ -606,7 +606,7 @@ export function StepFinalMap({
                       {/* Visited green check badge */}
                       {checked && (
                         <span
-                          className="absolute -right-2 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#3e6247] text-white ring-2 ring-[#fffcf7]"
+                          className="absolute -right-2 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#2b6e52] text-white ring-2 ring-[#fffdf8]"
                           title="Sudah sampai"
                         >
                           <Check className="h-3 w-3 stroke-[3]" />
@@ -617,9 +617,9 @@ export function StepFinalMap({
                       <div
                         className={`rounded-full p-0.5 transition-shadow ${
                           checked
-                            ? 'bg-[#dce9d5]/85 ring-2 ring-[#3e6247]'
+                            ? 'bg-[#dce9d5]/85 ring-2 ring-[#2b6e52]'
                             : isActive
-                              ? 'bg-[#fffcf7] ring-2 ring-[#563522]'
+                              ? 'bg-[#fffdf8] ring-2 ring-[#1f4739]'
                               : ''
                         }`}
                       >
@@ -633,14 +633,14 @@ export function StepFinalMap({
                       <span
                         className={`mt-0.5 max-w-[132px] truncate rounded px-1.5 py-0.5 text-[10px] font-bold shadow-sm ${
                           checked
-                            ? 'bg-[#3e6247] text-white'
+                            ? 'bg-[#2b6e52] text-white'
                             : pin.kind === 'station'
-                              ? 'bg-[#2b1b12] text-[#fffcf7] ring-1 ring-[#fffcf7]'
+                              ? 'bg-[#172620] text-[#fffdf8] ring-1 ring-[#fffdf8]'
                               : pin.kind === 'hotel'
-                                ? 'bg-[#faf1dc] text-[#5c3f06] ring-1 ring-[#c9a34c]'
+                                ? 'bg-[#f9f1de] text-[#5a410b] ring-1 ring-[#cbb06c]'
                                 : pin.kind === 'dining'
-                                  ? 'bg-[#f9ecdf] text-[#7d451b] ring-1 ring-[#d6a67e]'
-                                  : 'bg-[#fffcf7] text-[#2b1b12] ring-1 ring-[#bca483]'
+                                  ? 'bg-[#faeee3] text-[#9a4f1c] ring-1 ring-[#d6a67e]'
+                                  : 'bg-[#fffdf8] text-[#172620] ring-1 ring-[#9fb0a5]'
                         }`}
                       >
                         {pin.kind === 'hotel' && pin.nightBadge ? `${pin.shortLabel} (${pin.nightBadge.replace('Malam ', 'M')})` : pin.shortLabel}
@@ -654,11 +654,11 @@ export function StepFinalMap({
               {activePin && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-3 left-3 right-3 z-40 mx-auto max-w-sm rounded-lg border-2 border-[#563522] bg-[#fffcf7] p-3.5 shadow-xl sm:left-auto sm:right-4 sm:mx-0 sm:w-80"
+                  className="absolute bottom-3 left-3 right-3 z-40 mx-auto max-w-sm rounded-lg border-2 border-[#1f4739] bg-[#fffdf8] p-3.5 shadow-xl sm:left-auto sm:right-4 sm:mx-0 sm:w-80"
                 >
                   <div className="flex items-start gap-3">
                     {activePin.imageUrl && (
-                      <div className="h-16 w-20 shrink-0 overflow-hidden rounded bg-[#ebe0cf]">
+                      <div className="h-16 w-20 shrink-0 overflow-hidden rounded bg-[#e3e8e2]">
                         <img
                           src={activePin.imageUrl}
                           alt={activePin.label}
@@ -668,7 +668,7 @@ export function StepFinalMap({
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded bg-[#efe4d2] px-1.5 py-0.5 text-[10px] font-bold text-[#563522]">
+                        <span className="rounded bg-[#e9e7de] px-1.5 py-0.5 text-[10px] font-bold text-[#1f4739]">
                           {activePin.kind === 'station'
                             ? 'Titik Awal'
                             : activePin.kind === 'hotel'
@@ -683,33 +683,33 @@ export function StepFinalMap({
                           </span>
                         )}
                       </div>
-                      <h4 className="mt-1 text-sm font-extrabold leading-snug text-[#2b1b12]">
+                      <h4 className="mt-1 text-sm font-extrabold leading-snug text-[#172620]">
                         {activePin.label}
                       </h4>
                       {activePin.timeRange && (
-                        <p className="num-tabular mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-[#563522]">
+                        <p className="num-tabular mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-[#1f4739]">
                           <Clock className="h-3 w-3" /> {activePin.timeRange}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <p className="mt-2 text-xs leading-relaxed text-[#543d2d]">{activePin.subtitle}</p>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b5847]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#3c4e46]">{activePin.subtitle}</p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5a6b63]">
                     <span>Zona: {ZONE_LABELS[activePin.zone] || activePin.zone}</span>
                     {activePin.priceText && (
-                      <span className="num-tabular font-bold text-[#563522]">{activePin.priceText}</span>
+                      <span className="num-tabular font-bold text-[#1f4739]">{activePin.priceText}</span>
                     )}
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2 border-t border-[#e8dac5] pt-2.5">
+                  <div className="mt-3 flex items-center gap-2 border-t border-[#dde3dc] pt-2.5">
                     <button
                       type="button"
                       onClick={() => handleTogglePinCheckin(activePin)}
                       className={`flex-1 cursor-pointer inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-bold transition-colors ${
                         isPinChecked(activePin)
-                          ? 'border border-[#9fb592] bg-[#edf3ea] text-[#2b4732] hover:bg-[#dce9d5]'
-                          : 'bg-[#3e6247] text-white hover:bg-[#2f4d36]'
+                          ? 'border border-[#9fb592] bg-[#e7f1ec] text-[#2b4732] hover:bg-[#dce9d5]'
+                          : 'bg-[#2b6e52] text-white hover:bg-[#1f533d]'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -718,7 +718,7 @@ export function StepFinalMap({
                     <button
                       type="button"
                       onClick={() => setActivePinId(null)}
-                      className="cursor-pointer rounded border border-[#d8c7ae] px-2.5 py-1.5 text-xs font-bold text-[#543d2d] hover:bg-[#f0e4d4]"
+                      className="cursor-pointer rounded border border-[#ccd3cb] px-2.5 py-1.5 text-xs font-bold text-[#3c4e46] hover:bg-[#e4ece7]"
                     >
                       Tutup
                     </button>
@@ -729,31 +729,31 @@ export function StepFinalMap({
             </div>
 
             {/* Subtle legend footer inside map frame */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#dfd0b8] bg-[#f4ece0] px-4 py-2 text-[11px] text-[#543d2d]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d2dbd3] bg-[#f3f1e9] px-4 py-2 text-[11px] text-[#3c4e46]">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-[#9a5a2a]" /> Belum dilewati
+                  <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-[#c46b2f]" /> Belum dilewati
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[#2b4732]">
-                  <span className="inline-block h-0.5 w-5 bg-[#3e6247]" /> Sudah sampai
+                  <span className="inline-block h-0.5 w-5 bg-[#2b6e52]" /> Sudah sampai
                 </span>
               </div>
-              <span className="text-[#6b5847]">
+              <span className="text-[#5a6b63]">
                 Klik ikon mana saja di peta untuk detail &amp; ceklis kunjungan
               </span>
             </div>
           </div>
 
           {/* Clean Compact Checklist List Below Map (synced with Step 5 Jadwal Rute) */}
-          <div className="rounded-lg border border-[#d8c7ae] bg-[#fffcf7] p-4">
+          <div className="rounded-lg border border-[#ccd3cb] bg-[#fffdf8] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-[#2b1b12]">
+              <h3 className="text-sm font-extrabold text-[#172620]">
                 Daftar Ceklis Rute Terpilih ({checkedStopsCount}/{totalStopsCount} selesai)
               </h3>
               <button
                 type="button"
                 onClick={() => onJumpStep(5)}
-                className="cursor-pointer text-xs font-bold text-[#563522] underline hover:text-[#9a5a2a] print:hidden"
+                className="cursor-pointer text-xs font-bold text-[#1f4739] underline hover:text-[#c46b2f] print:hidden"
               >
                 Atur jam &amp; urutan di Jadwal Rute
               </button>
@@ -763,7 +763,7 @@ export function StepFinalMap({
               {schedule.days
                 .filter((d) => selectedDay === 'all' || d.dayNumber === selectedDay)
                 .map((day) => (
-                  <div key={day.dayNumber} className="rounded-md border border-[#eadcc7] bg-[#faf5ea] p-3">
+                  <div key={day.dayNumber} className="rounded-md border border-[#dfe4dd] bg-[#f6f4ec] p-3">
                     <p
                       className="mb-2 flex items-center gap-1.5 text-xs font-extrabold"
                       style={{ color: DAY_ROUTE_COLORS[(day.dayNumber - 1) % DAY_ROUTE_COLORS.length] }}
@@ -785,27 +785,27 @@ export function StepFinalMap({
                               onClick={() => onToggleCheckin(key, !checked)}
                               className={`flex w-full cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 text-left text-xs transition-colors ${
                                 checked
-                                  ? 'bg-[#e6efe2] text-[#2b4732]'
-                                  : 'bg-[#fffcf7] text-[#2b1b12] hover:bg-[#f0e4d4]'
+                                  ? 'bg-[#e3efe9] text-[#2b4732]'
+                                  : 'bg-[#fffdf8] text-[#172620] hover:bg-[#e4ece7]'
                               }`}
                             >
                               <span
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                                   checked
-                                    ? 'border-[#3e6247] bg-[#3e6247] text-white'
+                                    ? 'border-[#2b6e52] bg-[#2b6e52] text-white'
                                     : 'border-[#9a7e63] bg-white'
                                 }`}
                               >
                                 {checked && <Check className="h-3 w-3 stroke-[3]" />}
                               </span>
-                              <span className="num-tabular shrink-0 text-[10px] font-bold text-[#6b5847]">
+                              <span className="num-tabular shrink-0 text-[10px] font-bold text-[#5a6b63]">
                                 {entry.startClock}
                               </span>
-                              <span className={`min-w-0 flex-1 truncate font-semibold ${checked ? 'line-through decoration-[#3e6247]/50' : ''}`}>
+                              <span className={`min-w-0 flex-1 truncate font-semibold ${checked ? 'line-through decoration-[#2b6e52]/50' : ''}`}>
                                 {entry.title}
                               </span>
                               {entry.durationMin > 0 && (
-                                <span className="num-tabular shrink-0 text-[10px] text-[#725947]">
+                                <span className="num-tabular shrink-0 text-[10px] text-[#5d6e66]">
                                   {formatDuration(entry.durationMin)}
                                 </span>
                               )}

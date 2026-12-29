@@ -32,26 +32,26 @@ export function SimplePriceModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1b12]/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#172620]/45 p-4"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border-2 border-[#bca483] bg-[#fffcf7]"
+        className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border-2 border-[#9fb0a5] bg-[#fffdf8]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#e8dac5] bg-[#efe4d2] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#dde3dc] bg-[#e9e7de] px-5 py-3.5">
           <div>
-            <h3 className="text-base font-extrabold text-[#2b1b12]">Update Harga HTM &amp; Tiket Terbaru</h3>
-            <p className="text-xs text-[#6b5847]">
+            <h3 className="text-base font-extrabold text-[#172620]">Update Harga HTM &amp; Tiket Terbaru</h3>
+            <p className="text-xs text-[#5a6b63]">
               Cek portal resmi atau langsung koreksi angka jika ada perubahan tarif.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded p-1 text-[#563522] hover:bg-[#e5d5bc]"
+            className="cursor-pointer rounded p-1 text-[#1f4739] hover:bg-[#d8dfd8]"
             aria-label="Tutup"
           >
             <X className="h-5 w-5" />
@@ -59,15 +59,15 @@ export function SimplePriceModal({
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#d8c7ae] bg-[#faf5ea] p-3">
-            <span className="text-xs text-[#543d2d]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#ccd3cb] bg-[#f6f4ec] p-3">
+            <span className="text-xs text-[#3c4e46]">
               Referensi awal diverifikasi dari riset internet 2025–2026 (terakhir dicek 28 Des 2026).
             </span>
             <button
               type="button"
               onClick={onRunCheck}
               disabled={checking}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#563522] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#3f2617] disabled:opacity-60"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#1f4739] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#16342a] disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
               {checking ? 'Mengecek...' : 'Cek Portal Resmi Live'}
@@ -75,17 +75,17 @@ export function SimplePriceModal({
           </div>
 
           {liveCheck && (
-            <div className="space-y-1.5 rounded-md border border-[#d8c7ae] bg-white p-3 text-xs">
-              <p className="font-bold text-[#2b1b12]">
+            <div className="space-y-1.5 rounded-md border border-[#ccd3cb] bg-white p-3 text-xs">
+              <p className="font-bold text-[#172620]">
                 Status Portal ({liveCheck.reachableCount}/{liveCheck.totalCount} aktif)
               </p>
               {liveCheck.checks.map((c) => (
                 <div key={c.url} className="flex items-center justify-between gap-2 border-t border-[#efe5d6] pt-1.5">
-                  <span className="flex items-center gap-1.5 text-[#543d2d]">
+                  <span className="flex items-center gap-1.5 text-[#3c4e46]">
                     {c.reachable ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#3e6247]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#2b6e52]" />
                     ) : (
-                      <ShieldAlert className="h-3.5 w-3.5 text-[#9a5a2a]" />
+                      <ShieldAlert className="h-3.5 w-3.5 text-[#c46b2f]" />
                     )}
                     {c.name}
                   </span>
@@ -93,7 +93,7 @@ export function SimplePriceModal({
                     href={c.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 font-bold text-[#7d451b] hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 font-bold text-[#9a4f1c] hover:underline"
                   >
                     Buka <ExternalLink className="h-3 w-3" />
                   </a>
@@ -103,15 +103,15 @@ export function SimplePriceModal({
           )}
 
           {overview && (
-            <div className="divide-y divide-[#efe5d6] rounded-md border border-[#d8c7ae] bg-white">
+            <div className="divide-y divide-[#efe5d6] rounded-md border border-[#ccd3cb] bg-white">
               {overview.items.slice(0, 28).map((item) => {
                 const key = `${item.entityType}:${item.id}`;
                 const editing = editingId === key;
                 return (
                   <div key={key} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-bold text-[#2b1b12]">{item.name}</p>
-                      <p className="text-[11px] text-[#725947]">
+                      <p className="truncate font-bold text-[#172620]">{item.name}</p>
+                      <p className="text-[11px] text-[#5d6e66]">
                         {item.category} · dicek {formatDateId(item.lastVerifiedAt)}
                       </p>
                     </div>
@@ -123,7 +123,7 @@ export function SimplePriceModal({
                           step={5000}
                           value={val}
                           onChange={(e) => setVal(Math.max(0, Number(e.target.value) || 0))}
-                          className="num-tabular w-24 rounded border border-[#563522] px-2 py-1 text-right text-xs"
+                          className="num-tabular w-24 rounded border border-[#1f4739] px-2 py-1 text-right text-xs"
                         />
                         <button
                           type="button"
@@ -135,14 +135,14 @@ export function SimplePriceModal({
                             });
                             setEditingId(null);
                           }}
-                          className="cursor-pointer rounded bg-[#3e6247] px-2.5 py-1 text-[11px] font-bold text-white"
+                          className="cursor-pointer rounded bg-[#2b6e52] px-2.5 py-1 text-[11px] font-bold text-white"
                         >
                           Simpan
                         </button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <span className="num-tabular font-bold text-[#563522]">
+                        <span className="num-tabular font-bold text-[#1f4739]">
                           {formatRp(item.currentPrice)}
                         </span>
                         <button
@@ -151,7 +151,7 @@ export function SimplePriceModal({
                             setEditingId(key);
                             setVal(item.currentPrice);
                           }}
-                          className="cursor-pointer rounded border border-[#d8c7ae] px-2 py-1 text-[11px] font-semibold text-[#543d2d] hover:bg-[#f4ece0]"
+                          className="cursor-pointer rounded border border-[#ccd3cb] px-2 py-1 text-[11px] font-semibold text-[#3c4e46] hover:bg-[#f3f1e9]"
                         >
                           Ubah
                         </button>

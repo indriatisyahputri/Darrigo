@@ -88,7 +88,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
       onClick={onClose}
     >
       <div
-        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-lg border-2 border-[#bca483] bg-[#fffcf7]"
+        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-lg border-2 border-[#9fb0a5] bg-[#fffdf8]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#dce1dd] px-6 py-4">
@@ -124,7 +124,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
                     type="button"
                     onClick={() => handleCitySelect(c.id)}
                     className={`cursor-pointer overflow-hidden border text-left transition-colors ${
-                      active ? 'border-[#563522] bg-[#f0e4d4]' : 'border-[#d8c7ae] bg-white hover:border-[#9a5a2a]'
+                      active ? 'border-[#1f4739] bg-[#e4ece7]' : 'border-[#ccd3cb] bg-white hover:border-[#c46b2f]'
                     }`}
                   >
                     <div className="h-16 w-full overflow-hidden bg-[#ecefec]">
@@ -155,7 +155,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
 
             <label className="block">
               <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[#132623]">
-                <MapPin className="h-3.5 w-3.5 text-[#9a5a2a]" /> Kota Asal
+                <MapPin className="h-3.5 w-3.5 text-[#c46b2f]" /> Kota Asal
               </span>
               <select
                 value={originCity}
@@ -172,7 +172,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
 
             <label className="block">
               <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[#132623]">
-                <Calendar className="h-3.5 w-3.5 text-[#9a5a2a]" /> Tanggal Berangkat
+                <Calendar className="h-3.5 w-3.5 text-[#c46b2f]" /> Tanggal Berangkat
               </span>
               <input
                 type="date"
@@ -209,7 +209,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
 
             <label className="block">
               <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[#132623]">
-                <Users className="h-3.5 w-3.5 text-[#9a5a2a]" /> Peserta Dewasa
+                <Users className="h-3.5 w-3.5 text-[#c46b2f]" /> Peserta Dewasa
               </span>
               <input
                 type="number"
@@ -240,7 +240,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
                 type="checkbox"
                 checked={isWeekendPricing}
                 onChange={(e) => setIsWeekendPricing(e.target.checked)}
-                className="h-4 w-4 accent-[#563522]"
+                className="h-4 w-4 accent-[#1f4739]"
               />
               Gunakan tarif HTM Weekend / Libur Nasional
             </label>
@@ -249,7 +249,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
                 type="checkbox"
                 checked={seedStarter}
                 onChange={(e) => setSeedStarter(e.target.checked)}
-                className="h-4 w-4 accent-[#563522]"
+                className="h-4 w-4 accent-[#1f4739]"
               />
               Isi otomatis contoh jadwal awal dari destinasi populer kota ini
             </label>
@@ -270,7 +270,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
             <button
               type="submit"
               disabled={submitting}
-              className="cursor-pointer rounded bg-[#563522] px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-[#3f2617] disabled:opacity-60"
+              className="cursor-pointer rounded bg-[#1f4739] px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-[#16342a] disabled:opacity-60"
             >
               {submitting ? 'Menyimpan...' : 'Buat Rencana'}
             </button>

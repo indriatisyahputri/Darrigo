@@ -112,26 +112,26 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
 
   if (!statusLoaded) {
     return (
-      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f4ece0] p-6">
-        <div className="w-full max-w-xs rounded-xl border border-[#d8c7ae] bg-[#fffcf7] p-6 text-center">
-          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#d8c7ae] border-t-[#563522]" />
-          <p className="mt-3 text-xs font-semibold text-[#543d2d]">Menyiapkan akses Darrigo...</p>
+      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] p-6">
+        <div className="w-full max-w-xs rounded-xl border border-[#ccd3cb] bg-[#fffdf8] p-6 text-center">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#ccd3cb] border-t-[#1f4739]" />
+          <p className="mt-3 text-xs font-semibold text-[#3c4e46]">Menyiapkan akses Darrigo...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f4ece0] px-4 py-8">
-      <div className="w-full max-w-sm rounded-2xl border-2 border-[#cbb492] bg-[#fffcf7] p-6 shadow-[0_14px_36px_rgba(78,50,32,0.14)]">
+    <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] px-4 py-8">
+      <div className="w-full max-w-sm rounded-2xl border-2 border-[#adbab0] bg-[#fffdf8] p-6 shadow-[0_14px_36px_rgba(31,71,57,0.14)]">
         <div className="text-center">
           <img
-            src="/apple-touch-icon.png?v=2"
+            src="/apple-touch-icon.png?v=3"
             alt="Ikon Darrigo"
-            className="mx-auto h-16 w-16 rounded-2xl shadow-md ring-2 ring-[#cbb492]"
+            className="mx-auto h-16 w-16 rounded-2xl shadow-md ring-2 ring-[#adbab0]"
           />
-          <h1 className="mt-3 text-xl font-extrabold text-[#2b1b12]">Darrigo</h1>
-          <p className="mt-1 text-xs leading-relaxed text-[#6b5847]">
+          <h1 className="mt-3 text-xl font-extrabold text-[#172620]">Darrigo</h1>
+          <p className="mt-1 text-xs leading-relaxed text-[#5a6b63]">
             {configured ? (
               <>
                 Masuk dengan <strong>PIN khusus Darrigo</strong> (terpisah dari Elfoody).
@@ -147,7 +147,7 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
         <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
           {/* Profile Selector: Istri / Suami */}
           <div>
-            <span className="mb-1.5 block text-xs font-bold text-[#543d2d]">
+            <span className="mb-1.5 block text-xs font-bold text-[#3c4e46]">
               {configured ? 'Pilih Akun' : 'Pilih Akun Anda'}
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -163,8 +163,8 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
                     }}
                     className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-colors ${
                       active
-                        ? 'border-[#563522] bg-[#563522] text-[#fffcf7]'
-                        : 'border-[#d8c7ae] bg-[#faf5ea] text-[#543d2d] hover:bg-[#efe4d2]'
+                        ? 'border-[#1f4739] bg-[#1f4739] text-[#fffdf8]'
+                        : 'border-[#ccd3cb] bg-[#f6f4ec] text-[#3c4e46] hover:bg-[#e9e7de]'
                     }`}
                   >
                     <User className="h-4 w-4" />
@@ -177,11 +177,11 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
 
           {/* Numeric 6-digit PIN Input */}
           <div>
-            <label htmlFor="pin-input" className="mb-1 block text-xs font-bold text-[#543d2d]">
+            <label htmlFor="pin-input" className="mb-1 block text-xs font-bold text-[#3c4e46]">
               {configured ? 'PIN Darrigo (6 digit)' : `PIN Baru ${profile === 'istri' ? 'Istri' : 'Suami'} (6 digit)`}
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#725947]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5d6e66]" />
               <input
                 id="pin-input"
                 type={showPin ? 'text' : 'password'}
@@ -195,13 +195,13 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
                   setError('');
                 }}
                 placeholder="••••••"
-                className="num-tabular w-full rounded-xl border border-[#c9b495] bg-[#fffdf9] py-3 pl-10 pr-11 text-base font-bold tracking-[0.28em] text-[#2b1b12] focus:border-[#563522] focus:outline-none"
+                className="num-tabular w-full rounded-xl border border-[#b3bfb6] bg-[#fefdf9] py-3 pl-10 pr-11 text-base font-bold tracking-[0.28em] text-[#172620] focus:border-[#1f4739] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPin((s) => !s)}
                 aria-label={showPin ? 'Sembunyikan PIN' : 'Lihat PIN'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1.5 text-[#725947] hover:bg-[#f0e4d4]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1.5 text-[#5d6e66] hover:bg-[#e4ece7]"
               >
                 {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -212,7 +212,7 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
           {!configured && (
             <>
               <div>
-                <label htmlFor="pin-confirm" className="mb-1 block text-xs font-bold text-[#543d2d]">
+                <label htmlFor="pin-confirm" className="mb-1 block text-xs font-bold text-[#3c4e46]">
                   Ulangi PIN Baru
                 </label>
                 <input
@@ -227,23 +227,23 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
                     setError('');
                   }}
                   placeholder="••••••"
-                  className="num-tabular w-full rounded-xl border border-[#c9b495] bg-[#fffdf9] px-3.5 py-2.5 text-base font-bold tracking-[0.28em] text-[#2b1b12] focus:border-[#563522] focus:outline-none"
+                  className="num-tabular w-full rounded-xl border border-[#b3bfb6] bg-[#fefdf9] px-3.5 py-2.5 text-base font-bold tracking-[0.28em] text-[#172620] focus:border-[#1f4739] focus:outline-none"
                 />
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5d5bc] bg-[#faf5ea] px-3 py-2 text-xs font-semibold text-[#543d2d]">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d8dfd8] bg-[#f6f4ec] px-3 py-2 text-xs font-semibold text-[#3c4e46]">
                 <input
                   type="checkbox"
                   checked={sameForBoth}
                   onChange={(e) => setSameForBoth(e.target.checked)}
-                  className="h-4 w-4 accent-[#563522]"
+                  className="h-4 w-4 accent-[#1f4739]"
                 />
                 <span>Gunakan PIN yang sama untuk Istri &amp; Suami</span>
               </label>
 
               {!sameForBoth && (
                 <div>
-                  <label htmlFor="pin-other" className="mb-1 block text-xs font-bold text-[#543d2d]">
+                  <label htmlFor="pin-other" className="mb-1 block text-xs font-bold text-[#3c4e46]">
                     PIN untuk {profile === 'istri' ? 'Suami' : 'Istri'} (6 digit)
                   </label>
                   <input
@@ -258,7 +258,7 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
                       setError('');
                     }}
                     placeholder="••••••"
-                    className="num-tabular w-full rounded-xl border border-[#c9b495] bg-[#fffdf9] px-3.5 py-2.5 text-base font-bold tracking-[0.28em] text-[#2b1b12] focus:border-[#563522] focus:outline-none"
+                    className="num-tabular w-full rounded-xl border border-[#b3bfb6] bg-[#fefdf9] px-3.5 py-2.5 text-base font-bold tracking-[0.28em] text-[#172620] focus:border-[#1f4739] focus:outline-none"
                   />
                 </div>
               )}
@@ -274,7 +274,7 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
           <button
             type="submit"
             disabled={loading || pin.length !== 6}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#563522] px-4 py-3 text-sm font-extrabold text-[#fffcf7] shadow-sm transition-colors hover:bg-[#3f2617] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1f4739] px-4 py-3 text-sm font-extrabold text-[#fffdf8] shadow-sm transition-colors hover:bg-[#16342a] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading
               ? 'Memproses...'
@@ -284,7 +284,7 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
           </button>
         </form>
 
-        <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#3e6247]">
+        <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#2b6e52]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
           <span>PIN terpisah dari Elfoody · data sinkron real-time</span>
         </div>

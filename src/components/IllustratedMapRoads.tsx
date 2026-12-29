@@ -11,7 +11,7 @@ interface IllustratedMapRoadsProps {
 function Road({
   d,
   width = 16,
-  outline = '#c8b191',
+  outline = '#c4c0b0',
   fill = '#fffdf7',
 }: {
   d: string;
@@ -32,7 +32,7 @@ function RoadLabel({
   y,
   rotate = 0,
   children,
-  color = '#5e4633',
+  color = '#3c4e46',
   size = 10.5,
 }: {
   x: number;
@@ -51,7 +51,7 @@ function RoadLabel({
       fontWeight="700"
       textAnchor="middle"
       transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}
-      style={{ paintOrder: 'stroke', stroke: '#faf3e3', strokeWidth: 3, strokeLinejoin: 'round' }}
+      style={{ paintOrder: 'stroke', stroke: '#f5f2e8', strokeWidth: 3, strokeLinejoin: 'round' }}
     >
       {children}
     </text>
@@ -66,18 +66,18 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
       className="pointer-events-none absolute inset-0 h-full w-full"
       aria-hidden="true"
     >
-      <rect x="0" y="0" width="1000" height="620" fill="#faf3e3" />
+      <rect x="0" y="0" width="1000" height="620" fill="#f5f2e8" />
 
       {/* ------- AREA KOTA (PUSAT & HERITAGE) — Specific Named Streets ------- */}
       {isJogja && mapScope === 'pusat' && (
         <g>
           {/* Soft city block parcels */}
-          <polygon points="155,75 405,100 385,240 130,210" fill="#f3e6cf" />
+          <polygon points="155,75 405,100 385,240 130,210" fill="#edeae1" />
           <polygon points="425,105 705,135 680,275 400,245" fill="#e7eed4" />
           <polygon points="725,138 960,165 935,320 700,285" fill="#dce6c6" />
-          <polygon points="115,240 375,272 348,405 90,368" fill="#f2e2cb" />
+          <polygon points="115,240 375,272 348,405 90,368" fill="#ece9df" />
           <polygon points="398,278 670,310 645,452 372,418" fill="#dfe8cb" />
-          <polygon points="695,315 960,350 935,530 665,492" fill="#f0e3cf" />
+          <polygon points="695,315 960,350 935,530 665,492" fill="#ebe8df" />
           <polygon points="88,395 340,432 316,590 68,548" fill="#f3e8d4" />
           <polygon points="365,440 638,478 618,605 340,590" fill="#e5edd1" />
 
@@ -111,11 +111,11 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           </RoadLabel>
 
           {/* Secondary heritage alleys */}
-          <Road d="M 155 478 L 930 585" width={9} outline="#d4c0a4" />
-          <Road d="M 280 20 L 235 615" width={10} outline="#d4c0a4" />
-          <Road d="M 615 40 L 560 615" width={11} outline="#d4c0a4" />
-          <Road d="M 855 85 L 795 615" width={11} outline="#d4c0a4" />
-          <Road d="M 245 450 L 380 472 L 420 545" width={8} outline="#d4c0a4" />
+          <Road d="M 155 478 L 930 585" width={9} outline="#d4d0c2" />
+          <Road d="M 280 20 L 235 615" width={10} outline="#d4d0c2" />
+          <Road d="M 615 40 L 560 615" width={11} outline="#d4d0c2" />
+          <Road d="M 855 85 L 795 615" width={11} outline="#d4d0c2" />
+          <Road d="M 245 450 L 380 472 L 420 545" width={8} outline="#d4d0c2" />
 
           {/* Main Jogja arterial streets */}
           <Road d="M 185 15 L 118 615" width={18} />
@@ -127,17 +127,17 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           <Road d="M 155 118 L 285 132 L 265 270" width={15} />
 
           {/* Roundabout Titik Nol Km */}
-          <circle cx="385" cy="292" r="24" fill="#c8b191" />
+          <circle cx="385" cy="292" r="24" fill="#c4c0b0" />
           <circle cx="385" cy="292" r="19" fill="#fffdf7" />
           <circle cx="385" cy="292" r="7" fill="#d9e4c5" stroke="#a6bb8a" strokeWidth="1.5" />
-          <RoadLabel x={385} y={328} color="#4e3220" size={9.5}>
+          <RoadLabel x={385} y={328} color="#1f4739" size={9.5}>
             Titik Nol Km
           </RoadLabel>
 
           {/* Railway track: Stasiun Tugu -> East to Lempuyangan */}
           <g>
-            <path d="M 92 25 L 78 190 L 65 405 L 55 615" stroke="#6d5849" strokeWidth="7" fill="none" strokeDasharray="3 10" />
-            <path d="M 92 25 L 78 190 L 65 405 L 55 615" stroke="#6d5849" strokeWidth="1.8" fill="none" />
+            <path d="M 92 25 L 78 190 L 65 405 L 55 615" stroke="#5a6660" strokeWidth="7" fill="none" strokeDasharray="3 10" />
+            <path d="M 92 25 L 78 190 L 65 405 L 55 615" stroke="#5a6660" strokeWidth="1.8" fill="none" />
             <path d="M 86 225 Q 400 228 975 232" stroke="#7d6857" strokeWidth="6" fill="none" strokeDasharray="3 11" />
             <path d="M 86 225 Q 400 228 975 232" stroke="#7d6857" strokeWidth="1.6" fill="none" />
           </g>
@@ -154,7 +154,7 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           <RoadLabel x={682} y={415} rotate={-84}>Jl. Tamansiswa</RoadLabel>
           <RoadLabel x={525} y={554} rotate={7.5}>Jl. Prawirotaman</RoadLabel>
           <RoadLabel x={198} y={532} rotate={7.5}>Jl. Bantul / Wates</RoadLabel>
-          <RoadLabel x={805} y={230} color="#6d5849" size={8.8}>Rel KA → Lempuyangan</RoadLabel>
+          <RoadLabel x={805} y={230} color="#5a6660" size={8.8}>Rel KA → Lempuyangan</RoadLabel>
         </g>
       )}
 
@@ -164,8 +164,8 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           {/* Regional Zone Shading */}
           <ellipse cx="520" cy="108" rx="240" ry="88" fill="#e2ebd0" stroke="#c3cfa9" strokeWidth="2" strokeDasharray="8 6" />
           <ellipse cx="145" cy="165" rx="120" ry="96" fill="#efe2cc" stroke="#d0be9e" strokeWidth="2" strokeDasharray="8 6" />
-          <ellipse cx="450" cy="285" rx="195" ry="135" fill="#f3e6d1" stroke="#c8b191" strokeWidth="2" />
-          <ellipse cx="795" cy="255" rx="160" ry="128" fill="#f5e3d0" stroke="#d6b38f" strokeWidth="2" strokeDasharray="8 6" />
+          <ellipse cx="450" cy="285" rx="195" ry="135" fill="#eceae0" stroke="#c4c0b0" strokeWidth="2" />
+          <ellipse cx="795" cy="255" rx="160" ry="128" fill="#f1e7db" stroke="#d6b38f" strokeWidth="2" strokeDasharray="8 6" />
           <ellipse cx="640" cy="432" rx="165" ry="58" fill="#e3ebd2" stroke="#c1cea7" strokeWidth="2" strokeDasharray="8 6" />
 
           {/* Gunung Merapi soft peak contour */}
@@ -196,14 +196,14 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           />
 
           {/* Secondary connector roads */}
-          <Road d="M 145 135 Q 250 115 395 150" width={9} outline="#d4c0a4" />
-          <Road d="M 595 95 Q 690 135 765 190" width={9} outline="#d4c0a4" />
-          <Road d="M 520 355 Q 585 405 660 425" width={10} outline="#d4c0a4" />
-          <Road d="M 760 280 Q 755 375 845 485" width={10} outline="#d4c0a4" />
-          <Road d="M 110 250 Q 150 380 220 495" width={9} outline="#d4c0a4" />
+          <Road d="M 145 135 Q 250 115 395 150" width={9} outline="#d4d0c2" />
+          <Road d="M 595 95 Q 690 135 765 190" width={9} outline="#d4d0c2" />
+          <Road d="M 520 355 Q 585 405 660 425" width={10} outline="#d4d0c2" />
+          <Road d="M 760 280 Q 755 375 845 485" width={10} outline="#d4d0c2" />
+          <Road d="M 110 250 Q 150 380 220 495" width={9} outline="#d4d0c2" />
 
           {/* Ring Road Jogja */}
-          <ellipse cx="412" cy="278" rx="95" ry="62" fill="none" stroke="#c8b191" strokeWidth="14" />
+          <ellipse cx="412" cy="278" rx="95" ry="62" fill="none" stroke="#c4c0b0" strokeWidth="14" />
           <ellipse cx="412" cy="278" rx="95" ry="62" fill="none" stroke="#fffdf7" strokeWidth="10" />
 
           {/* Major Named Arterial Corridors */}
@@ -217,14 +217,14 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           <Road d="M 80 500 Q 380 488 640 502 T 965 492" width={11} /> {/* JJLS Selatan */}
 
           {/* Railway Line YK -> LPN -> Prambanan -> Klaten */}
-          <path d="M 15 282 Q 210 275 385 265 Q 585 232 955 156" stroke="#6d5849" strokeWidth="5.5" fill="none" strokeDasharray="3 10" />
-          <path d="M 15 282 Q 210 275 385 265 Q 585 232 955 156" stroke="#6d5849" strokeWidth="1.5" fill="none" />
+          <path d="M 15 282 Q 210 275 385 265 Q 585 232 955 156" stroke="#5a6660" strokeWidth="5.5" fill="none" strokeDasharray="3 10" />
+          <path d="M 15 282 Q 210 275 385 265 Q 585 232 955 156" stroke="#5a6660" strokeWidth="1.5" fill="none" />
 
           {/* Road & Zone Labels */}
           <RoadLabel x={520} y={24} color="#4c6440" size={11.5}>ZONA UTARA · MERAPI &amp; KALIURANG</RoadLabel>
           <RoadLabel x={145} y={56} color="#6b4d2e" size={11}>BARAT · BOROBUDUR</RoadLabel>
-          <RoadLabel x={455} y={162} color="#563522" size={10.5}>PUSAT &amp; HERITAGE</RoadLabel>
-          <RoadLabel x={795} y={116} color="#7d451b" size={11}>TIMUR · PRAMBANAN</RoadLabel>
+          <RoadLabel x={455} y={162} color="#1f4739" size={10.5}>PUSAT &amp; HERITAGE</RoadLabel>
+          <RoadLabel x={795} y={116} color="#9a4f1c" size={11}>TIMUR · PRAMBANAN</RoadLabel>
           <RoadLabel x={500} y={596} color="#3a6170" size={12}>SAMUDRA HINDIA · PESISIR SELATAN</RoadLabel>
 
           <RoadLabel x={255} y={180} rotate={30} size={9.5}>Jl. Magelang</RoadLabel>
@@ -242,14 +242,14 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
       {/* ------- ZONA TIMUR (PRAMBANAN, SLEMAN TIMUR & GUNUNGKIDUL) ------- */}
       {isJogja && mapScope === 'timur' && (
         <g>
-          <ellipse cx="500" cy="240" rx="440" ry="180" fill="#f5e7d5" stroke="#d6b38f" strokeWidth="2" strokeDasharray="8 6" />
+          <ellipse cx="500" cy="240" rx="440" ry="180" fill="#f2e9de" stroke="#d6b38f" strokeWidth="2" strokeDasharray="8 6" />
           <path d="M 0 515 Q 320 490 660 512 T 1000 498 L 1000 620 L 0 620 Z" fill="#c9dfe6" stroke="#90b3be" strokeWidth="2.5" />
           <Road d="M 20 185 L 980 155" width={17} /> {/* Jl. Jogja - Solo */}
           <Road d="M 330 175 L 395 495" width={13} /> {/* Prambanan - Piyungan - Gunungkidul */}
           <Road d="M 40 315 Q 430 330 970 365" width={15} /> {/* Jl. Wonosari */}
           <Road d="M 655 340 L 620 505" width={12} /> {/* Jalur Pantai Selatan */}
           <Road d="M 110 495 Q 500 482 945 495" width={11} /> {/* JJLS */}
-          <path d="M 20 198 L 980 168" stroke="#6d5849" strokeWidth="5" fill="none" strokeDasharray="3 10" />
+          <path d="M 20 198 L 980 168" stroke="#5a6660" strokeWidth="5" fill="none" strokeDasharray="3 10" />
           <RoadLabel x={250} y={175}>Jl. Jogja–Solo</RoadLabel>
           <RoadLabel x={378} y={265} rotate={82}>Jl. Prambanan–Piyungan</RoadLabel>
           <RoadLabel x={535} y={328}>Jl. Wonosari (Piyungan–Pathuk)</RoadLabel>
@@ -270,7 +270,7 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           <Road d="M 545 20 L 615 385" width={13} /> {/* Jl. Imogiri Barat */}
           <Road d="M 650 35 L 820 350" width={13} /> {/* Jl. Imogiri - Mangunan */}
           <Road d="M 85 500 Q 500 488 945 496" width={12} /> {/* JJLS */}
-          <Road d="M 225 225 L 785 215" width={11} outline="#d4c0a4" />
+          <Road d="M 225 225 L 785 215" width={11} outline="#d4d0c2" />
           <RoadLabel x={346} y={248} rotate={-86}>Jl. Parangtritis</RoadLabel>
           <RoadLabel x={174} y={260} rotate={-86}>Jl. Bantul</RoadLabel>
           <RoadLabel x={580} y={195} rotate={78}>Jl. Imogiri Barat</RoadLabel>
@@ -294,7 +294,7 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
           <Road d="M 380 140 L 340 555" width={14} /> {/* Jl. Palagan */}
           <Road d="M 555 110 L 520 555" width={17} /> {/* Jl. Kaliurang */}
           <Road d="M 650 165 L 785 505" width={13} /> {/* Jl. Cangkringan */}
-          <Road d="M 235 280 Q 500 265 815 290" width={12} outline="#d4c0a4" /> {/* Jalur Pakem - Turi */}
+          <Road d="M 235 280 Q 500 265 815 290" width={12} outline="#d4d0c2" /> {/* Jalur Pakem - Turi */}
           <RoadLabel x={540} y={325} rotate={-86}>Jl. Kaliurang</RoadLabel>
           <RoadLabel x={356} y={335} rotate={-86}>Jl. Palagan</RoadLabel>
           <RoadLabel x={174} y={310} rotate={-81}>Jl. Magelang</RoadLabel>
@@ -334,21 +334,21 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
         <g>
           <ellipse cx="500" cy="300" rx="400" ry="210" fill="#e9eed9" stroke="#c3cfa9" strokeWidth="2" strokeDasharray="8 6" />
           <Road d="M 95 318 Q 500 232 905 318" width={16} />
-          <Road d="M 500 95 L 500 520" width={12} outline="#d4c0a4" />
+          <Road d="M 500 95 L 500 520" width={12} outline="#d4d0c2" />
         </g>
       )}
 
       {/* Compass Rose */}
       <g transform="translate(925, 68)">
-        <circle cx="0" cy="0" r="34" fill="#fffcf7" fillOpacity="0.9" stroke="#cbb596" strokeWidth="1.5" />
-        <path d="M0 -24 L6 -6 L0 0 L-6 -6 Z" fill="#563522" />
+        <circle cx="0" cy="0" r="34" fill="#fffdf8" fillOpacity="0.9" stroke="#c6c1b1" strokeWidth="1.5" />
+        <path d="M0 -24 L6 -6 L0 0 L-6 -6 Z" fill="#1f4739" />
         <path d="M0 24 L6 6 L0 0 L-6 6 Z" fill="#b39a7d" />
         <path d="M-24 0 L-6 6 L0 0 L-6 -6 Z" fill="#b39a7d" />
-        <path d="M24 0 L6 6 L0 0 L6 -6 Z" fill="#9a5a2a" />
-        <text x="0" y="-26" textAnchor="middle" fill="#4e3220" fontSize="10" fontWeight="800">U</text>
-        <text x="0" y="34" textAnchor="middle" fill="#6b5847" fontSize="9" fontWeight="700">S</text>
-        <text x="29" y="3" textAnchor="start" fill="#6b5847" fontSize="9" fontWeight="700">T</text>
-        <text x="-29" y="3" textAnchor="end" fill="#6b5847" fontSize="9" fontWeight="700">B</text>
+        <path d="M24 0 L6 6 L0 0 L6 -6 Z" fill="#c46b2f" />
+        <text x="0" y="-26" textAnchor="middle" fill="#1f4739" fontSize="10" fontWeight="800">U</text>
+        <text x="0" y="34" textAnchor="middle" fill="#5a6b63" fontSize="9" fontWeight="700">S</text>
+        <text x="29" y="3" textAnchor="start" fill="#5a6b63" fontSize="9" fontWeight="700">T</text>
+        <text x="-29" y="3" textAnchor="end" fill="#5a6b63" fontSize="9" fontWeight="700">B</text>
       </g>
     </svg>
   );

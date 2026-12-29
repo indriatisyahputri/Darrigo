@@ -30,7 +30,7 @@ export function ConfirmDialog({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md rounded-lg border-2 border-[#bca483] bg-[#fffcf7] p-6"
+        className="w-full max-w-md rounded-lg border-2 border-[#9fb0a5] bg-[#fffdf8] p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
