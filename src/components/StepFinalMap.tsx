@@ -650,12 +650,16 @@ export function StepFinalMap({
                 );
               })}
 
-              {/* Interactive Selected Pin Card (click any icon to inspect & check off) */}
-              {activePin && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-3 left-3 right-3 z-40 mx-auto max-w-sm rounded-lg border-2 border-[#1f4739] bg-[#fffdf8] p-3.5 shadow-xl sm:left-auto sm:right-4 sm:mx-0 sm:w-80"
-                >
+              {/* Close outer map scroll area before detail card so mobile users always see activePin cleanly! */}
+            </div>
+            </div>
+
+            {/* Interactive Selected Pin Card (always full-width on iPhone 11 / 11 Pro, floating overlay on desktop) */}
+            {activePin && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative z-40 m-3 rounded-2xl border-2 border-[#1f4739] bg-[#fffdf8] p-3.5 shadow-xl md:absolute md:bottom-12 md:left-auto md:right-4 md:m-0 md:w-80"
+              >
                   <div className="flex items-start gap-3">
                     {activePin.imageUrl && (
                       <div className="h-16 w-20 shrink-0 overflow-hidden rounded bg-[#e3e8e2]">
@@ -725,8 +729,6 @@ export function StepFinalMap({
                   </div>
                 </div>
               )}
-            </div>
-            </div>
 
             {/* Subtle legend footer inside map frame */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d2dbd3] bg-[#f3f1e9] px-4 py-2 text-[11px] text-[#3c4e46]">

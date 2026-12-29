@@ -812,14 +812,14 @@ export default function App() {
 
       {/* Soft Floating Bubble Bottom Wizard Footer (calibrated for iPhone Home Indicator) */}
       <footer className="ios-safe-bottom-nav fixed bottom-0 left-0 right-0 z-30 rounded-t-[26px] border-t-2 border-[#d5dfd8] bg-[#fffdf8]/95 shadow-[0_-10px_28px_-10px_rgba(31,71,57,0.16)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3.5 pt-2.5 sm:px-4 sm:py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 pt-2.5 sm:gap-3 sm:px-4 sm:py-3">
           <button
             type="button"
             disabled={step === 1}
             onClick={() => setStep((s) => Math.max(1, s - 1))}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded border border-[#b3bfb6] bg-[#fffdf8] px-3.5 py-2 text-xs font-bold text-[#1f4739] hover:bg-[#e4ece7] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+            className="shrink-0 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 rounded border border-[#b3bfb6] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-bold text-[#1f4739] hover:bg-[#e4ece7] disabled:cursor-not-allowed disabled:opacity-40 sm:py-2 sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4" /> Kembali
+            <ArrowLeft className="h-4 w-4 shrink-0" /> Kembali
           </button>
 
           <div className="hidden text-center sm:block">
@@ -838,17 +838,17 @@ export default function App() {
                 setStep((s) => Math.min(6, s + 1));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#1f4739] px-4 py-2 text-xs font-bold text-white hover:bg-[#16342a] sm:text-sm"
+              className="min-w-0 max-w-[62%] truncate whitespace-nowrap cursor-pointer inline-flex items-center justify-center gap-1.5 rounded bg-[#1f4739] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16342a] sm:max-w-none sm:py-2 sm:text-sm"
             >
-              Lanjut: {STEPS[step].label} <ArrowRight className="h-4 w-4" />
+              <span className="truncate">Lanjut: {STEPS[step].label}</span> <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setShowPriceModal(true)}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#2b6e52] px-4 py-2 text-xs font-bold text-white hover:bg-[#1f533d] sm:text-sm"
+              className="shrink-0 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 rounded bg-[#2b6e52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1f533d] sm:py-2 sm:text-sm"
             >
-              <RefreshCw className="h-4 w-4" /> Cek Update Harga
+              <RefreshCw className="h-4 w-4 shrink-0" /> Cek Update Harga
             </button>
           )}
         </div>
@@ -1020,12 +1020,12 @@ export default function App() {
         onSuccess={(msg) => notify(msg)}
       />
 
-      {/* Warm Toast */}
+      {/* Warm Toast — safely positioned above floating bottom nav & iPhone Home Indicator */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-5 z-50 rounded-md border border-[#c46b2f] bg-[#172620] px-4 py-2.5 text-xs font-semibold text-[#fffdf8] shadow-lg"
+          className="fixed bottom-[calc(max(env(safe-area-inset-bottom,0px),12px)+74px)] left-4 right-4 z-50 rounded-full border border-[#c46b2f] bg-[#172620] px-4 py-2.5 text-center text-xs font-semibold text-[#fffdf8] shadow-xl sm:bottom-24 sm:left-auto sm:right-5 sm:max-w-sm sm:text-left"
         >
           {toast}
         </div>

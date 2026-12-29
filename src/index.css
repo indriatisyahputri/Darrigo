@@ -58,6 +58,13 @@
     color: var(--color-ink);
   }
 
+  /* Avoid WebKit iOS Safari scroll jitter/blank paints with fixed radial backgrounds */
+  @media (max-width: 767px) {
+    body {
+      background-attachment: scroll;
+    }
+  }
+
   /* Prevent iOS Safari auto-zoom on form fields for iPhone 11 (414px) & 11 Pro (375px) */
   @media (max-width: 639px) {
     input, select, textarea {

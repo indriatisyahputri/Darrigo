@@ -1161,10 +1161,10 @@ export function IllustratedTripMap({
             );
           })}
 
-          {/* Floating Hover Card */}
+          {/* Floating Hover Card (desktop pointer only — prevents stuck/clipped popovers on iPhone touch) */}
           {hovered && (
             <div
-              className="animate-popover pointer-events-none absolute z-[60] w-72 overflow-hidden rounded-lg border border-[#9fb0a5] bg-[#fffdf8] shadow-[0_14px_32px_rgba(23,38,32,0.24)] sm:w-80"
+              className="animate-popover pointer-events-none absolute z-[60] hidden w-72 overflow-hidden rounded-lg border border-[#9fb0a5] bg-[#fffdf8] shadow-[0_14px_32px_rgba(23,38,32,0.24)] md:block lg:w-80"
               style={{
                 left: hovered.x > 55 ? undefined : `min(${Math.max(2, hovered.x + 5)}%, calc(100% - 332px))`,
                 right: hovered.x > 55 ? `max(12px, calc(${100 - hovered.x}% + 22px))` : undefined,
@@ -1447,7 +1447,7 @@ export function IllustratedTripMap({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <label className="relative">
+                <label className="relative w-full sm:w-auto">
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5d6e66]" />
                   <input
                     type="search"
@@ -1460,7 +1460,7 @@ export function IllustratedTripMap({
                           ? 'Cari kuliner...'
                           : 'Cari wisata...'
                     }
-                    className="w-44 rounded border border-[#ccd3cb] bg-[#fefdf9] py-1.5 pl-8 pr-2.5 text-xs text-[#172620]"
+                    className="w-full rounded border border-[#ccd3cb] bg-[#fefdf9] py-2 pl-8 pr-2.5 text-xs text-[#172620] sm:w-44 sm:py-1.5"
                   />
                 </label>
                 <select
