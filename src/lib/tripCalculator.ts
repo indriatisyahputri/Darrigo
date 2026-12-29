@@ -1,4 +1,5 @@
 import type {
+  ActualExpense,
   BudgetCategory,
   BudgetLine,
   DaySummary,
@@ -36,6 +37,7 @@ export interface RawTripData {
     notes: string;
   }[];
   checkedStopKeys: string[];
+  actualExpenses: ActualExpense[];
 }
 
 export interface ResolvedCatalog {
@@ -89,7 +91,7 @@ export function applyCatalogOverrides(
 }
 
 export function computeTripDetail(raw: RawTripData, catalog: ResolvedCatalog): TripDetail {
-  const { trip, itinerary, hotelNightsRaw, overrides, customItems, checkedStopKeys } = raw;
+  const { trip, itinerary, hotelNightsRaw, overrides, customItems, checkedStopKeys, actualExpenses } = raw;
   const totalPeople = Math.max(1, trip.adults + trip.children);
   const isWeekend = Boolean(trip.isWeekendPricing);
 
@@ -465,6 +467,7 @@ export function computeTripDetail(raw: RawTripData, catalog: ResolvedCatalog): T
     selectedTransport: transportOpt,
     itinerary: [...itinerary].sort((a, b) => a.dayNumber - b.dayNumber || a.sortOrder - b.sortOrder),
     checkedStopKeys,
+    actualExpenses: [...actualExpenses].sort((a, b) => a.dayNumber - b.dayNumber || a.spentAt.localeCompare(b.spentAt)),
     daySummaries,
     budgetLines: lines,
     budgetSummary: {

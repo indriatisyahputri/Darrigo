@@ -16,6 +16,7 @@ import {
   type ResolvedCatalog,
 } from './tripCalculator';
 import type {
+  ActualExpense,
   BudgetCategory,
   City,
   Destination,
@@ -234,15 +235,31 @@ function mapItinRow(r: Record<string, any>): ItineraryItem {
   };
 }
 
+function mapActualExpenseRow(r: Record<string, any>): ActualExpense {
+  return {
+    id: String(r.id),
+    tripId: String(r.trip_id),
+    stopKey: r.stop_key ? String(r.stop_key) : null,
+    dayNumber: Number(r.day_number ?? 1),
+    category: (r.category as BudgetCategory) || 'lainnya',
+    title: String(r.title),
+    amount: Number(r.amount ?? 0),
+    notes: String(r.notes || ''),
+    paidBy: String(r.paid_by || ''),
+    spentAt: String(r.spent_at || new Date().toISOString()),
+  };
+}
+
 async function fetchRawTripData(tripId: string): Promise<RawTripData> {
   const hid = requireHouseholdId();
-  const [tripRes, itinRes, hnRes, ovRes, custRes, chkRes] = await Promise.all([
+  const [tripRes, itinRes, hnRes, ovRes, custRes, chkRes, expRes] = await Promise.all([
     supabase.from('rl_trips').select('*').eq('household_id', hid).eq('id', tripId).single(),
     supabase.from('rl_itinerary_items').select('*').eq('household_id', hid).eq('trip_id', tripId),
     supabase.from('rl_hotel_nights').select('*').eq('household_id', hid).eq('trip_id', tripId),
     supabase.from('rl_budget_overrides').select('*').eq('household_id', hid).eq('trip_id', tripId),
     supabase.from('rl_budget_custom_items').select('*').eq('household_id', hid).eq('trip_id', tripId),
     supabase.from('rl_schedule_checkins').select('stop_key').eq('household_id', hid).eq('trip_id', tripId),
+    supabase.from('rl_actual_expenses').select('*').eq('household_id', hid).eq('trip_id', tripId),
   ]);
 
   if (tripRes.error || !tripRes.data) {
@@ -273,6 +290,7 @@ async function fetchRawTripData(tripId: string): Promise<RawTripData> {
       notes: String(r.notes || ''),
     })),
     checkedStopKeys: (chkRes.data || []).map((r: any) => String(r.stop_key)),
+    actualExpenses: (expRes.data || []).map(mapActualExpenseRow),
   };
 }
 
@@ -413,6 +431,7 @@ export const api = {
               notes: String(c.notes || ''),
             })),
           checkedStopKeys: [],
+          actualExpenses: [],
         },
         cat,
       );
@@ -537,6 +556,7 @@ export const api = {
       supabase.from('rl_schedule_checkins').delete().eq('household_id', hid).eq('trip_id', id),
       supabase.from('rl_budget_overrides').delete().eq('household_id', hid).eq('trip_id', id),
       supabase.from('rl_budget_custom_items').delete().eq('household_id', hid).eq('trip_id', id),
+      supabase.from('rl_actual_expenses').delete().eq('household_id', hid).eq('trip_id', id),
     ]);
     await supabase
       .from('rl_trips')
@@ -886,6 +906,48 @@ export const api = {
       .eq('household_id', hid)
       .eq('trip_id', tripId)
       .eq('id', itemId);
+    return api.getTrip(tripId);
+  },
+
+  // Actual expenses ("Realisasi") during the trip -> compare against estimate!
+  addActualExpense: async (
+    tripId: string,
+    payload: {
+      stopKey?: string | null;
+      dayNumber: number;
+      category: BudgetCategory;
+      title: string;
+      amount: number;
+      notes?: string;
+      paidBy?: string;
+    },
+  ): Promise<TripDetail> => {
+    const hid = requireHouseholdId();
+    const { error } = await supabase.from('rl_actual_expenses').insert({
+      id: uid('exp'),
+      household_id: hid,
+      trip_id: tripId,
+      stop_key: payload.stopKey ?? null,
+      day_number: Math.max(1, payload.dayNumber),
+      category: payload.category,
+      title: payload.title.trim(),
+      amount: Math.max(0, Math.round(payload.amount)),
+      notes: (payload.notes || '').trim(),
+      paid_by: payload.paidBy || '',
+      spent_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(error.message);
+    return api.getTrip(tripId);
+  },
+
+  deleteActualExpense: async (tripId: string, expenseId: string): Promise<TripDetail> => {
+    const hid = requireHouseholdId();
+    await supabase
+      .from('rl_actual_expenses')
+      .delete()
+      .eq('household_id', hid)
+      .eq('trip_id', tripId)
+      .eq('id', expenseId);
     return api.getTrip(tripId);
   },
 

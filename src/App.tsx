@@ -733,6 +733,15 @@ export default function App() {
               await syncAfterMutation(updated, 'Pengeluaran dihapus.');
             }}
             onCancelLinkedItem={handleCancelLinkedBudgetLine}
+            defaultPaidBy={household.displayName}
+            onAddExpense={async (payload) => {
+              const updated = await api.addActualExpense(tripDetail.trip.id, payload);
+              await syncAfterMutation(updated, `Realisasi "${payload.title}" disimpan.`);
+            }}
+            onDeleteExpense={async (expenseId) => {
+              const updated = await api.deleteActualExpense(tripDetail.trip.id, expenseId);
+              await syncAfterMutation(updated, 'Catatan pengeluaran dihapus.');
+            }}
           />
         )}
 
@@ -775,6 +784,15 @@ export default function App() {
               await syncAfterMutation(updated, 'Agenda dihapus & budget dihitung ulang.');
             }}
             onToggleCheckin={handleToggleCheckin}
+            defaultPaidBy={household.displayName}
+            onAddExpense={async (payload) => {
+              const updated = await api.addActualExpense(tripDetail.trip.id, payload);
+              await syncAfterMutation(updated, `Pengeluaran "${payload.title}" dicatat.`);
+            }}
+            onDeleteExpense={async (expenseId) => {
+              const updated = await api.deleteActualExpense(tripDetail.trip.id, expenseId);
+              await syncAfterMutation(updated, 'Catatan pengeluaran dihapus.');
+            }}
           />
         )}
 

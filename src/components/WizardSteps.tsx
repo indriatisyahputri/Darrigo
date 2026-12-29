@@ -37,6 +37,7 @@ import type {
   TripDetail,
   TripSummary,
 } from '../lib/types';
+import { RealizationPanel } from './RealizationPanel';
 import {
   CATEGORY_COLORS,
   CATEGORY_LABELS,
@@ -317,6 +318,9 @@ export function StepBudgetSummary({
   onUpdateCustom,
   onDeleteCustom,
   onCancelLinkedItem,
+  defaultPaidBy,
+  onAddExpense,
+  onDeleteExpense,
 }: {
   tripDetail: TripDetail;
   destinations: Destination[];
@@ -336,8 +340,20 @@ export function StepBudgetSummary({
   onUpdateCustom: (id: string, patch: { qty?: number; unitPrice?: number }) => Promise<void>;
   onDeleteCustom: (id: string) => Promise<void>;
   onCancelLinkedItem: (line: BudgetLine) => Promise<void>;
+  defaultPaidBy: string;
+  onAddExpense: (payload: {
+    stopKey?: string | null;
+    dayNumber: number;
+    category: BudgetCategory;
+    title: string;
+    amount: number;
+    notes?: string;
+    paidBy?: string;
+  }) => Promise<void>;
+  onDeleteExpense: (expenseId: string) => Promise<void>;
 }) {
   const { trip, budgetLines, budgetSummary, daySummaries, itinerary } = tripDetail;
+  const [subTab, setSubTab] = useState<'estimate' | 'realization'>('estimate');
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draftPrice, setDraftPrice] = useState(0);
   const [draftQty, setDraftQty] = useState(1);
@@ -390,8 +406,43 @@ export function StepBudgetSummary({
     setShowAdd(false);
   };
 
+  const actualTotal = (tripDetail.actualExpenses || []).reduce((s, e) => s + e.amount, 0);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Compact 2-Tab Bubble Switcher: Estimasi Budget vs Realisasi */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1 rounded-full border border-[#ccd3cb] bg-[#e9e7de] p-1">
+          <button
+            type="button"
+            onClick={() => setSubTab('estimate')}
+            className={`bubble-pill cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold ${
+              subTab === 'estimate' ? 'bg-[#1f4739] text-white' : 'text-[#3c4e46] hover:bg-white/70'
+            }`}
+          >
+            Estimasi Budget
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('realization')}
+            className={`bubble-pill num-tabular cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold ${
+              subTab === 'realization' ? 'bg-[#c46b2f] text-white' : 'text-[#3c4e46] hover:bg-white/70'
+            }`}
+          >
+            Realisasi vs Estimasi {actualTotal > 0 ? `(${formatRp(actualTotal)})` : ''}
+          </button>
+        </div>
+      </div>
+
+      {subTab === 'realization' ? (
+        <RealizationPanel
+          tripDetail={tripDetail}
+          defaultPaidBy={defaultPaidBy}
+          onAddExpense={onAddExpense}
+          onDeleteExpense={onDeleteExpense}
+        />
+      ) : (
+      <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-xl font-extrabold text-[#172620]">Estimasi Pengeluaran Otomatis</h2>
@@ -757,6 +808,8 @@ export function StepBudgetSummary({
           })}
         </div>
       </section>
+      </>
+      )}
     </div>
   );
 }

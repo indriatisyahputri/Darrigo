@@ -225,6 +225,19 @@ export interface HotelNight {
   hotel: Hotel | null;
 }
 
+export interface ActualExpense {
+  id: string;
+  tripId: string;
+  stopKey: string | null;
+  dayNumber: number;
+  category: BudgetCategory;
+  title: string;
+  amount: number;
+  notes: string;
+  paidBy: string;
+  spentAt: string;
+}
+
 export interface TripDetail {
   trip: Trip;
   selectedOutboundTrain: TrainTicket | null;
@@ -234,6 +247,7 @@ export interface TripDetail {
   selectedTransport: TransportOption | null;
   itinerary: ItineraryItem[];
   checkedStopKeys: string[];
+  actualExpenses: ActualExpense[];
   daySummaries: DaySummary[];
   budgetLines: BudgetLine[];
   budgetSummary: {

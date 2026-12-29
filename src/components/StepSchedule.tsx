@@ -12,12 +12,14 @@ import {
   Copy,
   Home,
   MapPin,
+  Plus,
   Printer,
+  Receipt,
   TrainFront,
   Trash2,
   Utensils,
 } from 'lucide-react';
-import type { Destination, DiningSpot, TripDetail } from '../lib/types';
+import type { BudgetCategory, Destination, DiningSpot, TripDetail } from '../lib/types';
 import { buildDoorToDoorSchedule, getEntryCheckinKey, type TimelineNodeKind } from '../lib/routeScheduler';
 import { formatDuration, formatRp, ZONE_LABELS } from '../lib/format';
 
@@ -30,6 +32,17 @@ interface StepScheduleProps {
   onMoveStop: (dayNumber: number, itemId: string, dir: -1 | 1) => Promise<void>;
   onDeleteStop: (itemId: string) => Promise<void>;
   onToggleCheckin: (stopKey: string, checked: boolean) => Promise<void>;
+  defaultPaidBy: string;
+  onAddExpense: (payload: {
+    stopKey?: string | null;
+    dayNumber: number;
+    category: BudgetCategory;
+    title: string;
+    amount: number;
+    notes?: string;
+    paidBy?: string;
+  }) => Promise<void>;
+  onDeleteExpense: (expenseId: string) => Promise<void>;
 }
 
 const NODE_STYLE: Record<TimelineNodeKind, { icon: typeof Home; bg: string; fg: string; ring: string }> = {
@@ -52,11 +65,51 @@ export function StepSchedule({
   onMoveStop,
   onDeleteStop,
   onToggleCheckin,
+  defaultPaidBy,
+  onAddExpense,
+  onDeleteExpense,
 }: StepScheduleProps) {
   const [homeToStationMin, setHomeToStationMin] = useState(60);
   const [stationBufferMin, setStationBufferMin] = useState(45);
   const [dailyStartTime, setDailyStartTime] = useState('08:00');
   const [copied, setCopied] = useState(false);
+  const [expenseFormKey, setExpenseFormKey] = useState<string | null>(null);
+  const [expTitle, setExpTitle] = useState('');
+  const [expAmount, setExpAmount] = useState(0);
+  const [expCat, setExpCat] = useState<BudgetCategory>('lainnya');
+  const [expSaving, setExpSaving] = useState(false);
+
+  const actualExpenses = tripDetail.actualExpenses || [];
+  const totalActual = actualExpenses.reduce((s, e) => s + e.amount, 0);
+  const openExpenseForm = (key: string, defaultCat: BudgetCategory, defaultTitle = '') => {
+    if (expenseFormKey === key) {
+      setExpenseFormKey(null);
+      return;
+    }
+    setExpenseFormKey(key);
+    setExpCat(defaultCat);
+    setExpTitle(defaultTitle);
+    setExpAmount(0);
+  };
+  const submitInlineExpense = async (stopKey: string | null, dayNumber: number) => {
+    if (!expTitle.trim() || expAmount <= 0) return;
+    setExpSaving(true);
+    try {
+      await onAddExpense({
+        stopKey,
+        dayNumber,
+        category: expCat,
+        title: expTitle.trim(),
+        amount: expAmount,
+        paidBy: defaultPaidBy,
+      });
+      setExpenseFormKey(null);
+      setExpTitle('');
+      setExpAmount(0);
+    } finally {
+      setExpSaving(false);
+    }
+  };
 
   const schedule = useMemo(
     () =>
@@ -245,6 +298,13 @@ export function StepSchedule({
           </div>
           <button
             type="button"
+            onClick={() => onJumpStep(4)}
+            className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#1f4739] bg-white px-3 py-1.5 text-xs font-bold text-[#1f4739] hover:bg-[#e4ece7]"
+          >
+            <Receipt className="h-3.5 w-3.5" /> Realisasi: {formatRp(totalActual)}
+          </button>
+          <button
+            type="button"
             onClick={() => onJumpStep(6)}
             className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 rounded bg-[#2b6e52] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1f533d]"
           >
@@ -280,7 +340,12 @@ export function StepSchedule({
       )}
 
       <div className="space-y-5">
-        {schedule.days.map((day) => (
+        {schedule.days.map((day) => {
+          const dayExpenses = actualExpenses.filter((e) => e.dayNumber === day.dayNumber);
+          const dayEnRoute = dayExpenses.filter((e) => !e.stopKey);
+          const dayTotalActual = dayExpenses.reduce((s, e) => s + e.amount, 0);
+          const enRouteFormKey = `enroute:${day.dayNumber}`;
+          return (
           <section
             key={day.dayNumber}
             className="overflow-hidden rounded-lg border border-[#ccd3cb] bg-[#fffdf8]"
@@ -292,13 +357,109 @@ export function StepSchedule({
                 </h3>
                 <p className="text-xs text-[#5a6b63]">
                   Zona utama: <strong className="text-[#1f4739]">{ZONE_LABELS[day.primaryZone] || day.primaryZone}</strong>
+                  {dayTotalActual > 0 && (
+                    <span className="num-tabular ml-2 rounded-full bg-[#e3efe9] px-2 py-0.5 text-[10px] font-bold text-[#1f533d]">
+                      Realisasi: {formatRp(dayTotalActual)}
+                    </span>
+                  )}
                 </p>
               </div>
-              <div className="num-tabular flex flex-wrap gap-3 text-xs font-semibold text-[#3c4e46]">
-                <span>Aktivitas: {formatDuration(day.totalActivityMin)}</span>
-                <span>Perjalanan: {formatDuration(day.totalTransitMin)}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="num-tabular hidden text-xs font-semibold text-[#3c4e46] sm:inline">
+                  Aktivitas: {formatDuration(day.totalActivityMin)} · Jalan: {formatDuration(day.totalTransitMin)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openExpenseForm(enRouteFormKey, 'lainnya', '')}
+                  className="bubble-pill inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#c46b2f] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#9a4f1c] print:hidden"
+                >
+                  <Plus className="h-3 w-3" /> Belanja di Jalan
+                </button>
               </div>
             </div>
+
+            {/* Quick En-Route Expense Form for this Day */}
+            {expenseFormKey === enRouteFormKey && (
+              <div className="border-b border-[#dde3dc] bg-[#faeee3]/75 px-4 py-3 print:hidden">
+                <p className="mb-2 text-[11px] font-bold text-[#9a4f1c]">
+                  Catat belanja spontan / di perjalanan (Hari {day.dayNumber})
+                </p>
+                <div className="flex flex-wrap gap-1.5 pb-2">
+                  {[
+                    ['Jajan / Kopi', 'kuliner'],
+                    ['Parkir / Tol', 'transport'],
+                    ['Oleh-oleh', 'lainnya'],
+                    ['Obat / Air', 'lainnya'],
+                  ].map(([lbl, cat]) => (
+                    <button
+                      key={lbl}
+                      type="button"
+                      onClick={() => {
+                        setExpTitle(lbl);
+                        setExpCat(cat as BudgetCategory);
+                      }}
+                      className="cursor-pointer rounded-full border border-[#cbb06c] bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#5a410b]"
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-4">
+                  <input
+                    type="text"
+                    value={expTitle}
+                    onChange={(e) => setExpTitle(e.target.value)}
+                    placeholder="Beli apa?"
+                    className="rounded-2xl border border-[#ccd3cb] bg-white px-3 py-1.5 text-xs sm:col-span-2"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    step={5000}
+                    value={expAmount || ''}
+                    onChange={(e) => setExpAmount(Math.max(0, Number(e.target.value) || 0))}
+                    placeholder="Nominal Rp"
+                    className="num-tabular rounded-2xl border border-[#ccd3cb] bg-white px-3 py-1.5 text-xs font-bold"
+                  />
+                  <button
+                    type="button"
+                    disabled={expSaving || !expTitle.trim() || expAmount <= 0}
+                    onClick={() => void submitInlineExpense(null, day.dayNumber)}
+                    className="cursor-pointer rounded-full bg-[#1f4739] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    {expSaving ? '...' : 'Simpan'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Recorded en-route expenses for this day */}
+            {dayEnRoute.length > 0 && (
+              <div className="border-b border-[#dde3dc] bg-[#f9f1de]/55 px-4 py-2.5">
+                <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-[#5a410b]">
+                  Belanja di Perjalanan Hari {day.dayNumber}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {dayEnRoute.map((exp) => (
+                    <span
+                      key={exp.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#cbb06c] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#172620]"
+                    >
+                      <Receipt className="h-3 w-3 text-[#c46b2f]" />
+                      {exp.title}: <strong className="num-tabular">{formatRp(exp.amount)}</strong>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteExpense(exp.id)}
+                        className="cursor-pointer font-bold text-[#9e2a2b] print:hidden"
+                        aria-label={`Hapus ${exp.title}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="p-5">
               <div className="relative space-y-1">
@@ -415,6 +576,107 @@ export function StepSchedule({
                               </p>
                             )}
 
+                            {/* Actual Expenses ("Realisasi") at this exact stop */}
+                            {(() => {
+                              const stopExpenses = actualExpenses.filter((e) => e.stopKey === stopKey);
+                              const stopSum = stopExpenses.reduce((s, e) => s + e.amount, 0);
+                              const defaultStopCat: BudgetCategory =
+                                entry.kind === 'destination'
+                                  ? 'htm'
+                                  : entry.kind === 'dining'
+                                    ? 'kuliner'
+                                    : entry.kind === 'hotel'
+                                      ? 'hotel'
+                                      : entry.kind === 'train'
+                                        ? 'kereta'
+                                        : 'transport';
+                              return (
+                                <div className="mt-2 space-y-1.5 print:hidden">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => openExpenseForm(stopKey, defaultStopCat, '')}
+                                      className={`bubble-pill inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                        stopSum > 0
+                                          ? 'bg-[#e3efe9] text-[#1f533d] ring-1 ring-[#9fb592]'
+                                          : 'border border-[#ccd3cb] bg-white text-[#3c4e46] hover:bg-[#e4ece7]'
+                                      }`}
+                                    >
+                                      <Receipt className="h-3 w-3" />
+                                      {stopSum > 0 ? `Realisasi: ${formatRp(stopSum)} (+)` : '+ Catat Belanja'}
+                                    </button>
+                                    {stopExpenses.map((exp) => (
+                                      <span
+                                        key={exp.id}
+                                        className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#172620] ring-1 ring-[#dde3dc]"
+                                      >
+                                        {exp.title}: <strong className="num-tabular">{formatRp(exp.amount)}</strong>
+                                        <button
+                                          type="button"
+                                          onClick={() => onDeleteExpense(exp.id)}
+                                          className="cursor-pointer font-bold text-[#9e2a2b]"
+                                          aria-label={`Hapus ${exp.title}`}
+                                        >
+                                          ×
+                                        </button>
+                                      </span>
+                                    ))}
+                                  </div>
+
+                                  {expenseFormKey === stopKey && (
+                                    <div className="rounded-2xl border border-[#b3bfb6] bg-white p-2.5 space-y-2">
+                                      <div className="flex flex-wrap gap-1">
+                                        {[
+                                          ['Tiket / HTM', 'htm'],
+                                          ['Makan / Jajan', 'kuliner'],
+                                          ['Parkir', 'transport'],
+                                          ['Oleh-oleh', 'lainnya'],
+                                        ].map(([lbl, cat]) => (
+                                          <button
+                                            key={lbl}
+                                            type="button"
+                                            onClick={() => {
+                                              setExpTitle(lbl);
+                                              setExpCat(cat as BudgetCategory);
+                                            }}
+                                            className="cursor-pointer rounded-full bg-[#f6f4ec] px-2 py-0.5 text-[10px] font-bold text-[#3c4e46] hover:bg-[#e4ece7]"
+                                          >
+                                            {lbl}
+                                          </button>
+                                        ))}
+                                      </div>
+                                      <div className="grid gap-1.5 sm:grid-cols-4">
+                                        <input
+                                          type="text"
+                                          value={expTitle}
+                                          onChange={(e) => setExpTitle(e.target.value)}
+                                          placeholder="Beli / bayar apa?"
+                                          className="rounded-2xl border border-[#ccd3cb] px-2.5 py-1 text-xs sm:col-span-2"
+                                        />
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          step={5000}
+                                          value={expAmount || ''}
+                                          onChange={(e) => setExpAmount(Math.max(0, Number(e.target.value) || 0))}
+                                          placeholder="Rp"
+                                          className="num-tabular rounded-2xl border border-[#ccd3cb] px-2.5 py-1 text-xs font-bold"
+                                        />
+                                        <button
+                                          type="button"
+                                          disabled={expSaving || !expTitle.trim() || expAmount <= 0}
+                                          onClick={() => void submitInlineExpense(stopKey, day.dayNumber)}
+                                          className="cursor-pointer rounded-full bg-[#1f4739] px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50"
+                                        >
+                                          {expSaving ? '...' : 'Simpan'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+
                             {/* Inline edit controls — changing schedule automatically updates budget! */}
                             {entry.itineraryItemId && entry.dayNumber !== undefined && (() => {
                               const editableInDay = day.entries.filter((x) => x.itineraryItemId);
@@ -503,7 +765,8 @@ export function StepSchedule({
               </div>
             </div>
           </section>
-        ))}
+          );
+        })}
       </div>
 
       {/* Quick shortcut footer to tweak selections */}
