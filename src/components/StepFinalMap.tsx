@@ -132,7 +132,7 @@ export function StepFinalMap({
       subtitle:
         tripDetail.trip.useTrain && outTrain
           ? `${outTrain.trainName} (${outTrain.originCode} → ${outTrain.destCode}) · Berangkat rumah ${schedule.homeDepartureLabel}`
-          : `Titik awal perjalanan dari ${tripDetail.trip.gocarOriginLabel || tripDetail.trip.originCity}`,
+          : `Titik awal perjalanan dari ${(tripDetail.trip.gocarOriginLabel || tripDetail.trip.originCity).split('||')[0].trim()}`,
       checkinKeys: stationKeys.length ? stationKeys : ['stop:origin-station'],
       dayNumbers: [1, tripDetail.trip.daysCount],
     });

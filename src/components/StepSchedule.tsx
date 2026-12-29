@@ -132,7 +132,9 @@ export function StepSchedule({
           </span>
           <p className="num-tabular mt-1 text-xl font-extrabold">{schedule.homeDepartureLabel}</p>
           <p className="mt-0.5 text-[11px] text-[#cfe0d8]">
-            {tripDetail.trip.gocarOriginLabel} → Stasiun
+            {tripDetail.trip.gocarOriginLabel.includes('||')
+              ? `${tripDetail.trip.gocarOriginLabel.split('||')[0]} → ${tripDetail.trip.gocarOriginLabel.split('||')[1]}`
+              : `${tripDetail.trip.gocarOriginLabel} → Stasiun`}
           </p>
         </div>
         <div className="sm:border-l sm:border-[#336552] sm:pl-5">

@@ -121,7 +121,8 @@ export function buildDoorToDoorSchedule(params: {
     return entry?.hotel || selectedHotel || null;
   };
 
-  const homeLabel = trip.gocarOriginLabel || `Rumah (${trip.originCity})`;
+  const rawHomeLabel = trip.gocarOriginLabel || `Rumah (${trip.originCity})`;
+  const homeLabel = rawHomeLabel.includes('||') ? rawHomeLabel.split('||')[0].trim() || `Rumah (${trip.originCity})` : rawHomeLabel;
   const day1Hotel = getNightHotel(1);
   const hotelName = day1Hotel?.name || 'Hotel / Penginapan Utama';
   const hotelZone = day1Hotel?.zone || 'pusat';

@@ -167,21 +167,25 @@ export function computeTripDetail(raw: RawTripData, catalog: ResolvedCatalog): T
     });
   };
 
-  // 0. GoCar Titik A -> Stasiun
+  // 0. GoCar Titik A -> Titik Keberangkatan (Stasiun / Bandara / Pool Travel / Pelabuhan)
   if (trip.useGocarStation) {
     const tripsQty = trip.gocarStationRoundtrip ? 2 : 1;
-    const originLabel = trip.gocarOriginLabel || 'Titik Awal';
+    const rawOrigin = trip.gocarOriginLabel || 'Rumah';
+    const [homePart, hubPart] = rawOrigin.includes('||')
+      ? rawOrigin.split('||').map((s) => s.trim())
+      : [rawOrigin.trim(), 'Stasiun'];
+    const hubLabel = hubPart || 'Stasiun';
     pushLine({
       lineKey: 'transport-gocar-station',
       category: 'transport',
-      title: `GoCar ${originLabel} ${trip.gocarStationRoundtrip ? '↔' : '→'} Stasiun ${trip.originCity}`,
-      subtitle: trip.gocarStationRoundtrip ? 'Perjalanan Pergi & Pulang (PP)' : 'Sekali jalan menuju stasiun',
+      title: `GoCar ${homePart || 'Rumah'} ${trip.gocarStationRoundtrip ? '↔' : '→'} ${hubLabel} ${trip.originCity}`,
+      subtitle: trip.gocarStationRoundtrip ? 'Perjalanan Pergi & Pulang (PP)' : `Sekali jalan menuju ${hubLabel.toLowerCase()}`,
       defaultQty: tripsQty,
       unitLabel: 'trip',
       referenceUnitPrice: trip.gocarStationPrice ?? 110000,
       sourceName: 'Estimasi GoCar / input Anda',
       lastVerifiedAt: new Date().toISOString().slice(0, 10),
-      notes: 'Bisa diedit sesuai jarak rumah ke stasiun.',
+      notes: `Bisa diedit sesuai jarak ke ${hubLabel.toLowerCase()}.`,
     });
   }
 
