@@ -1,4 +1,107 @@
-import type { BudgetCategory } from './types';
+import type { BudgetCategory, City, TripDetail } from './types';
+
+export interface TripOriginAnchor {
+  label: string;
+  shortLabel: string;
+  category: string;
+  legendLabel: string;
+  subtitle: string;
+  artKind: 'station' | 'car' | 'home' | 'plane';
+  isTrain: boolean;
+}
+
+export function resolveTripOriginAnchor(tripDetail: TripDetail, city?: City): TripOriginAnchor {
+  const { trip, budgetLines, selectedOutboundTrain } = tripDetail;
+  const isJogja = (city?.name || '').toLowerCase().includes('yogya');
+  const rawOrigin = trip.gocarOriginLabel || '';
+  const [homePart, hubPart] = rawOrigin.includes('||')
+    ? rawOrigin.split('||').map((s) => s.trim())
+    : [rawOrigin.trim() || 'Rumah', ''];
+  const homeLabel = homePart && homePart.toLowerCase() !== 'rumah'
+    ? homePart
+    : `Rumah (${trip.originCity})`;
+  const cityName = city?.name || 'Tujuan';
+  const cityCode = city?.code || 'KTA';
+
+  const hasFlight = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:flight]'));
+  const hasFerry = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:ferry]'));
+  const hasShuttle = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:shuttle]'));
+  const hasRoadtrip = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:roadtrip]'));
+
+  if (trip.useTrain) {
+    const stName = city?.stationName || 'Stasiun Tujuan';
+    return {
+      label: stName,
+      shortLabel: isJogja ? 'Stasiun Tugu (YK)' : stName,
+      category: 'Titik Awal Kereta',
+      legendLabel: 'Stasiun (Titik Awal)',
+      subtitle: selectedOutboundTrain
+        ? `${selectedOutboundTrain.trainName} (${selectedOutboundTrain.originCode} → ${selectedOutboundTrain.destCode})`
+        : 'Titik awal perjalanan saat tiba dengan kereta di kota tujuan.',
+      artKind: 'station',
+      isTrain: true,
+    };
+  }
+
+  if (hasFlight || hubPart === 'Bandara') {
+    return {
+      label: `Bandara Tujuan (${cityName})`,
+      shortLabel: `Bandara (${cityCode})`,
+      category: 'Titik Awal Pesawat',
+      legendLabel: 'Bandara (Titik Awal)',
+      subtitle: `Berangkat dari ${homeLabel} menuju bandara tujuan ${cityName}.`,
+      artKind: 'plane',
+      isTrain: false,
+    };
+  }
+
+  if (hasFerry || hubPart === 'Pelabuhan') {
+    return {
+      label: `Pelabuhan Tujuan (${cityName})`,
+      shortLabel: `Pelabuhan (${cityCode})`,
+      category: 'Titik Awal Kapal / Ferry',
+      legendLabel: 'Pelabuhan (Titik Awal)',
+      subtitle: `Berangkat dari ${homeLabel} menuju pelabuhan ${cityName}.`,
+      artKind: 'station',
+      isTrain: false,
+    };
+  }
+
+  if (hasShuttle || hubPart === 'Pool Travel') {
+    return {
+      label: `Pool Travel / Bus (${cityName})`,
+      shortLabel: `Pool Travel (${cityCode})`,
+      category: 'Titik Awal Travel / Bus',
+      legendLabel: 'Pool Travel (Titik Awal)',
+      subtitle: `Berangkat dari ${homeLabel} dengan Whoosh / Travel / Bus ke ${cityName}.`,
+      artKind: 'car',
+      isTrain: false,
+    };
+  }
+
+  if (trip.useCarRental || hasRoadtrip) {
+    const modeLabel = trip.useCarRental ? 'Mobil Rental' : 'Mobil Pribadi';
+    return {
+      label: `${homeLabel} → ${cityName} (${modeLabel})`,
+      shortLabel: `Berangkat: ${homeLabel}`,
+      category: `Titik Awal ${modeLabel}`,
+      legendLabel: `${modeLabel} (Titik Awal)`,
+      subtitle: `Langsung berangkat dari ${homeLabel} menuju ${cityName} menggunakan ${modeLabel.toLowerCase()}.`,
+      artKind: 'car',
+      isTrain: false,
+    };
+  }
+
+  return {
+    label: `${homeLabel} → ${cityName}`,
+    shortLabel: `Titik Awal · ${homeLabel}`,
+    category: 'Titik Awal Perjalanan',
+    legendLabel: 'Titik Awal',
+    subtitle: `Perjalanan dimulai dari ${homeLabel} menuju ${cityName}.`,
+    artKind: 'home',
+    isTrain: false,
+  };
+}
 
 export function formatRp(value: number): string {
   const rounded = Math.round(Number.isFinite(value) ? value : 0);

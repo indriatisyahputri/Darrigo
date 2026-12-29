@@ -6,10 +6,12 @@ import {
   Check,
   Clock,
   ExternalLink,
+  Home,
   Layers,
   MapPin,
   MapPinPlus,
   Pencil,
+  Plane,
   Route,
   Search,
   Star,
@@ -19,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Destination, DiningSpot, Hotel, HotelNight, ItineraryItem, TrainTicket } from '../lib/types';
-import { formatDuration, formatRp, ZONE_LABELS } from '../lib/format';
+import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
 import { estimateRouteBetween, formatKm, formatTravelMin, getGeoPoint, projectGeoToMap } from '../lib/jogjaGeo';
 import { getDestinationArtKind, getDiningArtKind, MapLandmarkArt } from './IllustratedMapIcons';
 import { IllustratedMapRoads } from './IllustratedMapRoads';
@@ -50,6 +52,7 @@ interface IllustratedTripMapProps {
   initialLayer?: MapLayerFilter;
   cityName: string;
   stationLabel?: string;
+  originAnchor?: TripOriginAnchor;
   isWeekend: boolean;
   destinations: Destination[];
   hotels: Hotel[];
@@ -201,6 +204,7 @@ export function IllustratedTripMap({
   initialLayer = 'all',
   cityName,
   stationLabel = 'Stasiun Tugu (YK)',
+  originAnchor,
   isWeekend,
   destinations,
   hotels,
@@ -254,22 +258,41 @@ export function IllustratedTripMap({
 
   const showCityStreets = isJogja && mapScope === 'pusat';
 
-  // Station anchor pin — always shown so user knows exact starting point!
+  // Starting-point anchor pin — dynamically reflects Step 2 transport mode (Kereta / Pesawat / Mobil Rental / Rumah)
+  const anchorLabel = originAnchor?.label || stationLabel;
+  const anchorShortLabel = originAnchor?.shortLabel || (isJogja ? 'Stasiun Tugu (YK)' : stationLabel);
+  const anchorArt = originAnchor?.artKind || 'station';
+  const anchorCategory = originAnchor?.category || 'Titik Awal Kereta';
+  const anchorLegend = originAnchor?.legendLabel || 'Stasiun (Titik Awal)';
+  const anchorIsTrain = originAnchor ? originAnchor.isTrain : true;
+
   const stationPin: MapPinItem = {
     id: 'anchor-station',
     layer: 'station',
-    label: stationLabel,
-    shortLabel: isJogja ? 'Stasiun Tugu (YK)' : stationLabel,
-    category: 'Titik Awal Kereta',
+    label: anchorLabel,
+    shortLabel: anchorShortLabel,
+    category: anchorCategory,
     zone: 'pusat',
     x: showCityStreets ? KOTA_STATION_POS[0] : isJogja ? ALL_STATION_POS[0] : 14,
     y: showCityStreets ? KOTA_STATION_POS[1] : isJogja ? ALL_STATION_POS[1] : 50,
-    artKind: 'station',
-    priceLabel: outboundTrain ? `Tiba ${outboundTrain.arriveTime} WIB` : 'Titik Awal',
-    priceSub: outboundTrain ? `${outboundTrain.trainName} (${outboundTrain.originCode}→${outboundTrain.destCode})` : 'Pilih kereta di Langkah 2',
-    badges: ['Titik Turun Kereta', 'Area GoCar Instan', 'Dekat Jl. Malioboro'],
-    extraLine: 'Titik awal perjalanan Anda saat tiba di kota tujuan.',
+    artKind: anchorArt,
+    priceLabel: anchorIsTrain && outboundTrain ? `Tiba ${outboundTrain.arriveTime} WIB` : 'Titik Awal',
+    priceSub:
+      anchorIsTrain && outboundTrain
+        ? `${outboundTrain.trainName} (${outboundTrain.originCode}→${outboundTrain.destCode})`
+        : anchorIsTrain
+          ? 'Pilih kereta di Langkah 2'
+          : 'Diatur dari Langkah 2 (Transport)',
+    badges: anchorIsTrain
+      ? isJogja
+        ? ['Titik Turun Kereta', 'Area GoCar Instan', 'Dekat Jl. Malioboro']
+        : ['Titik Turun Kereta', 'Titik Awal Rute']
+      : [anchorCategory, 'Bisa diubah di 2. Transport'],
+    extraLine: originAnchor?.subtitle || 'Titik awal perjalanan Anda saat tiba di kota tujuan.',
   };
+
+  const isCustomCityEmpty =
+    !isJogja && destinations.length === 0 && hotels.length === 0 && diningSpots.length === 0;
 
   // Build visible pins per layer toggle
   const pins: MapPinItem[] = [stationPin];
@@ -1190,7 +1213,16 @@ export function IllustratedTripMap({
               ) : (
                 <div className="flex items-center justify-between border-b border-[#dde3dc] bg-[#172620] px-3 py-2.5 text-[#fffdf8]">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold">
-                    <TrainFront className="h-4 w-4" /> {hovered.category}
+                    {hovered.artKind === 'car' ? (
+                      <Car className="h-4 w-4" />
+                    ) : hovered.artKind === 'plane' ? (
+                      <Plane className="h-4 w-4" />
+                    ) : hovered.artKind === 'home' ? (
+                      <Home className="h-4 w-4" />
+                    ) : (
+                      <TrainFront className="h-4 w-4" />
+                    )}{' '}
+                    {hovered.category}
                   </span>
                   <span className="num-tabular text-xs font-bold text-[#f4d5a6]">{hovered.priceLabel}</span>
                 </div>
@@ -1216,7 +1248,15 @@ export function IllustratedTripMap({
                   ) : hovered.layer === 'dining' ? (
                     <Utensils className="mt-0.5 h-3 w-3 shrink-0 text-[#c46b2f]" />
                   ) : hovered.layer === 'station' ? (
-                    <TrainFront className="mt-0.5 h-3 w-3 shrink-0 text-[#172620]" />
+                    hovered.artKind === 'car' ? (
+                      <Car className="mt-0.5 h-3 w-3 shrink-0 text-[#172620]" />
+                    ) : hovered.artKind === 'plane' ? (
+                      <Plane className="mt-0.5 h-3 w-3 shrink-0 text-[#172620]" />
+                    ) : hovered.artKind === 'home' ? (
+                      <Home className="mt-0.5 h-3 w-3 shrink-0 text-[#172620]" />
+                    ) : (
+                      <TrainFront className="mt-0.5 h-3 w-3 shrink-0 text-[#172620]" />
+                    )
                   ) : (
                     <Clock className="mt-0.5 h-3 w-3 shrink-0 text-[#2b6e52]" />
                   )}
@@ -1245,7 +1285,7 @@ export function IllustratedTripMap({
                       <span>
                         {measureMode && pointA
                           ? `Dari ${pointA.shortLabel}: `
-                          : `Dari ${isJogja ? 'Stasiun Tugu' : stationLabel}: `}
+                          : `Dari ${anchorShortLabel}: `}
                         ±{formatKm(est.distanceKm)} · ±{formatTravelMin(est.carMinutes)} mobil
                       </span>
                     </p>
@@ -1282,7 +1322,7 @@ export function IllustratedTripMap({
             <p className="font-bold text-[#172620]">Keterangan Layer</p>
             <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#172620]" /> Stasiun (Titik Awal)
+                <span className="h-2.5 w-2.5 rounded-full bg-[#172620]" /> {anchorLegend}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#2b6e52]" /> Destinasi Wisata
@@ -1297,6 +1337,35 @@ export function IllustratedTripMap({
           </div>
         </div>
         </div>
+
+        {/* Helpful Empty-State Guide Overlay for custom cities like Bogor (always centered on mobile & desktop!) */}
+        {isCustomCityEmpty && (
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 pt-20">
+            <div className="bubble-card pointer-events-auto max-w-sm border-2 border-[#b3bfb6] bg-[#fffdf8]/95 p-5 text-center shadow-xl backdrop-blur-sm">
+              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#e3efe9] text-[#1f4739]">
+                <MapPinPlus className="h-5 w-5" />
+              </span>
+              <h4 className="mt-2.5 text-sm font-extrabold text-[#172620]">
+                Peta {cityName} masih kosong
+              </h4>
+              <p className="mt-1 text-xs leading-relaxed text-[#5a6b63]">
+                Karena <strong>{cityName}</strong> adalah kota tujuan bebas, belum ada tempat bawaan. Salin titik koordinat dari Google Maps untuk menaruh lokasi wisata, hotel, dan tempat makan Anda sendiri!
+              </p>
+              <p className="mt-2 rounded-full bg-[#f6f4ec] px-3 py-1 text-[11px] font-semibold text-[#1f4739]">
+                Titik awal: <strong>{anchorShortLabel}</strong> ({anchorCategory.replace('Titik Awal ', '')})
+              </p>
+              {onOpenAddPlace && (
+                <button
+                  type="button"
+                  onClick={onOpenAddPlace}
+                  className="bubble-pill mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1f4739] px-4 py-2 text-xs font-bold text-white shadow-[0_3px_0_#132c23] hover:bg-[#16342a]"
+                >
+                  <MapPinPlus className="h-3.5 w-3.5" /> Tambah Tempat ke {cityName}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Combined Selected Tray */}

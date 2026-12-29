@@ -516,6 +516,7 @@ export const api = {
     const hid = requireHouseholdId();
     const id = uid('trip');
     const now = new Date().toISOString();
+    const isCustomCity = payload.cityId.startsWith('custom-');
     const { error } = await supabase.from('rl_trips').insert({
       id,
       household_id: hid,
@@ -530,11 +531,11 @@ export const api = {
       is_weekend_pricing: payload.isWeekendPricing,
       budget_cap: payload.budgetCap,
       hotel_rooms: 1,
-      use_gocar_station: true,
-      gocar_origin_label: 'Rumah',
+      use_gocar_station: !isCustomCity,
+      gocar_origin_label: isCustomCity ? 'Rumah||Tidak Perlu' : 'Rumah',
       gocar_station_price: 110000,
-      gocar_station_roundtrip: true,
-      use_train: true,
+      gocar_station_roundtrip: !isCustomCity,
+      use_train: !isCustomCity,
       use_car_rental: true,
       notes: payload.notes || '',
       created_at: now,

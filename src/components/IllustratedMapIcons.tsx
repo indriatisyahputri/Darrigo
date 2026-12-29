@@ -25,7 +25,10 @@ export type MapLandmarkArtKind =
   | 'gelato'
   | 'satay'
   | 'temple'
-  | 'station';
+  | 'station'
+  | 'car'
+  | 'home'
+  | 'plane';
 
 export function MapLandmarkArt({
   kind,
@@ -318,6 +321,57 @@ export function MapLandmarkArt({
               <ellipse cx={35 + idx * 1} cy={y + 1.8} rx="4.2" ry="2.6" fill="#9a5a2a" stroke={stroke} strokeWidth="1" transform={`rotate(-16 ${35 + idx * 1} ${y + 1.8})`} />
             </g>
           ))}
+        </svg>
+      );
+    case 'car':
+      return (
+        <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="48" rx="25" ry="4.5" fill="#d9e3c4" stroke={stroke} strokeWidth="1.2" />
+          {/* Car body */}
+          <path
+            d="M11 39 L13 28 L22 18 H42 L51 28 L53 39 Z"
+            fill="#1f4739"
+            stroke={stroke}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          {/* Windows */}
+          <path d="M17 28 L23 21 H31 V28 Z M34 21 H41 L47 28 H34 Z" fill="#dbecf2" stroke={stroke} strokeWidth="1.1" />
+          {/* Roof luggage rack */}
+          <line x1="23" y1="16" x2="41" y2="16" stroke="#c46b2f" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Headlights */}
+          <circle cx="15" cy="34" r="2.2" fill="#f7d277" stroke={stroke} strokeWidth="0.9" />
+          <circle cx="49" cy="34" r="2.2" fill="#f7d277" stroke={stroke} strokeWidth="0.9" />
+          {/* Wheels */}
+          <circle cx="21" cy="41" r="5" fill="#2c2119" stroke={stroke} strokeWidth="1.2" />
+          <circle cx="21" cy="41" r="2" fill="#e9e7de" />
+          <circle cx="43" cy="41" r="5" fill="#2c2119" stroke={stroke} strokeWidth="1.2" />
+          <circle cx="43" cy="41" r="2" fill="#e9e7de" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="48" rx="25" ry="4.5" fill="#d9e3c4" stroke={stroke} strokeWidth="1.2" />
+          <rect x="16" y="26" width="32" height="21" rx="2" fill="#fcf4e6" stroke={stroke} strokeWidth="1.3" />
+          <path d="M10 27 L32 10 L54 27 Z" fill="#c46b2f" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="28" y="34" width="8" height="13" rx="1" fill="#1f4739" stroke={stroke} strokeWidth="1.1" />
+          <rect x="20" y="30" width="5" height="5" fill="#b4ced6" stroke={stroke} strokeWidth="0.9" />
+          <rect x="39" y="30" width="5" height="5" fill="#b4ced6" stroke={stroke} strokeWidth="0.9" />
+        </svg>
+      );
+    case 'plane':
+      return (
+        <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="48" rx="24" ry="4" fill="#d9e8f0" stroke={stroke} strokeWidth="1.1" />
+          <path
+            d="M10 31 L52 17 L55 21 L38 30 L43 40 L37 42 L29 33 L19 37 L17 42 L13 43 L14 35 Z"
+            fill="#fcf4e6"
+            stroke="#1f4739"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="M22 27 L18 16 L23 14 L31 24 Z" fill="#c46b2f" stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       );
     case 'station':

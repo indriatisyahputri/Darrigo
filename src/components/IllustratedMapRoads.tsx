@@ -329,12 +329,34 @@ export function IllustratedMapRoads({ isJogja, mapScope }: IllustratedMapRoadsPr
         </g>
       )}
 
-      {/* ------- OTHER CITIES ------- */}
+      {/* ------- OTHER CITIES (Warm illustrated scenic canvas for custom/other cities) ------- */}
       {!isJogja && (
         <g>
-          <ellipse cx="500" cy="300" rx="400" ry="210" fill="#e9eed9" stroke="#c3cfa9" strokeWidth="2" strokeDasharray="8 6" />
-          <Road d="M 95 318 Q 500 232 905 318" width={16} />
-          <Road d="M 500 95 L 500 520" width={12} outline="#d4d0c2" />
+          {/* Soft green highlands & city parks */}
+          <ellipse cx="500" cy="305" rx="430" ry="230" fill="#eaefe0" stroke="#c3cfa9" strokeWidth="2" strokeDasharray="8 6" />
+          <ellipse cx="260" cy="210" rx="165" ry="95" fill="#dfe9cb" opacity="0.7" />
+          <ellipse cx="755" cy="405" rx="185" ry="105" fill="#dfe9cb" opacity="0.7" />
+          {/* Gentle river ribbon */}
+          <path
+            d="M 110 560 Q 320 440 520 410 T 920 185"
+            stroke="#bfd7e0"
+            strokeWidth="12"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.75"
+          />
+          <path
+            d="M 110 560 Q 320 440 520 410 T 920 185"
+            stroke="#dceef4"
+            strokeWidth="7"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          {/* Main curved travel corridor */}
+          <Road d="M 90 318 Q 330 250 510 295 T 915 280" width={16} />
+          <Road d="M 505 80 Q 495 290 520 540" width={12} outline="#d4d0c2" />
+          <Road d="M 275 110 Q 420 265 730 500" width={9} outline="#d4d0c2" />
         </g>
       )}
 

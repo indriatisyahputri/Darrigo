@@ -12,13 +12,14 @@ import {
 import type { Destination, DiningSpot, Hotel, TripDetail } from '../lib/types';
 import { buildDoorToDoorSchedule, getEntryCheckinKey } from '../lib/routeScheduler';
 import { getBasePinCoords, resolveNonOverlappingPositions } from '../lib/mapCoordinates';
-import { formatDuration, formatRp, ZONE_LABELS } from '../lib/format';
+import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
 import { getDestinationArtKind, getDiningArtKind, MapLandmarkArt, type MapLandmarkArtKind } from './IllustratedMapIcons';
 
 interface StepFinalMapProps {
   tripDetail: TripDetail;
   cityName: string;
   stationLabel: string;
+  originAnchor?: TripOriginAnchor;
   destinations: Destination[];
   hotels: Hotel[];
   diningSpots: DiningSpot[];
@@ -53,6 +54,7 @@ export function StepFinalMap({
   tripDetail,
   cityName,
   stationLabel,
+  originAnchor,
   destinations,
   hotels,
   diningSpots,
@@ -118,21 +120,33 @@ export function StepFinalMap({
     const stationKeys = schedule.days[0]?.entries
       .filter((e) => e.id === 'home-depart' || e.id === 'origin-station' || e.id === 'day1-start')
       .map((e) => getEntryCheckinKey(e)) || [];
+    const anchorLabel = originAnchor?.label || stationLabel;
+    const anchorShortLabel =
+      originAnchor?.shortLabel || (isJogja ? 'Titik Awal · Stasiun Tugu' : `Titik Awal · ${stationLabel}`);
+    const anchorArt = originAnchor?.artKind || 'station';
+    const anchorIsTrain = originAnchor ? originAnchor.isTrain : true;
+
     rawPins.push({
       id: 'anchor-station',
       kind: 'station',
-      label: stationLabel,
-      shortLabel: isJogja ? 'Titik Awal · Stasiun Tugu' : `Titik Awal · ${stationLabel}`,
+      label: anchorLabel,
+      shortLabel: anchorShortLabel.startsWith('Titik Awal') || anchorShortLabel.startsWith('Berangkat:')
+        ? anchorShortLabel
+        : `Titik Awal · ${anchorShortLabel}`,
       zone: 'pusat',
       x: sx,
       y: sy,
       pinned: true,
-      artKind: 'station',
-      timeRange: tripDetail.trip.useTrain && outTrain ? `Tiba ${outTrain.arriveTime} WIB` : `Berangkat ${schedule.homeDepartureLabel}`,
+      artKind: anchorArt,
+      timeRange:
+        anchorIsTrain && tripDetail.trip.useTrain && outTrain
+          ? `Tiba ${outTrain.arriveTime} WIB`
+          : `Berangkat ${schedule.homeDepartureLabel}`,
       subtitle:
-        tripDetail.trip.useTrain && outTrain
+        anchorIsTrain && tripDetail.trip.useTrain && outTrain
           ? `${outTrain.trainName} (${outTrain.originCode} → ${outTrain.destCode}) · Berangkat rumah ${schedule.homeDepartureLabel}`
-          : `Titik awal perjalanan dari ${(tripDetail.trip.gocarOriginLabel || tripDetail.trip.originCity).split('||')[0].trim()}`,
+          : originAnchor?.subtitle ||
+            `Titik awal perjalanan dari ${(tripDetail.trip.gocarOriginLabel || tripDetail.trip.originCity).split('||')[0].trim()}`,
       checkinKeys: stationKeys.length ? stationKeys : ['stop:origin-station'],
       dayNumbers: [1, tripDetail.trip.daysCount],
     });
@@ -327,6 +341,7 @@ export function StepFinalMap({
   }, [
     isJogja,
     stationLabel,
+    originAnchor,
     tripDetail,
     schedule.days,
     schedule.homeDepartureLabel,

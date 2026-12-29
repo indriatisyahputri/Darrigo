@@ -30,7 +30,7 @@ import type {
   TripDetail,
   TripSummary,
 } from './lib/types';
-import { formatRp } from './lib/format';
+import { formatRp, resolveTripOriginAnchor } from './lib/format';
 import { IllustratedTripMap, type MapPinItem } from './components/IllustratedTripMap';
 import { StepBudgetSummary, StepSetup, StepTransport } from './components/WizardSteps';
 import { StepSchedule } from './components/StepSchedule';
@@ -455,6 +455,7 @@ export default function App() {
   }
 
   const activeCity = resolveCityById(tripDetail.trip.cityId);
+  const originAnchor = resolveTripOriginAnchor(tripDetail, activeCity);
   const selectedDestIds = new Set(
     tripDetail.itinerary.filter((i) => i.itemType === 'destination' && i.refId).map((i) => i.refId as string),
   );
@@ -629,6 +630,7 @@ export default function App() {
               initialLayer="all"
               cityName={activeCity?.name || 'Yogyakarta'}
               stationLabel={activeCity?.stationName || 'Stasiun Tugu (YK)'}
+              originAnchor={originAnchor}
               isWeekend={tripDetail.trip.isWeekendPricing}
               destinations={destinations}
               hotels={hotels}
@@ -801,6 +803,7 @@ export default function App() {
             tripDetail={tripDetail}
             cityName={activeCity?.name || 'Yogyakarta'}
             stationLabel={activeCity?.stationName || 'Stasiun Tugu (YK)'}
+            originAnchor={originAnchor}
             destinations={destinations}
             hotels={hotels}
             diningSpots={diningSpots}
