@@ -666,7 +666,8 @@ export function StepFinalMap({
                         <img
                           src={activePin.imageUrl}
                           alt={activePin.label}
-                          className="h-full w-full object-cover"
+                          decoding="async"
+                          className="h-full w-full object-cover object-[50%_35%]"
                         />
                       </div>
                     )}

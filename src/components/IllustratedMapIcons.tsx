@@ -378,8 +378,19 @@ export function getDestinationArtKind(destId: string, category: string): MapLand
 }
 
 export function getDiningArtKind(diningId: string): MapLandmarkArtKind {
-  if (diningId.includes('klothok') || diningId.includes('kopi-joss')) return 'coffee';
+  if (
+    diningId.includes('klothok') ||
+    diningId.includes('kopi-joss') ||
+    diningId.includes('kopi-merapi') ||
+    diningId.includes('kopi-ampirono')
+  ) {
+    return 'coffee';
+  }
   if (diningId.includes('gelato')) return 'gelato';
-  if (diningId.includes('klathak')) return 'satay';
+  if (diningId.includes('klathak') || diningId.includes('sate-ratu')) return 'satay';
+  if (diningId.includes('de-slili')) return 'beach';
+  if (diningId.includes('rama-shinta') || diningId.includes('abhayagiri')) return 'prambanan';
+  if (diningId.includes('bale-raos')) return 'keraton';
+  if (diningId.includes('tumpeng-menoreh')) return 'cliff';
   return 'dining';
 }

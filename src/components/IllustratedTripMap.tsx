@@ -1173,8 +1173,13 @@ export function IllustratedTripMap({
               }}
             >
               {hovered.imageUrl ? (
-                <div className="relative h-28 w-full bg-[#e3e8e2]">
-                  <img src={hovered.imageUrl} alt={hovered.label} className="h-full w-full object-cover" />
+                <div className="relative h-32 w-full bg-[#e3e8e2]">
+                  <img
+                    src={hovered.imageUrl}
+                    alt={hovered.label}
+                    decoding="async"
+                    className="h-full w-full object-cover object-[50%_35%]"
+                  />
                   <span className="absolute left-2 top-2 rounded bg-[#172620]/85 px-2 py-0.5 text-[10px] font-semibold text-[#fffdf8]">
                     {hovered.category}
                   </span>

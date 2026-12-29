@@ -38,3 +38,9 @@ All destination, dining, hotel, and city photographs are authentic open-license 
 - `kuliner-kopi.jpg` — File:Pisang goreng klasik.jpg (replaced empty street cart frame)
 - `sindu-kusuma-edupark.jpg` — File:Ferris Wheel Against Blue Sky.JPG (replaced motion-blurred carriage)
 - `hutan-pinus-mangunan.jpg` — File:TNGMerapi Sisi Selatan, Turgo Plawangan Sleman Daerah Istimewa Yogyakarta.jpg
+
+## 2026-12-29 Accurate Tooltip Photo Upgrade
+Replaced mismatched/duplicate photos with verified open-license photographs from Indonesian/English Wikipedia `pageimages` and Wikimedia Commons, compressed locally to 560px JPEGs for fast mobile PWA loading:
+- Core fixes: `candi-prambanan.jpg` (Yogyakarta Indonesia Prambanan-temple-complex-02.jpg), `hutan-pinus-mangunan.jpg` (Hutan Pinus Mangunan (1).jpg), `kuliner-kopi.jpg` (Latte and dark coffee.jpg), `hotel-jogja.jpg` (Amantaka canopy suite), `hotel-malioboro.jpg` (Amantaka boutique lounge).
+- Added 58 verified destination, dish/dining, and clean hotel photographs under `public/assets/images/places/` (Tugu Yogyakarta, Pasar Beringharjo, Benteng Vredeburg, Alun-Alun Kidul, Kotagede, Prawirotaman, Titik Nol, Ramayana Prambanan, Candi Ijo, Candi Plaosan, Candi Sambisari, Gua Pindul, Pantai Timang, Drini, Baron, Parangkusumo, Gumuk Pasir, Depok, Puncak Becici, Pinus Pengger, Kebun Buah Mangunan, Museum Gunungapi Merapi, Lost World Castle, Mount Merapi, Ledok Sambi, Studio Alam Gamplong, Punthuk Setumbu, Gereja Ayam, Kebun Teh Nglinggo, Kalibiru, Waduk Sermo, Pantai Glagah, Perbukitan Menoreh, Candi Abang, Air Terjun Coban Rondo, Pottery, Joglo, Gudeg, Angkringan, Bakmi Jawa, Soto Ayam, Sate Klathak, Sate Ayam, Mangut Lele, Tengkleng, Ayam Goreng, Mushroom, Gelato, Bale Raos, Ayam Ingkung, Pecel, Ikan Bakar, Geblek, Eastparc Drone View, Glamping, Modern Room, Resort Pool, Tropical Villa).
+- Rejected `hotel-phoenix.jpg` (parked vintage car) and removed it before committing.
