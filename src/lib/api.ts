@@ -82,7 +82,8 @@ export function toCustomCityId(cityName: string): string {
 }
 
 export function resolveCityById(cityId: string): City {
-  const found = SEED_CITIES.find((c) => c.id === cityId);
+  const normalizedId = cityId === 'custom-bogor' ? 'bogor' : cityId;
+  const found = SEED_CITIES.find((c) => c.id === normalizedId);
   if (found) return found;
   const rawName = cityId.replace(/^custom-/, '').replace(/[-_]+/g, ' ').trim();
   const displayName = rawName

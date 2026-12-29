@@ -404,7 +404,7 @@ export function IllustratedTripMap({
         ? layer === 'all'
           ? spreadForAllLayer('hotels', rawCoords[0], rawCoords[1])
           : rawCoords
-        : [26 + (idx % 3) * 26, 42 + Math.floor(idx / 3) * 25];
+        : layoutGrid(hotelList.length, idx, 18, 86, 18, 80);
       pins.push({
         id: h.id,
         layer: 'hotels',
@@ -497,7 +497,7 @@ export function IllustratedTripMap({
         ? layer === 'all'
           ? spreadForAllLayer('dining', rawCoords[0], rawCoords[1])
           : rawCoords
-        : [24 + (idx % 3) * 28, 35 + Math.floor(idx / 3) * 26];
+        : layoutGrid(dineList.length, idx, 16, 86, 20, 82);
       pins.push({
         id: d.id,
         layer: 'dining',

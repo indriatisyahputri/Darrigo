@@ -182,7 +182,10 @@ export const ZONE_LABELS: Record<string, string> = {
   barat: 'Barat & Borobudur',
   selatan: 'Selatan & Pesisir',
   ubud: 'Ubud & Tengah',
-  kota: 'Kota Malang',
+  kota: 'Kota Malang / Bogor',
   batu: 'Kota Batu',
   bromo: 'Bromo',
+  puncak: 'Cisarua & Puncak',
+  sentul: 'Sentul & Madang',
+  alam: 'Gunung Salak & Ciapus',
 };

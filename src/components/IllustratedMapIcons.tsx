@@ -414,7 +414,13 @@ export function getDestinationArtKind(destId: string, category: string): MapLand
   if (destId.includes('keraton') || destId.includes('kotagede') || destId.includes('tembi') || destId.includes('kasongan') || destId.includes('gamplong')) return 'keraton';
   if (destId.includes('taman-sari') || destId.includes('cyber') || destId.includes('mudal') || destId.includes('kedung') || destId.includes('kembang') || destId.includes('sri-gethuk') || destId.includes('sermo')) return 'taman-sari';
   if (destId.includes('malioboro') || destId.includes('beringharjo') || destId.includes('titik-nol') || destId.includes('prawirotaman')) return 'malioboro';
-  if (destId.includes('gembira-loka') || destId.includes('bhumi') || destId.includes('obelix-village')) return 'zoo';
+  if (destId.includes('gembira-loka') || destId.includes('bhumi') || destId.includes('obelix-village') || destId.includes('safari') || destId.includes('kuntum') || destId.includes('ranch') || destId.includes('cimory')) return 'zoo';
+  if (destId.includes('the-jungle') || destId.includes('jungleland') || destId.includes('matahari') || destId.includes('devoyage')) return 'ferris';
+  if (destId.includes('istana') || destId.includes('jagatkarta')) return 'keraton';
+  if (destId.includes('curug')) return 'taman-sari';
+  if (destId.includes('suryakencana')) return 'malioboro';
+  if (destId.includes('kebun-raya') || destId.includes('gunung-mas') || destId.includes('taman-bunga') || destId.includes('taman-budaya')) return 'pine';
+  if (destId.includes('museum-alam')) return 'museum';
   if (destId.includes('breksi') || destId.includes('lost-world') || destId.includes('stonehenge') || destId.includes('kalibiru') || destId.includes('suroloyo') || destId.includes('bintang') || destId.includes('sky') || destId.includes('obelix-hills') || destId.includes('riyadi')) return 'cliff';
   if (destId.includes('ratu-boko')) return 'gate';
   if (destId.includes('merapi') || destId.includes('kaliurang') || destId.includes('pindul')) return 'merapi';
@@ -436,12 +442,13 @@ export function getDiningArtKind(diningId: string): MapLandmarkArtKind {
     diningId.includes('klothok') ||
     diningId.includes('kopi-joss') ||
     diningId.includes('kopi-merapi') ||
-    diningId.includes('kopi-ampirono')
+    diningId.includes('kopi-ampirono') ||
+    diningId.includes('kopi-daong')
   ) {
     return 'coffee';
   }
   if (diningId.includes('gelato')) return 'gelato';
-  if (diningId.includes('klathak') || diningId.includes('sate-ratu')) return 'satay';
+  if (diningId.includes('klathak') || diningId.includes('sate-ratu') || diningId.includes('maranggi')) return 'satay';
   if (diningId.includes('de-slili')) return 'beach';
   if (diningId.includes('rama-shinta') || diningId.includes('abhayagiri')) return 'prambanan';
   if (diningId.includes('bale-raos')) return 'keraton';

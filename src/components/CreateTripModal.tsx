@@ -164,7 +164,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#435551]">
               Pilih Kota Tujuan
             </span>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {cities.map((c) => {
                 const active = c.id === cityId;
                 return (
@@ -190,7 +190,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
               <button
                 type="button"
                 onClick={() => handleCitySelect('__custom__')}
-                className={`col-span-2 flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-2.5 py-3 text-center transition-colors sm:col-span-1 ${
+                className={`flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-2.5 py-3 text-center transition-colors ${
                   isCustomCity
                     ? 'border-[#1f4739] bg-[#e4ece7] text-[#1f4739]'
                     : 'border-[#9fb0a5] bg-[#f6f4ec] text-[#3c4e46] hover:border-[#c46b2f] hover:bg-[#faeee3]'
