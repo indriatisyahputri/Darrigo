@@ -598,6 +598,18 @@ export default function App() {
                 qty === 0 ? 'Jumlah tiket diset 0 (gratis).' : `Jumlah tiket diubah menjadi ${qty}.`,
               );
             }}
+            onAddCustom={async (payload) => {
+              const updated = await api.addCustomBudgetItem(tripDetail.trip.id, payload);
+              await syncAfterMutation(updated, `${payload.title} ditambahkan ke transportasi.`);
+            }}
+            onUpdateCustom={async (id, patch) => {
+              const updated = await api.updateCustomBudgetItem(tripDetail.trip.id, id, patch);
+              await syncAfterMutation(updated, 'Detail transportasi diperbarui.');
+            }}
+            onDeleteCustom={async (id) => {
+              const updated = await api.deleteCustomBudgetItem(tripDetail.trip.id, id);
+              await syncAfterMutation(updated, 'Pilihan transportasi dihapus.');
+            }}
           />
         )}
 

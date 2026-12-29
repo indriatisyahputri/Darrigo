@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   ArrowRight,
   BedDouble,
+  Bike,
+  Bus,
   Calendar,
   Car,
   Check,
@@ -10,10 +12,13 @@ import {
   Clock,
   Download,
   ExternalLink,
+  Fuel,
   MapPin,
   Pencil,
+  Plane,
   Plus,
   RotateCcw,
+  Ship,
   TrainFront,
   Trash2,
   Users,
@@ -305,6 +310,9 @@ export function StepTransport({
   onUpdateTrip,
   onUpdateTrainPrice,
   onSaveTicketQty,
+  onAddCustom,
+  onUpdateCustom,
+  onDeleteCustom,
 }: {
   tripDetail: TripDetail;
   trains: TrainTicket[];
@@ -312,6 +320,16 @@ export function StepTransport({
   onUpdateTrip: (patch: Record<string, unknown>, msg?: string) => Promise<void>;
   onUpdateTrainPrice: (trainId: string, newPrice: number) => Promise<void>;
   onSaveTicketQty: (lineKey: string, qty: number, unitPrice: number) => Promise<void>;
+  onAddCustom: (payload: {
+    category: BudgetCategory;
+    title: string;
+    qty: number;
+    unitLabel: string;
+    unitPrice: number;
+    notes?: string;
+  }) => Promise<void>;
+  onUpdateCustom: (id: string, patch: Record<string, unknown>) => Promise<void>;
+  onDeleteCustom: (id: string) => Promise<void>;
 }) {
   const { trip, budgetLines } = tripDetail;
   const totalPeople = Math.max(1, trip.adults + trip.children);
@@ -815,6 +833,208 @@ export function StepTransport({
           </section>
         );
       })()}
+
+      {/* 4. Multi-Destination Transport Modes (Pesawat, Travel/Whoosh/Bus, Mobil Pribadi, Ferry/Bandara, Sewa Motor) */}
+      <div className="pt-1">
+        <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-[#5a6b63]">
+          Transportasi Tambahan (untuk Bandung, Bali, Malang, Lombok &amp; kota lain)
+        </p>
+        <div className="space-y-3">
+          {(
+            [
+              {
+                tag: '[mode:flight]',
+                title: 'Tiket Pesawat (Berangkat / PP)',
+                desc: 'Cocok untuk Bali, Lombok, Labuan Bajo, Medan, atau luar pulau (bisa atur jumlah tiket & infant)',
+                icon: Plane,
+                defaultTitle: `Tiket Pesawat ${trip.originCity} ↔ Tujuan`,
+                defaultQty: totalPeople * 2,
+                defaultUnit: 'tiket',
+                defaultPrice: 850000,
+                placeholder: 'Misal: Citilink / Lion Air / Garuda',
+                hint: 'Tips: untuk PP isi jumlah ×2 (misal 2 orang PP = 4 tiket). Bayi <2 thn cukup bayar infant fee.',
+              },
+              {
+                tag: '[mode:shuttle]',
+                title: 'Travel / Shuttle / Bus Eksekutif / Whoosh',
+                desc: 'Misal Whoosh, Cititrans, Jackal, Daytrans, Sinar Jaya, atau shuttle bandara',
+                icon: Bus,
+                defaultTitle: `Travel / Whoosh ${trip.originCity} ↔ Tujuan`,
+                defaultQty: totalPeople * 2,
+                defaultUnit: 'kursi',
+                defaultPrice: 180000,
+                placeholder: 'Misal: Whoosh / Cititrans / Rosalia Indah',
+                hint: 'Bisa kurangi jumlah kursi bila anak balita dipangku gratis.',
+              },
+              {
+                tag: '[mode:roadtrip]',
+                title: 'Mobil Pribadi (Bensin + Tol + E-Toll)',
+                desc: 'Perjalanan darat keluarga ke Bandung, Puncak, Jogja, Malang, atau Bali via jalan tol',
+                icon: Fuel,
+                defaultTitle: `BBM & Tol Mobil Pribadi (${trip.originCity} ↔ Tujuan)`,
+                defaultQty: 2,
+                defaultUnit: 'arah',
+                defaultPrice: 450000,
+                placeholder: 'Misal: Pertamax + Tol Trans-Jawa',
+                hint: 'Set qty = 2 untuk estimasi pergi & pulang (PP), atau 1 untuk total keseluruhan.',
+              },
+              {
+                tag: '[mode:ferry]',
+                title: 'Kapal / Ferry / Fast Boat / Antar Bandara',
+                desc: 'Misal ferry Ketapang–Gilimanuk, fast boat Nusa Penida, atau taksi/Damri bandara',
+                icon: Ship,
+                defaultTitle: 'Ferry / Fast Boat / Transfer Bandara',
+                defaultQty: totalPeople,
+                defaultUnit: 'tiket',
+                defaultPrice: 175000,
+                placeholder: 'Misal: Fast Boat Sanur–Penida / Grab Bandara',
+                hint: 'Bisa ubah harga satuan & jumlah tiket sesuai rute.',
+              },
+              {
+                tag: '[mode:bike]',
+                title: 'Sewa Motor di Kota Tujuan',
+                desc: 'Praktis & hemat untuk keliling kota, pantai, atau kafe (populer di Bali, Jogja, Malang)',
+                icon: Bike,
+                defaultTitle: 'Sewa Motor (unit/hari)',
+                defaultQty: Math.max(1, trip.daysCount),
+                defaultUnit: 'hari',
+                defaultPrice: 85000,
+                placeholder: 'Misal: Honda Vario / Scoopy (incl. helm)',
+                hint: 'Set jumlah = jumlah hari × jumlah unit motor yang disewa.',
+              },
+            ] as const
+          ).map((mode) => {
+            const Icon = mode.icon;
+            const existing = budgetLines.find(
+              (l) => l.isCustom && l.customItemId && (l.notes || '').includes(mode.tag),
+            );
+            const active = Boolean(existing?.customItemId);
+            return (
+              <section
+                key={mode.tag}
+                className={`rounded-lg border bg-[#fffdf8] transition-colors ${active ? 'border-[#1f4739]' : 'border-[#ccd3cb]'}`}
+              >
+                <label className="flex cursor-pointer items-center justify-between gap-4 p-4">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={active}
+                      onChange={async (e) => {
+                        if (e.target.checked && !existing) {
+                          await onAddCustom({
+                            category: 'transport',
+                            title: mode.defaultTitle,
+                            qty: mode.defaultQty,
+                            unitLabel: mode.defaultUnit,
+                            unitPrice: mode.defaultPrice,
+                            notes: `${mode.tag} ${mode.placeholder}`,
+                          });
+                        } else if (!e.target.checked && existing?.customItemId) {
+                          await onDeleteCustom(existing.customItemId);
+                        }
+                      }}
+                      className="h-5 w-5 rounded accent-[#1f4739]"
+                    />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e4ece7] text-[#1f4739]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#172620] sm:text-base">{mode.title}</h3>
+                      <p className="text-xs text-[#5a6b63]">{mode.desc}</p>
+                    </div>
+                  </div>
+                  {active && existing && (
+                    <span className="num-tabular hidden shrink-0 rounded bg-[#faeee3] px-2.5 py-1 text-sm font-bold text-[#9a4f1c] sm:inline-block">
+                      {existing.qty} {existing.unitLabel} · {formatRp(existing.subtotal)}
+                    </span>
+                  )}
+                </label>
+
+                {active && existing && existing.customItemId && (
+                  <div className="space-y-3 border-t border-[#dde3dc] bg-[#f6f4ec] p-4">
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <label className="block sm:col-span-1">
+                        <span className="mb-1 block text-xs font-bold text-[#3c4e46]">Nama / Rute / Maskapai</span>
+                        <input
+                          type="text"
+                          defaultValue={existing.title}
+                          key={`tr-t-${existing.customItemId}`}
+                          onBlur={(e) => {
+                            const v = e.target.value.trim();
+                            if (v && v !== existing.title) {
+                              void onUpdateCustom(existing.customItemId!, { title: v });
+                            }
+                          }}
+                          placeholder={mode.placeholder}
+                          className="w-full rounded border border-[#ccd3cb] bg-white px-3 py-2 text-xs font-semibold text-[#172620]"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="mb-1 block text-xs font-bold text-[#3c4e46]">
+                          Tarif per {existing.unitLabel} (Rp)
+                        </span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={10000}
+                          defaultValue={existing.unitPrice}
+                          key={`tr-p-${existing.customItemId}-${existing.unitPrice}`}
+                          onBlur={(e) => {
+                            const v = Math.max(0, Number(e.target.value) || 0);
+                            if (v !== existing.unitPrice) {
+                              void onUpdateCustom(existing.customItemId!, { unitPrice: v });
+                            }
+                          }}
+                          className="num-tabular w-full rounded border border-[#ccd3cb] bg-white px-3 py-2 text-xs font-bold text-[#172620]"
+                        />
+                      </label>
+
+                      <div>
+                        <span className="mb-1 block text-xs font-bold text-[#3c4e46]">
+                          Jumlah ({existing.unitLabel})
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateCustom(existing.customItemId!, { qty: Math.max(0, existing.qty - 1) })
+                            }
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#b3bfb6] bg-white text-sm font-extrabold text-[#1f4739] hover:bg-[#e4ece7]"
+                            aria-label={`Kurangi jumlah ${mode.title}`}
+                          >
+                            −
+                          </button>
+                          <span className="num-tabular min-w-[3.5rem] text-center text-sm font-extrabold text-[#172620]">
+                            {existing.qty === 0 ? 'Gratis' : `${existing.qty} ${existing.unitLabel}`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateCustom(existing.customItemId!, { qty: existing.qty + 1 })
+                            }
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#1f4739] text-sm font-extrabold text-white hover:bg-[#16342a]"
+                            aria-label={`Tambah jumlah ${mode.title}`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="font-medium text-[#2b6e52]">{mode.hint}</span>
+                      <span className="num-tabular rounded-full bg-[#1f4739] px-3 py-1 font-bold text-white">
+                        Subtotal: {existing.subtotal === 0 ? 'Rp0 (Gratis)' : formatRp(existing.subtotal)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
