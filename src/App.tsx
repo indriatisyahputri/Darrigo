@@ -587,6 +587,17 @@ export default function App() {
             onUpdateTrainPrice={(id, newPrice) =>
               handleUpdateCatalogPrice({ entityType: 'train', id, newPrice })
             }
+            onSaveTicketQty={async (lineKey, qty, unitPrice) => {
+              const updated = await api.saveBudgetOverride(tripDetail.trip.id, {
+                lineKey,
+                overrideUnitPrice: unitPrice,
+                overrideQty: qty,
+              });
+              await syncAfterMutation(
+                updated,
+                qty === 0 ? 'Jumlah tiket diset 0 (gratis).' : `Jumlah tiket diubah menjadi ${qty}.`,
+              );
+            }}
           />
         )}
 

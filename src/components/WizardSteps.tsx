@@ -304,15 +304,21 @@ export function StepTransport({
   transportOptions,
   onUpdateTrip,
   onUpdateTrainPrice,
+  onSaveTicketQty,
 }: {
   tripDetail: TripDetail;
   trains: TrainTicket[];
   transportOptions: TransportOption[];
   onUpdateTrip: (patch: Record<string, unknown>, msg?: string) => Promise<void>;
   onUpdateTrainPrice: (trainId: string, newPrice: number) => Promise<void>;
+  onSaveTicketQty: (lineKey: string, qty: number, unitPrice: number) => Promise<void>;
 }) {
-  const { trip } = tripDetail;
+  const { trip, budgetLines } = tripDetail;
   const totalPeople = Math.max(1, trip.adults + trip.children);
+  const outLine = trip.outboundTrainId ? budgetLines.find((l) => l.lineKey === `train-out:${trip.outboundTrainId}`) : undefined;
+  const retLine = trip.returnTrainId ? budgetLines.find((l) => l.lineKey === `train-ret:${trip.returnTrainId}`) : undefined;
+  const outQty = outLine ? outLine.qty : totalPeople;
+  const retQty = retLine ? retLine.qty : totalPeople;
   const [originFilter, setOriginFilter] = useState(trip.originCity || 'Jakarta');
   const [editingTrainId, setEditingTrainId] = useState<string | null>(null);
   const [draftTrainPrice, setDraftTrainPrice] = useState(0);
@@ -418,7 +424,7 @@ export function StepTransport({
             <div>
               <h3 className="text-base font-bold text-[#172620]">Tiket Kereta Api (Berangkat &amp; Pulang)</h3>
               <p className="text-xs text-[#5a6b63]">
-                Pilih kereta yang tersedia di bawah — otomatis dikalikan {totalPeople} kursi
+                Default {totalPeople} kursi — bisa dikurangi jika anak &lt;3 tahun gratis (tanpa kursi)
               </p>
             </div>
           </div>
@@ -435,6 +441,75 @@ export function StepTransport({
 
         {trip.useTrain && (
           <div className="border-t border-[#dde3dc] bg-[#f6f4ec] p-4">
+            {/* Flexible Ticket Quantity Selector (supports free toddler <3 thn!) */}
+            {(outLine || retLine) && (
+              <div className="mb-3.5 grid gap-2.5 rounded-lg border border-[#ccd3cb] bg-[#fffdf8] p-3.5 sm:grid-cols-2">
+                {outLine && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-[#172620]">Tiket Berangkat</p>
+                      <p className="num-tabular truncate text-[11px] text-[#5a6b63]">
+                        {outQty === 0 ? 'Gratis / belum beli' : `${outQty} kursi · ${formatRp(outLine.subtotal)}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSaveTicketQty(outLine.lineKey, Math.max(0, outQty - 1), outLine.unitPrice)}
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#b3bfb6] bg-[#f6f4ec] text-sm font-extrabold text-[#1f4739] hover:bg-[#e4ece7]"
+                        aria-label="Kurangi jumlah tiket berangkat"
+                      >
+                        −
+                      </button>
+                      <span className="num-tabular w-7 text-center text-sm font-extrabold text-[#172620]">{outQty}</span>
+                      <button
+                        type="button"
+                        onClick={() => onSaveTicketQty(outLine.lineKey, outQty + 1, outLine.unitPrice)}
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#b3bfb6] bg-[#1f4739] text-sm font-extrabold text-white hover:bg-[#16342a]"
+                        aria-label="Tambah jumlah tiket berangkat"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {retLine && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:border-l sm:border-[#dde3dc] sm:pl-3.5">
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-[#172620]">Tiket Pulang</p>
+                      <p className="num-tabular truncate text-[11px] text-[#5a6b63]">
+                        {retQty === 0 ? 'Gratis / belum beli' : `${retQty} kursi · ${formatRp(retLine.subtotal)}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSaveTicketQty(retLine.lineKey, Math.max(0, retQty - 1), retLine.unitPrice)}
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#b3bfb6] bg-[#f6f4ec] text-sm font-extrabold text-[#c46b2f] hover:bg-[#faeee3]"
+                        aria-label="Kurangi jumlah tiket pulang"
+                      >
+                        −
+                      </button>
+                      <span className="num-tabular w-7 text-center text-sm font-extrabold text-[#172620]">{retQty}</span>
+                      <button
+                        type="button"
+                        onClick={() => onSaveTicketQty(retLine.lineKey, retQty + 1, retLine.unitPrice)}
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#c46b2f] bg-[#c46b2f] text-sm font-extrabold text-white hover:bg-[#9a4f1c]"
+                        aria-label="Tambah jumlah tiket pulang"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <p className="text-[11px] font-medium text-[#2b6e52] sm:col-span-2">
+                  Tips keluarga: anak usia di bawah 3 tahun di KAI gratis (dipangku tanpa kursi sendiri). Tinggal klik <strong>−</strong> sesuai tiket yang dibeli!
+                </p>
+              </div>
+            )}
+
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
                 {trainOrigins.map((o) => (
@@ -1052,9 +1127,33 @@ export function StepBudgetSummary({
                             </button>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-3 self-end sm:self-center">
-                            <span className="num-tabular text-sm font-extrabold text-[#172620]">
-                              {formatRp(l.subtotal)}
+                          <div className="flex flex-wrap items-center justify-end gap-2 self-end sm:self-center">
+                            {/* Quick inline -/+ ticket & portion qty bubble stepper (supports 0 = Gratis!) */}
+                            {!l.isCustom && (l.category === 'kereta' || l.category === 'htm' || l.category === 'kuliner') && (
+                              <div className="inline-flex items-center gap-1 rounded-full border border-[#ccd3cb] bg-[#f6f4ec] px-1.5 py-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onSaveOverride(l.lineKey, l.unitPrice, Math.max(0, l.qty - 1))}
+                                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#1f4739] shadow-sm hover:bg-[#e4ece7]"
+                                  aria-label={`Kurangi jumlah ${l.title}`}
+                                >
+                                  −
+                                </button>
+                                <span className="num-tabular min-w-[2.25rem] text-center text-[11px] font-extrabold text-[#172620]">
+                                  {l.qty === 0 ? 'Gratis' : l.qty}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => onSaveOverride(l.lineKey, l.unitPrice, l.qty + 1)}
+                                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#1f4739] text-xs font-extrabold text-white shadow-sm hover:bg-[#16342a]"
+                                  aria-label={`Tambah jumlah ${l.title}`}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            )}
+                            <span className={`num-tabular text-sm font-extrabold ${l.subtotal === 0 ? 'text-[#2b6e52]' : 'text-[#172620]'}`}>
+                              {l.subtotal === 0 ? 'Rp0 (Gratis)' : formatRp(l.subtotal)}
                             </span>
                             <div className="flex items-center gap-1">
                               <button
