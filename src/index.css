@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Onest", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Warm Javanese Parchment & Espresso-Soga Brown Palette */
+  --color-canvas: #f4ece0;
+  --color-map-ground: #f8f2e4;
+  --color-rail: #ebe0cf;
+  --color-surface: #fffcf7;
+  --color-sand: #efe4d2;
+  --color-line: #d8c7ae;
+  --color-line-strong: #bca483;
+  --color-ink: #2b1b12;
+  --color-ink-soft: #543d2d;
+  --color-ink-muted: #725947;
+  --color-brown: #563522;
+  --color-brown-hover: #3f2617;
+  --color-brown-soft: #f0e4d4;
+  --color-soga: #9a5a2a;
+  --color-soga-ink: #7d451b;
+  --color-soga-soft: #f9ecdf;
+  --color-sage: #3e6247;
+  --color-sage-soft: #e6efe2;
+  --color-gold: #a97b1e;
+  --color-gold-soft: #faf1dc;
+  --color-danger: #9e2a2b;
+  --color-danger-soft: #fcecec;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+    caret-color: var(--color-brown);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* Prevent iOS Safari auto-zoom on form fields for iPhone 11 (414px) & 11 Pro (375px) */
+  @media (max-width: 639px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: var(--color-soga);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-soga);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbb79c;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a98f6d;
+  }
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* iPhone 11 / 11 Pro Notch & Home Indicator safe-area helpers */
+.ios-safe-top-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.ios-safe-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 12px);
+}
+.ios-safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 20px);
+}
+.ios-safe-bottom-nav {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+}
+.ios-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes popoverFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover {
+  animation: popoverFade 140ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-popover {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

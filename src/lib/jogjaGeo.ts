@@ -1,0 +1,237 @@
+/**
+ * Real-world approximate GPS coordinates (WGS84 lat/lng) for Yogyakarta places,
+ * used strictly to estimate realistic road distance (km) and driving duration (minutes)
+ * when measuring Point A -> Point B on the illustrated map.
+ */
+
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+  terrain: 'city' | 'arterial' | 'hills';
+}
+
+export const PLACE_GEO: Record<string, GeoPoint> = {
+  // Anchor Station (Stasiun Yogyakarta Tugu)
+  'anchor-station': { lat: -7.7892, lng: 110.3635, terrain: 'city' },
+
+  // --- Pusat & Heritage ---
+  'dest-tugu-jogja': { lat: -7.7829, lng: 110.3671, terrain: 'city' },
+  'dest-malioboro': { lat: -7.7928, lng: 110.3658, terrain: 'city' },
+  'dest-beringharjo': { lat: -7.7988, lng: 110.3658, terrain: 'city' },
+  'dest-vredeburg': { lat: -7.8003, lng: 110.3662, terrain: 'city' },
+  'dest-titik-nol': { lat: -7.8014, lng: 110.3648, terrain: 'city' },
+  'dest-sonobudoyo': { lat: -7.8024, lng: 110.3639, terrain: 'city' },
+  'dest-keraton': { lat: -7.8053, lng: 110.3642, terrain: 'city' },
+  'dest-taman-sari': { lat: -7.8099, lng: 110.3592, terrain: 'city' },
+  'dest-kampoeng-cyber': { lat: -7.8105, lng: 110.3578, terrain: 'city' },
+  'dest-alkid': { lat: -7.8117, lng: 110.3632, terrain: 'city' },
+  'dest-prawirotaman': { lat: -7.8186, lng: 110.3714, terrain: 'city' },
+  'dest-kotagede': { lat: -7.8286, lng: 110.3982, terrain: 'city' },
+  'dest-gembira-loka': { lat: -7.8062, lng: 110.3967, terrain: 'city' },
+  'dest-ske': { lat: -7.7676, lng: 110.3539, terrain: 'city' },
+
+  // --- Timur (Prambanan, Sleman Timur & Gunungkidul) ---
+  'dest-prambanan': { lat: -7.7520, lng: 110.4915, terrain: 'arterial' },
+  'dest-ramayana': { lat: -7.7519, lng: 110.4878, terrain: 'arterial' },
+  'dest-sewu-plaosan': { lat: -7.7438, lng: 110.4929, terrain: 'arterial' },
+  'dest-ratu-boko': { lat: -7.7705, lng: 110.4894, terrain: 'hills' },
+  'dest-tebing-breksi': { lat: -7.7816, lng: 110.5046, terrain: 'hills' },
+  'dest-candi-ijo': { lat: -7.7838, lng: 110.5119, terrain: 'hills' },
+  'dest-obelix-hills': { lat: -7.7859, lng: 110.5094, terrain: 'hills' },
+  'dest-suwatu-riyadi': { lat: -7.7646, lng: 110.4979, terrain: 'hills' },
+  'dest-heha-sky': { lat: -7.8496, lng: 110.4783, terrain: 'hills' },
+  'dest-bukit-bintang': { lat: -7.8461, lng: 110.4799, terrain: 'hills' },
+  'dest-pinus-pengger': { lat: -7.8685, lng: 110.4567, terrain: 'hills' },
+  'dest-gua-pindul': { lat: -7.9304, lng: 110.6484, terrain: 'arterial' },
+  'dest-sri-gethuk': { lat: -7.9432, lng: 110.4892, terrain: 'hills' },
+  'dest-indrayanti': { lat: -8.1506, lng: 110.6126, terrain: 'hills' },
+  'dest-pantai-timang': { lat: -8.1763, lng: 110.6626, terrain: 'hills' },
+  'dest-drini-sadranan': { lat: -8.1387, lng: 110.5775, terrain: 'hills' },
+  'dest-baron-kukup': { lat: -8.1288, lng: 110.5487, terrain: 'hills' },
+  'dest-heha-ocean': { lat: -8.1059, lng: 110.4498, terrain: 'hills' },
+
+  // --- Selatan (Bantul, Mangunan & Pesisir) ---
+  'dest-parangtritis': { lat: -8.0258, lng: 110.3296, terrain: 'arterial' },
+  'dest-parangkusumo': { lat: -8.0226, lng: 110.3218, terrain: 'arterial' },
+  'dest-gumuk-pasir': { lat: -8.0185, lng: 110.3193, terrain: 'arterial' },
+  'dest-cemara-sewu': { lat: -8.0176, lng: 110.3114, terrain: 'arterial' },
+  'dest-pantai-depok': { lat: -8.0143, lng: 110.2952, terrain: 'arterial' },
+  'dest-obelix-sea': { lat: -8.0341, lng: 110.3432, terrain: 'hills' },
+  'dest-hutan-pinus': { lat: -7.9265, lng: 110.4316, terrain: 'hills' },
+  'dest-puncak-becici': { lat: -7.9046, lng: 110.4368, terrain: 'hills' },
+  'dest-kebun-buah-mangunan': { lat: -7.9412, lng: 110.4247, terrain: 'hills' },
+  'dest-seribu-batu': { lat: -7.9317, lng: 110.4294, terrain: 'hills' },
+  'dest-jurang-tembelan': { lat: -7.9401, lng: 110.4291, terrain: 'hills' },
+  'dest-kasongan': { lat: -7.8447, lng: 110.3366, terrain: 'arterial' },
+  'dest-tembi': { lat: -7.8712, lng: 110.3547, terrain: 'arterial' },
+
+  // --- Utara (Sleman Utara & Lereng Merapi) ---
+  'dest-kaliurang': { lat: -7.5964, lng: 110.4292, terrain: 'hills' },
+  'dest-merapi': { lat: -7.5835, lng: 110.4485, terrain: 'hills' },
+  'dest-ullen-sentalu': { lat: -7.5978, lng: 110.4234, terrain: 'hills' },
+  'dest-bhumi-merapi': { lat: -7.6119, lng: 110.4230, terrain: 'hills' },
+  'dest-lost-world': { lat: -7.6041, lng: 110.4510, terrain: 'hills' },
+  'dest-stonehenge': { lat: -7.6063, lng: 110.4472, terrain: 'hills' },
+  'dest-heha-forest': { lat: -7.6152, lng: 110.4244, terrain: 'hills' },
+  'dest-ledok-sambi': { lat: -7.6248, lng: 110.4362, terrain: 'hills' },
+  'dest-obelix-village': { lat: -7.6746, lng: 110.3917, terrain: 'arterial' },
+  'dest-candi-sambisari': { lat: -7.7625, lng: 110.4470, terrain: 'arterial' },
+  'dest-gamplong': { lat: -7.8077, lng: 110.2371, terrain: 'arterial' },
+
+  // --- Barat (Kulon Progo & Borobudur) ---
+  'dest-borobudur': { lat: -7.6079, lng: 110.2038, terrain: 'arterial' },
+  'dest-punthuk-setumbu': { lat: -7.6074, lng: 110.1795, terrain: 'hills' },
+  'dest-bukit-rhema': { lat: -7.6054, lng: 110.1847, terrain: 'hills' },
+  'dest-kebun-teh-nglinggo': { lat: -7.6498, lng: 110.1436, terrain: 'hills' },
+  'dest-kalibiru': { lat: -7.8065, lng: 110.1286, terrain: 'hills' },
+  'dest-waduk-sermo': { lat: -7.8239, lng: 110.1192, terrain: 'hills' },
+  'dest-kedung-pedut': { lat: -7.7689, lng: 110.1211, terrain: 'hills' },
+  'dest-kembang-soka': { lat: -7.7751, lng: 110.1219, terrain: 'hills' },
+  'dest-sungai-mudal': { lat: -7.7634, lng: 110.1149, terrain: 'hills' },
+  'dest-puncak-suroloyo': { lat: -7.6462, lng: 110.1835, terrain: 'hills' },
+  'dest-pantai-glagah': { lat: -7.9136, lng: 110.0725, terrain: 'arterial' },
+  'dest-geblek-menoreh': { lat: -7.7568, lng: 110.2041, terrain: 'hills' },
+
+  // --- Hotels ---
+  'hotel-neo-malioboro': { lat: -7.7897, lng: 110.3652, terrain: 'city' },
+  'hotel-dafam-fortuna': { lat: -7.7931, lng: 110.3638, terrain: 'city' },
+  'hotel-khas-malioboro': { lat: -7.7995, lng: 110.3630, terrain: 'city' },
+  'hotel-el-malioboro': { lat: -7.7944, lng: 110.3651, terrain: 'city' },
+  'hotel-royal-malioboro': { lat: -7.7905, lng: 110.3653, terrain: 'city' },
+  'hotel-novotel-suites': { lat: -7.7938, lng: 110.3665, terrain: 'city' },
+  'hotel-phoenix': { lat: -7.7825, lng: 110.3687, terrain: 'city' },
+  'hotel-tentrem': { lat: -7.7736, lng: 110.3684, terrain: 'city' },
+  'hotel-fave-malioboro': { lat: -7.7867, lng: 110.3711, terrain: 'city' },
+  'hotel-ibis-styles-malioboro': { lat: -7.7939, lng: 110.3627, terrain: 'city' },
+  'hotel-aveta-malioboro': { lat: -7.7924, lng: 110.3657, terrain: 'city' },
+  'hotel-greenhost-prawirotaman': { lat: -7.8191, lng: 110.3724, terrain: 'city' },
+  'hotel-grand-rohan': { lat: -7.7998, lng: 110.4086, terrain: 'city' },
+  'hotel-swissbel-boutique': { lat: -7.7830, lng: 110.3766, terrain: 'city' },
+  'hotel-harper-malioboro': { lat: -7.7861, lng: 110.3669, terrain: 'city' },
+  'hotel-santika-premiere': { lat: -7.7830, lng: 110.3694, terrain: 'city' },
+  'hotel-jambuluwuk-malioboro': { lat: -7.7981, lng: 110.3746, terrain: 'city' },
+  'hotel-melia-purosani': { lat: -7.8005, lng: 110.3696, terrain: 'city' },
+  'hotel-eastparc': { lat: -7.7829, lng: 110.4090, terrain: 'arterial' },
+  'hotel-royal-ambarrukmo': { lat: -7.7822, lng: 110.4024, terrain: 'arterial' },
+  'hotel-sheraton-mustika': { lat: -7.7842, lng: 110.4316, terrain: 'arterial' },
+  'hotel-heha-ocean-glamping': { lat: -8.1066, lng: 110.4502, terrain: 'hills' },
+  'hotel-dkaliurang': { lat: -7.6138, lng: 110.4150, terrain: 'hills' },
+  'hotel-griya-persada': { lat: -7.6012, lng: 110.4227, terrain: 'hills' },
+  'hotel-alana-jogja': { lat: -7.7351, lng: 110.3792, terrain: 'arterial' },
+  'hotel-hyatt-regency': { lat: -7.7410, lng: 110.3746, terrain: 'arterial' },
+  'hotel-marriott-jogja': { lat: -7.7595, lng: 110.3991, terrain: 'arterial' },
+  'hotel-queen-south': { lat: -8.0279, lng: 110.3358, terrain: 'hills' },
+  'hotel-grand-dafam-yia': { lat: -7.8931, lng: 110.0568, terrain: 'arterial' },
+  'hotel-manohara-borobudur': { lat: -7.6087, lng: 110.2054, terrain: 'arterial' },
+  'hotel-plataran-borobudur': { lat: -7.6143, lng: 110.1973, terrain: 'hills' },
+
+  // --- Dining ---
+  'dine-yu-djum': { lat: -7.8047, lng: 110.3668, terrain: 'city' },
+  'dine-raminten': { lat: -7.7850, lng: 110.3712, terrain: 'city' },
+  'dine-bakmi-mbah-gito': { lat: -7.8139, lng: 110.3917, terrain: 'city' },
+  'dine-kopi-klothok': { lat: -7.6824, lng: 110.4227, terrain: 'arterial' },
+  'dine-jejamuran': { lat: -7.7073, lng: 110.3646, terrain: 'arterial' },
+  'dine-mbah-marto': { lat: -7.8548, lng: 110.3654, terrain: 'arterial' },
+  'dine-sate-klathak': { lat: -7.8719, lng: 110.3918, terrain: 'arterial' },
+  'dine-kopi-joss': { lat: -7.7889, lng: 110.3650, terrain: 'city' },
+  'dine-abhayagiri': { lat: -7.7711, lng: 110.4932, terrain: 'hills' },
+  'dine-tempo-gelato': { lat: -7.8189, lng: 110.3718, terrain: 'city' },
+
+  // --- Other Cities (Starter reference) ---
+  'dest-bdg-gedungsate': { lat: -6.9025, lng: 107.6188, terrain: 'city' },
+  'dest-bdg-farmhouse': { lat: -6.8329, lng: 107.6056, terrain: 'hills' },
+  'dest-bdg-kawahputih': { lat: -7.1662, lng: 107.4021, terrain: 'hills' },
+  'hotel-bdg-ibis': { lat: -6.9254, lng: 107.6365, terrain: 'city' },
+  'dest-bali-ulundanu': { lat: -8.2752, lng: 115.1668, terrain: 'hills' },
+  'dest-bali-gwk': { lat: -8.8104, lng: 115.1676, terrain: 'arterial' },
+  'hotel-bali-nusa': { lat: -8.8005, lng: 115.2292, terrain: 'city' },
+  'dest-mlg-bromo': { lat: -7.9425, lng: 112.9530, terrain: 'hills' },
+  'hotel-mlg-batu': { lat: -7.8825, lng: 112.5269, terrain: 'hills' },
+};
+
+const ZONE_FALLBACK_GEO: Record<string, GeoPoint> = {
+  pusat: { lat: -7.798, lng: 110.365, terrain: 'city' },
+  timur: { lat: -7.78, lng: 110.50, terrain: 'hills' },
+  selatan: { lat: -7.96, lng: 110.36, terrain: 'arterial' },
+  utara: { lat: -7.62, lng: 110.42, terrain: 'hills' },
+  barat: { lat: -7.74, lng: 110.18, terrain: 'hills' },
+};
+
+export function getGeoPoint(id: string, zone = 'pusat'): GeoPoint | null {
+  if (id in PLACE_GEO) return PLACE_GEO[id];
+  if (zone in ZONE_FALLBACK_GEO) return ZONE_FALLBACK_GEO[zone];
+  return null;
+}
+
+function haversineKm(a: GeoPoint, b: GeoPoint): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+export interface RouteEstimate {
+  distanceKm: number;
+  carMinutes: number;
+  bikeMinutes: number;
+  roadTypeLabel: string;
+  googleMapsUrl: string;
+}
+
+export function estimateRouteBetween(
+  fromId: string,
+  fromZone: string,
+  toId: string,
+  toZone: string,
+): RouteEstimate | null {
+  const a = getGeoPoint(fromId, fromZone);
+  const b = getGeoPoint(toId, toZone);
+  if (!a || !b) return null;
+
+  const straightKm = haversineKm(a, b);
+  const hasHills = a.terrain === 'hills' || b.terrain === 'hills';
+  const bothCity = a.terrain === 'city' && b.terrain === 'city' && straightKm < 6;
+
+  // Winding road factor calibrated to Jogja roads (straight-line -> driving km)
+  const winding = bothCity ? 1.24 : hasHills ? 1.42 : 1.3;
+  const rawKm = Math.max(0.3, straightKm * winding);
+  const distanceKm = Math.round(rawKm * 10) / 10;
+
+  // Realistic average speeds in km/h (accounts for traffic lights, junctions, & slopes)
+  const carKmh = bothCity ? 19 : hasHills ? 29 : 34;
+  const bikeKmh = bothCity ? 24 : hasHills ? 34 : 40;
+
+  const carMinutes = Math.max(3, Math.round((distanceKm / carKmh) * 60 + (bothCity ? 2 : 4)));
+  const bikeMinutes = Math.max(2, Math.round((distanceKm / bikeKmh) * 60 + (bothCity ? 1 : 2)));
+
+  const roadTypeLabel = bothCity
+    ? 'Jalur dalam kota'
+    : hasHills
+      ? 'Jalur perbukitan / pesisir'
+      : 'Jalan arteri utama';
+
+  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=driving`;
+
+  return {
+    distanceKm,
+    carMinutes,
+    bikeMinutes,
+    roadTypeLabel,
+    googleMapsUrl,
+  };
+}
+
+export function formatKm(km: number): string {
+  return `${km.toFixed(1).replace('.', ',')} km`;
+}
+
+export function formatTravelMin(minutes: number): string {
+  if (minutes < 60) return `${minutes} mnt`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h} jam` : `${h} jam ${m} mnt`;
+}
