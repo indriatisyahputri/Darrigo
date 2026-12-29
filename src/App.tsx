@@ -14,7 +14,7 @@ import {
   TrainFront,
   Wallet,
 } from 'lucide-react';
-import { api, setApiHouseholdId } from './lib/api';
+import { api, resolveCityById, setApiHouseholdId } from './lib/api';
 import { RL_REALTIME_TABLES, resolveHouseholdForUser, supabase, type HouseholdInfo } from './lib/supabase';
 import type {
   BudgetCategory,
@@ -454,7 +454,7 @@ export default function App() {
     );
   }
 
-  const activeCity = cities.find((c) => c.id === tripDetail.trip.cityId) || cities[0];
+  const activeCity = resolveCityById(tripDetail.trip.cityId);
   const selectedDestIds = new Set(
     tripDetail.itinerary.filter((i) => i.itemType === 'destination' && i.refId).map((i) => i.refId as string),
   );

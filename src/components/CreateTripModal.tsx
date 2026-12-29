@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { Calendar, MapPin, Users, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Calendar, Globe, MapPin, Plus, Users, X } from 'lucide-react';
+import { toCustomCityId } from '../lib/api';
 import type { City } from '../lib/types';
 
 interface CreateTripModalProps {
@@ -27,6 +28,8 @@ const ORIGIN_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Solo'];
 
 export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }: CreateTripModalProps) {
   const [cityId, setCityId] = useState('bandung');
+  const [customCityName, setCustomCityName] = useState('');
+  const [titleTouched, setTitleTouched] = useState(false);
   const [title, setTitle] = useState(`Rencana ${nextNumber} — Liburan Bandung Keluarga`);
   const [originCity, setOriginCity] = useState('Jakarta');
   const [startDate, setStartDate] = useState('2027-03-20');
@@ -39,28 +42,73 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const isCustomCity = cityId === '__custom__';
+
+  useEffect(() => {
+    if (!open) return;
+    setError('');
+    setTitleTouched(false);
+    if (cityId !== '__custom__') {
+      const found = cities.find((c) => c.id === cityId);
+      setTitle(`Rencana ${nextNumber} — Liburan ${found?.name || 'Keluarga'} Keluarga`);
+    } else if (customCityName.trim()) {
+      setTitle(`Rencana ${nextNumber} — Liburan ${customCityName.trim()} Keluarga`);
+    } else {
+      setTitle(`Rencana ${nextNumber} — Liburan Keluarga`);
+    }
+  }, [open, nextNumber]);
+
   if (!open) return null;
 
   const handleCitySelect = (nextCityId: string) => {
     setCityId(nextCityId);
+    setError('');
+    if (nextCityId === '__custom__') {
+      setSeedStarter(false);
+      if (!titleTouched) {
+        setTitle(
+          customCityName.trim()
+            ? `Rencana ${nextNumber} — Liburan ${customCityName.trim()} Keluarga`
+            : `Rencana ${nextNumber} — Liburan Keluarga`,
+        );
+      }
+      return;
+    }
     const found = cities.find((c) => c.id === nextCityId);
-    if (found) {
+    if (found && !titleTouched) {
       setTitle(`Rencana ${nextNumber} — Liburan ${found.name} Keluarga`);
+    }
+  };
+
+  const handleCustomCityChange = (val: string) => {
+    setCustomCityName(val);
+    setError('');
+    if (!titleTouched) {
+      setTitle(
+        val.trim()
+          ? `Rencana ${nextNumber} — Liburan ${val.trim()} Keluarga`
+          : `Rencana ${nextNumber} — Liburan Keluarga`,
+      );
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isCustomCity && !customCityName.trim()) {
+      setError('Ketik nama kota tujuan terlebih dahulu (misal: Solo, Surabaya, Lombok, Singapura).');
+      return;
+    }
     if (!title.trim()) {
       setError('Nama rencana wajib diisi.');
       return;
     }
     setSubmitting(true);
     setError('');
+    const finalCityId = isCustomCity ? toCustomCityId(customCityName) : cityId;
     try {
       await onCreate({
         title: title.trim(),
-        cityId,
+        cityId: finalCityId,
         originCity,
         startDate,
         daysCount,
@@ -69,8 +117,9 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
         children,
         isWeekendPricing,
         budgetCap,
-        seedStarterItinerary: seedStarter,
+        seedStarterItinerary: isCustomCity ? false : seedStarter,
       });
+      setCustomCityName('');
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuat rencana baru.');
@@ -115,7 +164,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#435551]">
               Pilih Kota Tujuan
             </span>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
               {cities.map((c) => {
                 const active = c.id === cityId;
                 return (
@@ -123,7 +172,7 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
                     key={c.id}
                     type="button"
                     onClick={() => handleCitySelect(c.id)}
-                    className={`cursor-pointer overflow-hidden border text-left transition-colors ${
+                    className={`cursor-pointer overflow-hidden rounded-xl border text-left transition-colors ${
                       active ? 'border-[#1f4739] bg-[#e4ece7]' : 'border-[#ccd3cb] bg-white hover:border-[#c46b2f]'
                     }`}
                   >
@@ -131,13 +180,51 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
                       <img src={c.coverImage} alt={c.name} className="h-full w-full object-cover" />
                     </div>
                     <div className="px-2.5 py-2">
-                      <p className="text-xs font-semibold text-[#132623]">{c.name}</p>
+                      <p className="truncate text-xs font-semibold text-[#132623]">{c.name}</p>
                       <p className="text-[11px] text-[#5a6c68]">{c.code}</p>
                     </div>
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={() => handleCitySelect('__custom__')}
+                className={`col-span-2 flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-2.5 py-3 text-center transition-colors sm:col-span-1 ${
+                  isCustomCity
+                    ? 'border-[#1f4739] bg-[#e4ece7] text-[#1f4739]'
+                    : 'border-[#9fb0a5] bg-[#f6f4ec] text-[#3c4e46] hover:border-[#c46b2f] hover:bg-[#faeee3]'
+                }`}
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1f4739] text-white">
+                  <Plus className="h-4 w-4" />
+                </span>
+                <p className="mt-1.5 text-xs font-bold">Kota Lain</p>
+                <p className="text-[10px] opacity-80">Ketik bebas</p>
+              </button>
             </div>
+
+            {isCustomCity && (
+              <div className="mt-3 rounded-2xl border border-[#b3bfb6] bg-[#f6f4ec] p-3.5">
+                <label className="block">
+                  <span className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#1f4739]">
+                    <Globe className="h-3.5 w-3.5 text-[#c46b2f]" /> Nama Kota Tujuan (Bebas)
+                  </span>
+                  <input
+                    type="text"
+                    value={customCityName}
+                    onChange={(e) => handleCustomCityChange(e.target.value)}
+                    placeholder="Misal: Solo, Semarang, Surabaya, Lombok, Singapura..."
+                    className="w-full rounded-xl border border-[#b3bfb6] bg-white px-3 py-2 text-sm font-semibold text-[#132623] focus:border-[#1f4739]"
+                    autoFocus
+                    required
+                  />
+                </label>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#5a6c68]">
+                  Bisa dalam maupun luar negeri. Setelah dibuat, atur transport &amp; budget bebas lalu tambahkan lokasi sendiri lewat tombol <strong>+ Tempat</strong> di peta.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -146,7 +233,10 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
               <input
                 type="text"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitleTouched(true);
+                  setTitle(e.target.value);
+                }}
                 placeholder="Misal: Rencana 2 — Liburan Akhir Tahun Bandung"
                 className="w-full border border-[#dce1dd] bg-white px-3 py-2 text-sm text-[#132623] focus:border-[#0e5a50]"
                 required
@@ -244,15 +334,17 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
               />
               Gunakan tarif HTM Weekend / Libur Nasional
             </label>
-            <label className="flex cursor-pointer items-center gap-2.5">
-              <input
-                type="checkbox"
-                checked={seedStarter}
-                onChange={(e) => setSeedStarter(e.target.checked)}
-                className="h-4 w-4 accent-[#1f4739]"
-              />
-              Isi otomatis contoh jadwal awal dari destinasi populer kota ini
-            </label>
+            {!isCustomCity && (
+              <label className="flex cursor-pointer items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={seedStarter}
+                  onChange={(e) => setSeedStarter(e.target.checked)}
+                  className="h-4 w-4 accent-[#1f4739]"
+                />
+                Isi otomatis contoh jadwal awal dari destinasi populer kota ini
+              </label>
+            )}
           </div>
 
           {error && (

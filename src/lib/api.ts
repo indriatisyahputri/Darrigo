@@ -71,6 +71,51 @@ function uid(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
+export function toCustomCityId(cityName: string): string {
+  const slug = cityName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  return `custom-${slug || 'kota-lain'}`;
+}
+
+export function resolveCityById(cityId: string): City {
+  const found = SEED_CITIES.find((c) => c.id === cityId);
+  if (found) return found;
+  const rawName = cityId.replace(/^custom-/, '').replace(/[-_]+/g, ' ').trim();
+  const displayName = rawName
+    ? rawName.replace(/\b\w/g, (ch) => ch.toUpperCase())
+    : 'Kota Pilihan';
+  const words = displayName.split(/\s+/).filter(Boolean);
+  const code =
+    words.length >= 2
+      ? words
+          .slice(0, 3)
+          .map((w) => w[0])
+          .join('')
+          .toUpperCase()
+      : displayName.slice(0, 3).toUpperCase();
+  return {
+    id: cityId,
+    name: displayName,
+    province: 'Kota Tujuan Bebas',
+    code: code || 'KTA',
+    stationName: 'Titik Kedatangan (Stasiun / Bandara / Pool)',
+    stationCode: code || 'KTA',
+    coverImage: '/assets/images/places/perbukitan-menoreh.jpg',
+    summary: `Rencana liburan bebas ke ${displayName}. Tambahkan lokasi wisata, hotel, dan tempat makan lewat tombol + Tempat di peta.`,
+    zones: [
+      { id: 'pusat', label: 'Pusat Kota', desc: 'Area pusat & sekitar titik kedatangan', color: '#0e5a50' },
+      { id: 'utara', label: 'Area Utara', desc: 'Lokasi sisi utara kota', color: '#1e4d7b' },
+      { id: 'timur', label: 'Area Timur', desc: 'Lokasi sisi timur kota', color: '#a95a0c' },
+      { id: 'selatan', label: 'Area Selatan', desc: 'Lokasi sisi selatan kota', color: '#2b6b59' },
+      { id: 'barat', label: 'Area Barat', desc: 'Lokasi sisi barat kota', color: '#6b4c35' },
+    ],
+  };
+}
+
 function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
   return {
@@ -101,8 +146,8 @@ function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
     sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
     priceStatus: 'override',
     lastVerifiedAt: p.created_at.slice(0, 10),
-    mapX: 50,
-    mapY: 50,
+    mapX: 0,
+    mapY: 0,
   };
 }
 
@@ -403,7 +448,7 @@ export const api = {
 
     const summaries = (tripsRes.data || []).map((tr: any) => {
       const trip = mapTripRow(tr);
-      const city = SEED_CITIES.find((c) => c.id === trip.cityId);
+      const city = resolveCityById(trip.cityId);
       const detail = computeTripDetail(
         {
           trip,

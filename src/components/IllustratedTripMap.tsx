@@ -1571,9 +1571,22 @@ export function IllustratedTripMap({
                   })}
                 </div>
                 {destFiltered.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#5d6e66]">
-                    Tidak ada destinasi yang cocok dengan pencarian &quot;{catalogSearch}&quot;.
-                  </p>
+                  <div className="py-6 text-center text-xs text-[#5d6e66]">
+                    <p>
+                      {destinations.length === 0
+                        ? `Belum ada destinasi di ${cityName}. Tambahkan lokasi sendiri lewat titik koordinat Google Maps.`
+                        : `Tidak ada destinasi yang cocok dengan pencarian "${catalogSearch}".`}
+                    </p>
+                    {destinations.length === 0 && onOpenAddPlace && (
+                      <button
+                        type="button"
+                        onClick={onOpenAddPlace}
+                        className="bubble-pill mt-2.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1f4739] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#16342a]"
+                      >
+                        + Tambah Tempat Pertama
+                      </button>
+                    )}
+                  </div>
                 )}
               </>
             )}
@@ -1636,9 +1649,22 @@ export function IllustratedTripMap({
                   })}
                 </div>
                 {hotelFiltered.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#5d6e66]">
-                    Tidak ada hotel yang cocok dengan filter tersebut.
-                  </p>
+                  <div className="py-6 text-center text-xs text-[#5d6e66]">
+                    <p>
+                      {hotels.length === 0
+                        ? `Belum ada hotel di ${cityName}. Tambahkan hotel/villa pilihan lewat tombol + Tempat.`
+                        : 'Tidak ada hotel yang cocok dengan filter tersebut.'}
+                    </p>
+                    {hotels.length === 0 && onOpenAddPlace && (
+                      <button
+                        type="button"
+                        onClick={onOpenAddPlace}
+                        className="bubble-pill mt-2.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#926b17] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#775610]"
+                      >
+                        + Tambah Hotel Pertama
+                      </button>
+                    )}
+                  </div>
                 )}
               </>
             )}
@@ -1697,9 +1723,22 @@ export function IllustratedTripMap({
                   })}
                 </div>
                 {diningFiltered.length === 0 && (
-                  <p className="py-6 text-center text-xs text-[#5d6e66]">
-                    Tidak ada tempat makan yang cocok dengan pencarian &quot;{catalogSearch}&quot;.
-                  </p>
+                  <div className="py-6 text-center text-xs text-[#5d6e66]">
+                    <p>
+                      {diningSpots.length === 0
+                        ? `Belum ada tempat makan di ${cityName}. Tambahkan kuliner pilihan lewat tombol + Tempat.`
+                        : `Tidak ada tempat makan yang cocok dengan pencarian "${catalogSearch}".`}
+                    </p>
+                    {diningSpots.length === 0 && onOpenAddPlace && (
+                      <button
+                        type="button"
+                        onClick={onOpenAddPlace}
+                        className="bubble-pill mt-2.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#c46b2f] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#9a4f1c]"
+                      >
+                        + Tambah Tempat Makan Pertama
+                      </button>
+                    )}
+                  </div>
                 )}
               </>
             )}
