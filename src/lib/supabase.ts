@@ -87,4 +87,5 @@ export const RL_REALTIME_TABLES = [
   'rl_budget_custom_items',
   'rl_schedule_checkins',
   'rl_catalog_price_overrides',
+  'rl_custom_places',
 ] as const;

@@ -1,3 +1,5 @@
+import { getGeoPoint, projectGeoToMap } from './jogjaGeo';
+
 /**
  * Shared parchment map coordinates + smart collision-free placement for selected pins
  * on the final route summary map (works for all 68 Jogja destinations, hotels, dining, and other cities).
@@ -128,6 +130,10 @@ export function getBasePinCoords(params: {
       Math.max(12, Math.min(88, fallbackX || 50)),
       Math.max(16, Math.min(84, fallbackY || 50)),
     ];
+  }
+  if (id.startsWith('custom-place-')) {
+    const geo = getGeoPoint(id, zone);
+    if (geo) return projectGeoToMap(geo.lat, geo.lng, 'populer');
   }
   if (kind === 'destination' && id in ALL_JOGJA_DEST_COORDS) {
     return ALL_JOGJA_DEST_COORDS[id];

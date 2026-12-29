@@ -256,3 +256,82 @@ export function formatTravelMin(minutes: number): string {
   const m = minutes % 60;
   return m === 0 ? `${h} jam` : `${h} jam ${m} mnt`;
 }
+
+/** Dynamically register user-added places so Ukur A->B and hover distances work immediately */
+export function registerCustomPlaceGeo(id: string, lat: number, lng: number, terrain: GeoPoint['terrain'] = 'arterial') {
+  PLACE_GEO[id] = { lat, lng, terrain };
+}
+
+/**
+ * Parse pasted GPS coordinates or Google Maps URL into { lat, lng }.
+ * Supports:
+ *  - "-7.7956, 110.3695"
+ *  - "-7.7956 110.3695"
+ *  - Google Maps URLs containing "@lat,lng", "?q=lat,lng", or "!3dlat!4dlng"
+ */
+export function parseCoordsInput(raw: string): { lat: number; lng: number } | null {
+  const s = (raw || '').trim();
+  if (!s) return null;
+
+  const isValid = (lat: number, lng: number) =>
+    Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+  // Google Maps !3d<lat>!4d<lng>
+  const d3 = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (d3) {
+    const lat = Number(d3[1]);
+    const lng = Number(d3[2]);
+    if (isValid(lat, lng)) return { lat, lng };
+  }
+
+  // Google Maps @<lat>,<lng>
+  const at = s.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+  if (at) {
+    const lat = Number(at[1]);
+    const lng = Number(at[2]);
+    if (isValid(lat, lng)) return { lat, lng };
+  }
+
+  // Direct "lat, lng" or "lat lng" or ?q=lat,lng
+  const pair = s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+  if (pair) {
+    const lat = Number(pair[1]);
+    const lng = Number(pair[2]);
+    if (isValid(lat, lng)) return { lat, lng };
+  }
+
+  return null;
+}
+
+/** Infer nearest Yogyakarta zone automatically from GPS coordinates */
+export function inferJogjaZone(lat: number, lng: number): 'pusat' | 'timur' | 'selatan' | 'utara' | 'barat' {
+  if (lat <= -7.86 && lng < 110.46) return 'selatan';
+  if (lng <= 110.25) return 'barat';
+  if (lng >= 110.44) return 'timur';
+  if (lat >= -7.73) return 'utara';
+  return 'pusat';
+}
+
+/**
+ * Project real-world GPS (lat, lng) onto the illustrated parchment map coordinate space [8..92, 12..87]
+ */
+export function projectGeoToMap(
+  lat: number,
+  lng: number,
+  scope: 'populer' | 'pusat' | 'timur' | 'selatan' | 'utara' | 'barat',
+): [number, number] {
+  const bounds: Record<typeof scope, { latMin: number; latMax: number; lngMin: number; lngMax: number }> = {
+    populer: { latMin: -8.19, latMax: -7.56, lngMin: 110.06, lngMax: 110.67 },
+    pusat: { latMin: -7.835, latMax: -7.765, lngMin: 110.34, lngMax: 110.415 },
+    timur: { latMin: -8.18, latMax: -7.73, lngMin: 110.41, lngMax: 110.68 },
+    selatan: { latMin: -8.06, latMax: -7.83, lngMin: 110.27, lngMax: 110.47 },
+    utara: { latMin: -7.76, latMax: -7.56, lngMin: 110.33, lngMax: 110.48 },
+    barat: { latMin: -7.93, latMax: -7.59, lngMin: 110.05, lngMax: 110.26 },
+  };
+  const b = bounds[scope];
+  const nx = (lng - b.lngMin) / (b.lngMax - b.lngMin);
+  const ny = 1 - (lat - b.latMin) / (b.latMax - b.latMin);
+  const x = Math.max(8, Math.min(92, 8 + nx * 84));
+  const y = Math.max(12, Math.min(86, 12 + ny * 74));
+  return [x, y];
+}

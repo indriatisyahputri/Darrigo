@@ -7,6 +7,7 @@ import {
   SEED_TRANSPORT,
 } from '../data/catalogData';
 import { supabase } from './supabase';
+import { registerCustomPlaceGeo } from './jogjaGeo';
 import {
   applyCatalogOverrides,
   computeTripDetail,
@@ -31,8 +32,24 @@ import type {
   TripSummary,
 } from './types';
 
+interface CustomPlaceRow {
+  id: string;
+  city_id: string;
+  kind: 'destination' | 'hotel' | 'dining';
+  name: string;
+  zone: string;
+  category: string;
+  lat: number;
+  lng: number;
+  price: number;
+  open_hours: string;
+  notes: string;
+  created_at: string;
+}
+
 let activeHouseholdId: string | null = null;
 let cachedCatalogOverrides: CatalogOverrideRow[] = [];
+let cachedCustomPlaces: CustomPlaceRow[] = [];
 
 export function setApiHouseholdId(householdId: string | null) {
   activeHouseholdId = householdId;
@@ -53,13 +70,92 @@ function uid(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
+function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
+  registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
+  return {
+    id: p.id,
+    cityId: p.city_id,
+    name: p.name,
+    slug: p.id,
+    zone: p.zone || 'pusat',
+    category: p.category || 'Tambahan',
+    imageUrl: '/assets/images/malioboro.jpg',
+    shortDesc: p.notes || `Titik koordinat kustom (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,
+    description: p.notes || 'Tempat wisata tambahan dari koordinat Google Maps.',
+    address: `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`,
+    openHours: p.open_hours || 'Fleksibel',
+    recommendedDurationMin: 90,
+    familyScore: 4,
+    facilities: ['Koordinat Tersimpan', 'Lokasi Kustom'],
+    tips: ['Buka via Ukur A→B untuk langsung ke Google Maps.'],
+    htmWeekday: p.price,
+    htmWeekend: p.price,
+    htmChildWeekday: p.price,
+    htmChildWeekend: p.price,
+    htmForeigner: p.price,
+    parkingCar: 0,
+    pricingUnit: p.price > 0 ? 'per_person' : 'free',
+    priceNotes: 'Input manual keluarga (bisa diedit kapan saja).',
+    sourceName: 'Koordinat Kustom',
+    sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
+    priceStatus: 'override',
+    lastVerifiedAt: p.created_at.slice(0, 10),
+    mapX: 50,
+    mapY: 50,
+  };
+}
+
+function mapCustomPlaceToHotel(p: CustomPlaceRow): Hotel {
+  registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
+  return {
+    id: p.id,
+    cityId: p.city_id,
+    name: p.name,
+    stars: 4,
+    area: `Zona ${p.zone} (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,
+    zone: p.zone || 'pusat',
+    pricePerNight: p.price,
+    priceRangeLabel: 'Input manual',
+    familyHighlights: p.notes ? [p.notes, 'Lokasi Kustom'] : ['Lokasi Kustom'],
+    breakfastIncluded: false,
+    distanceNote: p.notes || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
+    imageUrl: '/assets/images/hotel-jogja.jpg',
+    sourceName: 'Koordinat Kustom',
+    sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
+    lastVerifiedAt: p.created_at.slice(0, 10),
+  };
+}
+
+function mapCustomPlaceToDining(p: CustomPlaceRow): DiningSpot {
+  registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
+  return {
+    id: p.id,
+    cityId: p.city_id,
+    name: p.name,
+    zone: p.zone || 'pusat',
+    cuisine: p.category || 'Kuliner Kustom',
+    avgPricePerPerson: p.price,
+    priceRangeLabel: 'Input manual',
+    signatureDishes: p.notes ? [p.notes] : ['Menu pilihan keluarga'],
+    openHours: p.open_hours || 'Fleksibel',
+    familyTips: p.notes || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
+    imageUrl: '/assets/images/kuliner-kopi.jpg',
+    sourceName: 'Koordinat Kustom',
+    sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
+    lastVerifiedAt: p.created_at.slice(0, 10),
+  };
+}
+
 function getResolvedCatalog(): ResolvedCatalog {
+  const customDests = cachedCustomPlaces.filter((p) => p.kind === 'destination').map(mapCustomPlaceToDest);
+  const customHotels = cachedCustomPlaces.filter((p) => p.kind === 'hotel').map(mapCustomPlaceToHotel);
+  const customDining = cachedCustomPlaces.filter((p) => p.kind === 'dining').map(mapCustomPlaceToDining);
   return applyCatalogOverrides(
     {
-      destinations: SEED_DESTINATIONS,
+      destinations: [...customDests, ...SEED_DESTINATIONS],
       trains: SEED_TRAINS,
-      hotels: SEED_HOTELS,
-      diningSpots: SEED_DINING,
+      hotels: [...customHotels, ...SEED_HOTELS],
+      diningSpots: [...customDining, ...SEED_DINING],
       transportOptions: SEED_TRANSPORT,
     },
     cachedCatalogOverrides,
@@ -68,12 +164,22 @@ function getResolvedCatalog(): ResolvedCatalog {
 
 async function refreshCatalogOverrides(): Promise<ResolvedCatalog> {
   if (activeHouseholdId) {
-    const { data, error } = await supabase
-      .from('rl_catalog_price_overrides')
-      .select('entity_type, entity_id, price, weekend_price, updated_at')
-      .eq('household_id', activeHouseholdId);
-    if (!error && Array.isArray(data)) {
-      cachedCatalogOverrides = data as CatalogOverrideRow[];
+    const [ovRes, cpRes] = await Promise.all([
+      supabase
+        .from('rl_catalog_price_overrides')
+        .select('entity_type, entity_id, price, weekend_price, updated_at')
+        .eq('household_id', activeHouseholdId),
+      supabase
+        .from('rl_custom_places')
+        .select('*')
+        .eq('household_id', activeHouseholdId)
+        .order('created_at', { ascending: false }),
+    ]);
+    if (!ovRes.error && Array.isArray(ovRes.data)) {
+      cachedCatalogOverrides = ovRes.data as CatalogOverrideRow[];
+    }
+    if (!cpRes.error && Array.isArray(cpRes.data)) {
+      cachedCustomPlaces = cpRes.data as CustomPlaceRow[];
     }
   }
   return getResolvedCatalog();
@@ -221,6 +327,47 @@ export const api = {
   getTransport: async (cityId?: string): Promise<TransportOption[]> => {
     const cat = await refreshCatalogOverrides();
     return cityId ? cat.transportOptions.filter((t) => t.cityId === cityId) : cat.transportOptions;
+  },
+
+  addCustomPlace: async (payload: {
+    cityId: string;
+    kind: 'destination' | 'hotel' | 'dining';
+    name: string;
+    zone: string;
+    category: string;
+    lat: number;
+    lng: number;
+    price: number;
+    openHours?: string;
+    notes?: string;
+  }): Promise<{ id: string }> => {
+    const hid = requireHouseholdId();
+    const id = uid('custom-place');
+    const { error } = await supabase.from('rl_custom_places').insert({
+      id,
+      household_id: hid,
+      city_id: payload.cityId,
+      kind: payload.kind,
+      name: payload.name,
+      zone: payload.zone,
+      category: payload.category,
+      lat: payload.lat,
+      lng: payload.lng,
+      price: Math.max(0, Math.round(payload.price)),
+      open_hours: payload.openHours || '',
+      notes: payload.notes || '',
+      created_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(error.message);
+    registerCustomPlaceGeo(id, payload.lat, payload.lng, payload.zone === 'pusat' ? 'city' : 'arterial');
+    await refreshCatalogOverrides();
+    return { id };
+  },
+
+  deleteCustomPlace: async (placeId: string): Promise<void> => {
+    const hid = requireHouseholdId();
+    await supabase.from('rl_custom_places').delete().eq('household_id', hid).eq('id', placeId);
+    await refreshCatalogOverrides();
   },
 
   // Trips

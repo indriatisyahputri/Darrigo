@@ -8,17 +8,19 @@ import {
   ExternalLink,
   Layers,
   MapPin,
+  MapPinPlus,
   Pencil,
   Route,
   Search,
   Star,
   TrainFront,
+  Trash2,
   Utensils,
   X,
 } from 'lucide-react';
 import type { Destination, DiningSpot, Hotel, HotelNight, ItineraryItem, TrainTicket } from '../lib/types';
 import { formatDuration, formatRp, ZONE_LABELS } from '../lib/format';
-import { estimateRouteBetween, formatKm, formatTravelMin } from '../lib/jogjaGeo';
+import { estimateRouteBetween, formatKm, formatTravelMin, getGeoPoint, projectGeoToMap } from '../lib/jogjaGeo';
 import { getDestinationArtKind, getDiningArtKind, MapLandmarkArt } from './IllustratedMapIcons';
 import { IllustratedMapRoads } from './IllustratedMapRoads';
 
@@ -73,6 +75,8 @@ interface IllustratedTripMapProps {
   onToggleHotel: (id: string) => void;
   onToggleDining: (id: string) => void;
   onEditItem?: (item: MapPinItem) => void;
+  onOpenAddPlace?: () => void;
+  onDeleteCustomPlace?: (placeId: string) => void;
 }
 
 // Spacious Area Kota coordinates (Stasiun Tugu anchor + central spots)
@@ -222,6 +226,8 @@ export function IllustratedTripMap({
   onToggleHotel,
   onToggleDining,
   onEditItem,
+  onOpenAddPlace,
+  onDeleteCustomPlace,
 }: IllustratedTripMapProps) {
   const isJogja = cityName.toLowerCase().includes('yogya');
   const [layer, setLayer] = useState<MapLayerFilter>(initialLayer);
@@ -272,16 +278,21 @@ export function IllustratedTripMap({
     const destList = !isJogja
       ? destinations
       : mapScope === 'populer'
-        ? destinations.filter((d) => POPULAR_JOGJA_IDS.has(d.id) || selectedDestIds.has(d.id))
+        ? destinations.filter(
+            (d) => POPULAR_JOGJA_IDS.has(d.id) || selectedDestIds.has(d.id) || d.id.startsWith('custom-place-'),
+          )
         : destinations.filter((d) => d.zone === mapScope);
     destList.forEach((d, idx) => {
+      const customGeo = d.id.startsWith('custom-place-') ? getGeoPoint(d.id, d.zone) : null;
       const coords = !isJogja
         ? undefined
-        : mapScope === 'populer'
-          ? ALL_JOGJA_DEST_COORDS[d.id]
-          : mapScope === 'pusat' && d.id in KOTA_DEST_COORDS
-            ? KOTA_DEST_COORDS[d.id]
-            : layoutGrid(destList.length, idx, mapScope === 'pusat' ? 20 : 13, 88, 17, 81);
+        : customGeo
+          ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
+          : mapScope === 'populer'
+            ? ALL_JOGJA_DEST_COORDS[d.id]
+            : mapScope === 'pusat' && d.id in KOTA_DEST_COORDS
+              ? KOTA_DEST_COORDS[d.id]
+              : layoutGrid(destList.length, idx, mapScope === 'pusat' ? 20 : 13, 88, 17, 81);
       const htm = isWeekend ? d.htmWeekend : d.htmWeekday;
       const priceLabel =
         d.pricingUnit === 'free'
@@ -351,16 +362,21 @@ export function IllustratedTripMap({
     const hotelList = !isJogja
       ? hotels
       : mapScope === 'populer'
-        ? hotels.filter((h) => POPULAR_HOTEL_IDS.has(h.id) || selectedHotelIds.has(h.id))
+        ? hotels.filter(
+            (h) => POPULAR_HOTEL_IDS.has(h.id) || selectedHotelIds.has(h.id) || h.id.startsWith('custom-place-'),
+          )
         : hotels.filter((h) => h.zone === mapScope);
     hotelList.forEach((h, idx) => {
-      const rawCoords = showCityStreets
-        ? KOTA_HOTEL_COORDS[h.id] || layoutGrid(hotelList.length, idx, 18, 88, 18, 80)
-        : isJogja && mapScope === 'populer'
-          ? ALL_HOTEL_COORDS[h.id] || EXTRA_ALL_HOTEL_COORDS[h.id]
-          : isJogja
-            ? layoutGrid(hotelList.length, idx, 15, 86, 20, 76)
-            : undefined;
+      const customGeo = h.id.startsWith('custom-place-') ? getGeoPoint(h.id, h.zone) : null;
+      const rawCoords = customGeo && isJogja
+        ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
+        : showCityStreets
+          ? KOTA_HOTEL_COORDS[h.id] || layoutGrid(hotelList.length, idx, 18, 88, 18, 80)
+          : isJogja && mapScope === 'populer'
+            ? ALL_HOTEL_COORDS[h.id] || EXTRA_ALL_HOTEL_COORDS[h.id]
+            : isJogja
+              ? layoutGrid(hotelList.length, idx, 15, 86, 20, 76)
+              : undefined;
       const [x, y] = rawCoords
         ? layer === 'all'
           ? spreadForAllLayer('hotels', rawCoords[0], rawCoords[1])
@@ -439,16 +455,21 @@ export function IllustratedTripMap({
     const dineList = !isJogja
       ? diningSpots
       : mapScope === 'populer'
-        ? diningSpots.filter((d) => POPULAR_DINING_IDS.has(d.id) || selectedDiningIds.has(d.id))
+        ? diningSpots.filter(
+            (d) => POPULAR_DINING_IDS.has(d.id) || selectedDiningIds.has(d.id) || d.id.startsWith('custom-place-'),
+          )
         : diningSpots.filter((d) => d.zone === mapScope);
     dineList.forEach((d, idx) => {
-      const rawCoords = showCityStreets
-        ? KOTA_DINING_COORDS[d.id] || layoutGrid(dineList.length, idx, 16, 86, 20, 82)
-        : isJogja && mapScope === 'populer'
-          ? ALL_DINING_COORDS[d.id] || EXTRA_ALL_DINING_COORDS[d.id]
-          : isJogja
-            ? layoutGrid(dineList.length, idx, 15, 86, 22, 82)
-            : undefined;
+      const customGeo = d.id.startsWith('custom-place-') ? getGeoPoint(d.id, d.zone) : null;
+      const rawCoords = customGeo && isJogja
+        ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
+        : showCityStreets
+          ? KOTA_DINING_COORDS[d.id] || layoutGrid(dineList.length, idx, 16, 86, 20, 82)
+          : isJogja && mapScope === 'populer'
+            ? ALL_DINING_COORDS[d.id] || EXTRA_ALL_DINING_COORDS[d.id]
+            : isJogja
+              ? layoutGrid(dineList.length, idx, 15, 86, 22, 82)
+              : undefined;
       const [x, y] = rawCoords
         ? layer === 'all'
           ? spreadForAllLayer('dining', rawCoords[0], rawCoords[1])
@@ -818,6 +839,18 @@ export function IllustratedTripMap({
             <Route className="h-3.5 w-3.5" />
             <span>Ukur A→B</span>
           </button>
+
+          {onOpenAddPlace && (
+            <button
+              type="button"
+              onClick={onOpenAddPlace}
+              className="bubble-pill inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1f4739] px-2.5 py-1 text-xs font-bold text-white hover:bg-[#16342a]"
+              title="Tambah lokasi baru ke peta menggunakan koordinat Google Maps"
+            >
+              <MapPinPlus className="h-3.5 w-3.5" />
+              <span>+ Tempat</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -1322,6 +1355,17 @@ export function IllustratedTripMap({
                     aria-label={`Ubah harga ${item.label}`}
                   >
                     <Pencil className="h-3 w-3" />
+                  </button>
+                )}
+                {onDeleteCustomPlace && item.id.startsWith('custom-place-') && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCustomPlace(item.id)}
+                    className="cursor-pointer rounded p-0.5 text-[#9e2a2b] hover:bg-[#fcecec]"
+                    title="Hapus tempat kustom dari peta"
+                    aria-label={`Hapus permanen ${item.label}`}
+                  >
+                    <Trash2 className="h-3 w-3" />
                   </button>
                 )}
                 <button

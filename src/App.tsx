@@ -40,6 +40,7 @@ import { CreateTripModal } from './components/CreateTripModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PinLoginGate } from './components/PinLoginGate';
 import { ChangePinModal } from './components/ChangePinModal';
+import { AddPlaceModal } from './components/AddPlaceModal';
 
 const STEPS = [
   { id: 1, label: 'Rencana', short: '1. Rencana', icon: Compass },
@@ -70,6 +71,7 @@ export default function App() {
   const [deleteTarget, setDeleteTarget] = useState<TripSummary | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showChangePin, setShowChangePin] = useState(false);
+  const [showAddPlace, setShowAddPlace] = useState(false);
   const [activeDay, setActiveDay] = useState(1);
   const [activeNight, setActiveNight] = useState(1);
   const [quickEditItem, setQuickEditItem] = useState<{ item: MapPinItem; mode: 'destinations' | 'hotels' | 'dining'; price: number } | null>(null);
@@ -682,6 +684,13 @@ export default function App() {
                   setQuickEditItem({ item, mode: 'dining', price: item.rawDining.avgPricePerPerson });
                 }
               }}
+              onOpenAddPlace={() => setShowAddPlace(true)}
+              onDeleteCustomPlace={async (placeId) => {
+                await api.deleteCustomPlace(placeId);
+                await loadCityCatalog(tripDetail.trip.cityId);
+                const refreshed = await api.getTrip(tripDetail.trip.id);
+                await syncAfterMutation(refreshed, 'Tempat kustom dihapus dari peta.');
+              }}
             />
           </div>
         )}
@@ -944,6 +953,44 @@ export default function App() {
           setStep(1);
         }}
         onCancel={() => setShowResetConfirm(false)}
+      />
+
+      {/* Add Custom Place via Google Maps Coordinates */}
+      <AddPlaceModal
+        open={showAddPlace}
+        cityName={activeCity?.name || 'Yogyakarta'}
+        cityId={tripDetail.trip.cityId}
+        activeDay={Math.min(activeDay, Math.max(1, tripDetail.trip.daysCount))}
+        activeNight={Math.min(activeNight, Math.max(1, tripDetail.trip.nightsCount))}
+        onClose={() => setShowAddPlace(false)}
+        onSubmit={async (payload) => {
+          const { autoSelect, ...placeData } = payload;
+          const created = await api.addCustomPlace(placeData);
+          await loadCityCatalog(tripDetail.trip.cityId);
+          if (autoSelect) {
+            if (payload.kind === 'hotel') {
+              const boundedNight = Math.max(1, Math.min(Math.max(1, tripDetail.trip.nightsCount), activeNight));
+              const updated = await api.setHotelForNight(tripDetail.trip.id, {
+                nightNumber: boundedNight,
+                hotelId: created.id,
+                rooms: tripDetail.trip.hotelRooms,
+              });
+              await syncAfterMutation(updated, `${payload.name} ditaruh di peta & dipilih untuk Malam ${boundedNight}!`);
+            } else {
+              const boundedDay = Math.max(1, Math.min(tripDetail.trip.daysCount, activeDay));
+              const updated = await api.addItineraryItem(tripDetail.trip.id, {
+                dayNumber: boundedDay,
+                slot: payload.kind === 'dining' ? 'siang' : 'pagi',
+                itemType: payload.kind,
+                refId: created.id,
+                estimatedTransportCost: payload.zone === 'pusat' ? 20000 : 0,
+              });
+              await syncAfterMutation(updated, `${payload.name} ditaruh di peta & masuk Hari ${boundedDay}!`);
+            }
+          } else {
+            notify(`${payload.name} berhasil ditambahkan ke peta!`);
+          }
+        }}
       />
 
       {/* Change Family PIN Modal (shared with Elfoody pin-auth) */}
