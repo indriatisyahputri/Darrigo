@@ -403,9 +403,9 @@ export default function App() {
 
   if (!authReady || (household && loading)) {
     return (
-      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] p-6">
-        <div className="w-full max-w-sm rounded-xl border border-[#ccd3cb] bg-[#fffdf8] p-6 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#ccd3cb] border-t-[#1f4739]" />
+      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center p-6">
+        <div className="bubble-card w-full max-w-sm border-[#ccd3cb] bg-[#fffdf8] p-6 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-3 border-[#d0e3d9] border-t-[#1f4739]" />
           <p className="mt-3 text-sm font-semibold text-[#3c4e46]">Menghubungkan ke cloud keluarga...</p>
         </div>
       </div>
@@ -462,15 +462,15 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#f3f1e9] text-[#172620]">
-      {/* Simple Warm Brown Top Bar (iPhone 11 / 11 Pro notch safe) */}
-      <header className="ios-safe-top-header sticky top-0 z-30 border-b border-[#b3bfb6] bg-[#1f4739] text-[#fffdf8] shadow-sm">
+    <div className="flex min-h-[100dvh] flex-col bg-transparent text-[#172620]">
+      {/* Cozy Forest Green Top Bar (iPhone 11 / 11 Pro notch safe) */}
+      <header className="ios-safe-top-header sticky top-0 z-30 rounded-b-[24px] bg-[#1f4739] text-[#fffdf8] shadow-[0_8px_24px_-8px_rgba(31,71,57,0.35)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <img
               src="/apple-touch-icon.png?v=3"
               alt="Darrigo"
-              className="h-8 w-8 shrink-0 rounded-lg shadow-sm ring-1 ring-[#adbab0]/60 sm:h-9 sm:w-9"
+              className="h-9 w-9 shrink-0 rounded-2xl shadow-md ring-2 ring-[#fffdf8]/25 sm:h-10 sm:w-10"
             />
             <div className="min-w-0">
               <p className="truncate text-xs font-extrabold leading-tight sm:text-base">
@@ -534,9 +534,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* Clean Horizontal 6-Step Progress Bar (thumb-scrollable on iPhone 11 / 11 Pro) */}
-        <div className="border-t border-[#2d5f4d] bg-[#e3e8e2]">
-          <div className="hide-scrollbar ios-scroll mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2.5 py-1.5 sm:px-3 sm:py-2">
+        {/* Clean Horizontal 6-Step Bubble Pill Bar (thumb-scrollable on iPhone 11 / 11 Pro) */}
+        <div className="rounded-b-[24px] border-t border-[#2d5f4d]/40 bg-[#e8eee9]/95">
+          <div className="hide-scrollbar ios-scroll mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-3 py-2">
             {STEPS.map((s) => {
               const Icon = s.icon;
               const active = step === s.id;
@@ -546,12 +546,12 @@ export default function App() {
                   key={s.id}
                   type="button"
                   onClick={() => setStep(s.id)}
-                  className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`bubble-pill flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
                     active
-                      ? 'bg-[#1f4739] text-[#fffdf8] shadow-sm'
+                      ? 'bg-[#1f4739] text-[#fffdf8] shadow-[0_3px_0_#132c23]'
                       : passed
-                        ? 'bg-[#e3efe9] text-[#2b6e52] hover:bg-[#d0e3d9]'
-                        : 'text-[#3c4e46] hover:bg-[#d2dbd3]'
+                        ? 'bg-[#d0e3d9] text-[#1f533d] hover:bg-[#bdd7ca]'
+                        : 'bg-[#fffdf8]/80 text-[#3c4e46] hover:bg-[#fffdf8]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -760,8 +760,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Simple Sticky Bottom Wizard Footer (calibrated for iPhone Home Indicator) */}
-      <footer className="ios-safe-bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t border-[#b3bfb6] bg-[#fffdf8]/95 backdrop-blur-sm">
+      {/* Soft Floating Bubble Bottom Wizard Footer (calibrated for iPhone Home Indicator) */}
+      <footer className="ios-safe-bottom-nav fixed bottom-0 left-0 right-0 z-30 rounded-t-[26px] border-t-2 border-[#d5dfd8] bg-[#fffdf8]/95 shadow-[0_-10px_28px_-10px_rgba(31,71,57,0.16)] backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3.5 pt-2.5 sm:px-4 sm:py-3">
           <button
             type="button"

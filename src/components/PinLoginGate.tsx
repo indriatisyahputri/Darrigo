@@ -112,9 +112,9 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
 
   if (!statusLoaded) {
     return (
-      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] p-6">
-        <div className="w-full max-w-xs rounded-xl border border-[#ccd3cb] bg-[#fffdf8] p-6 text-center">
-          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#ccd3cb] border-t-[#1f4739]" />
+      <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center p-6">
+        <div className="bubble-card w-full max-w-xs border-[#ccd3cb] bg-[#fffdf8] p-6 text-center">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-3 border-[#d0e3d9] border-t-[#1f4739]" />
           <p className="mt-3 text-xs font-semibold text-[#3c4e46]">Menyiapkan akses Darrigo...</p>
         </div>
       </div>
@@ -122,8 +122,8 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
   }
 
   return (
-    <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center bg-[#f3f1e9] px-4 py-8">
-      <div className="w-full max-w-sm rounded-2xl border-2 border-[#adbab0] bg-[#fffdf8] p-6 shadow-[0_14px_36px_rgba(31,71,57,0.14)]">
+    <div className="ios-safe-top ios-safe-bottom flex min-h-[100dvh] items-center justify-center px-4 py-8">
+      <div className="bubble-card w-full max-w-sm border-2 border-[#d4dfd7] bg-[#fffdf8] p-6">
         <div className="text-center">
           <img
             src="/apple-touch-icon.png?v=3"
@@ -274,7 +274,7 @@ export function PinLoginGate({ onAuthenticated }: PinLoginGateProps) {
           <button
             type="submit"
             disabled={loading || pin.length !== 6}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1f4739] px-4 py-3 text-sm font-extrabold text-[#fffdf8] shadow-sm transition-colors hover:bg-[#16342a] disabled:cursor-not-allowed disabled:opacity-50"
+            className="bubble-pill flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1f4739] px-4 py-3 text-sm font-extrabold text-[#fffdf8] shadow-[0_4px_0_#132c23] hover:bg-[#16342a] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading
               ? 'Memproses...'
