@@ -393,17 +393,62 @@ export function IllustratedTripMap({
   }
 
   if (layer === 'all' || layer === 'dining') {
+    const POPULAR_DINING_IDS = new Set([
+      'dine-yu-djum',
+      'dine-raminten',
+      'dine-soto-kadipiro',
+      'dine-kopi-joss',
+      'dine-tempo-gelato',
+      'dine-abhayagiri',
+      'dine-rama-shinta',
+      'dine-bakmi-mbah-gito',
+      'dine-de-slili',
+      'dine-kopi-klothok',
+      'dine-jejamuran',
+      'dine-sate-ratu',
+      'dine-kopi-merapi',
+      'dine-seafood-depok',
+      'dine-sate-klathak',
+      'dine-mbah-marto',
+      'dine-kopi-ampirono',
+      'dine-tumpeng-menoreh',
+    ]);
+    const EXTRA_ALL_DINING_COORDS: Record<string, [number, number]> = {
+      'dine-soto-kadipiro': [29, 44],
+      'dine-rama-shinta': [78, 30],
+      'dine-de-slili': [87, 78],
+      'dine-sate-ratu': [48, 22],
+      'dine-kopi-merapi': [62, 16],
+      'dine-seafood-depok': [18, 80],
+      'dine-kopi-ampirono': [20, 32],
+      'dine-tumpeng-menoreh': [12, 30],
+      'dine-gudeg-mbah-lindhu': [39, 39],
+      'dine-gudeg-pawon': [60, 56],
+      'dine-bakmi-pak-pele': [46, 51],
+      'dine-bale-raos': [41, 56],
+      'dine-ayam-suharti': [64, 48],
+      'dine-kandang-ingkung': [72, 42],
+      'dine-sego-abang-gk': [82, 65],
+      'dine-bakmi-mbah-mo': [38, 76],
+      'dine-mie-lethek-mendes': [44, 78],
+      'dine-waroeng-pohon': [34, 68],
+      'dine-tengkleng-gajah': [55, 19],
+      'dine-westlake-resto': [31, 28],
+      'dine-geblek-pari': [22, 35],
+    };
     const dineList = !isJogja
       ? diningSpots
       : mapScope === 'populer'
-        ? diningSpots
+        ? diningSpots.filter((d) => POPULAR_DINING_IDS.has(d.id) || selectedDiningIds.has(d.id))
         : diningSpots.filter((d) => d.zone === mapScope);
     dineList.forEach((d, idx) => {
       const rawCoords = showCityStreets
-        ? KOTA_DINING_COORDS[d.id]
+        ? KOTA_DINING_COORDS[d.id] || layoutGrid(dineList.length, idx, 16, 86, 20, 82)
         : isJogja && mapScope === 'populer'
-          ? ALL_DINING_COORDS[d.id]
-          : layoutGrid(dineList.length, idx, 22, 82, 68, 86);
+          ? ALL_DINING_COORDS[d.id] || EXTRA_ALL_DINING_COORDS[d.id]
+          : isJogja
+            ? layoutGrid(dineList.length, idx, 15, 86, 22, 82)
+            : undefined;
       const [x, y] = rawCoords
         ? layer === 'all'
           ? spreadForAllLayer('dining', rawCoords[0], rawCoords[1])
@@ -417,7 +462,21 @@ export function IllustratedTripMap({
           .replace('Warung ', '')
           .replace('Resto ', '')
           .replace(' & Lesehan Malioboro', '')
-          .replace(' Kotabaru', ''),
+          .replace(' Kotabaru', '')
+          .replace(' (Asli 1921)', '')
+          .replace(' Yogyakarta', '')
+          .replace(' (View Prambanan)', '')
+          .replace(' (Sawah & Joglo)', '')
+          .replace(' (Pesisir Gunungkidul)', '')
+          .replace(' (Alun-Alun Utara)', '')
+          .replace(' (Code, Bantul)', '')
+          .replace(' (Bantul)', '')
+          .replace(' (Jl. Kaliurang)', '')
+          .replace(' (Kepuharjo)', '')
+          .replace(' (Nanggulan)', '')
+          .replace(' (Gunungkidul)', '')
+          .replace(' (Gedongkuning)', '')
+          .replace(' (Kuliner Keraton)', ''),
         category: d.cuisine,
         zone: d.zone,
         x,

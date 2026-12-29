@@ -12,6 +12,7 @@ import {
 } from './seedData.js';
 import { EXTRA_JOGJA_DESTINATIONS } from './extraJogjaDestinations.js';
 import { EXTRA_JOGJA_HOTELS } from './extraJogjaHotels.js';
+import { EXTRA_JOGJA_DINING } from './extraJogjaDining.js';
 import { logEvent } from './logger.js';
 
 let dbInstance: DatabaseSync | null = null;
@@ -399,6 +400,21 @@ function seedDatabaseIfNeeded(db: DatabaseSync): void {
       h.id, h.cityId, h.name, h.stars, h.area, h.zone, h.pricePerNight, h.priceRangeLabel,
       JSON.stringify(h.familyHighlights), h.breakfastIncluded ? 1 : 0, h.distanceNote, h.imageUrl,
       h.sourceName, h.sourceUrl, h.lastVerifiedAt,
+    );
+  }
+
+  // Idempotent dining sync: ensures all 31 Jogja dining spots exist even on pre-existing databases
+  const insertDiningIfMissing = db.prepare(`
+    INSERT OR IGNORE INTO dining_spots (
+      id, city_id, name, zone, cuisine, avg_price_per_person, price_range_label,
+      signature_dishes_json, open_hours, family_tips, image_url, source_name, source_url, last_verified_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const d of [...DINING_SPOTS, ...EXTRA_JOGJA_DINING]) {
+    insertDiningIfMissing.run(
+      d.id, d.cityId, d.name, d.zone, d.cuisine, d.avgPricePerPerson, d.priceRangeLabel,
+      JSON.stringify(d.signatureDishes), d.openHours, d.familyTips, d.imageUrl,
+      d.sourceName, d.sourceUrl, d.lastVerifiedAt,
     );
   }
 

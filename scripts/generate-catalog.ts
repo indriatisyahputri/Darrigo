@@ -9,9 +9,11 @@ import {
 } from '../server/shared/seedData.js';
 import { EXTRA_JOGJA_DESTINATIONS } from '../server/shared/extraJogjaDestinations.js';
 import { EXTRA_JOGJA_HOTELS } from '../server/shared/extraJogjaHotels.js';
+import { EXTRA_JOGJA_DINING } from '../server/shared/extraJogjaDining.js';
 
 const allDests = [...DESTINATIONS, ...EXTRA_JOGJA_DESTINATIONS];
 const allHotels = [...HOTELS, ...EXTRA_JOGJA_HOTELS];
+const allDining = [...DINING_SPOTS, ...EXTRA_JOGJA_DINING];
 
 fs.mkdirSync('src/data', { recursive: true });
 const out = [
@@ -27,7 +29,7 @@ const out = [
   '',
   `export const SEED_HOTELS: Hotel[] = ${JSON.stringify(allHotels)};`,
   '',
-  `export const SEED_DINING: DiningSpot[] = ${JSON.stringify(DINING_SPOTS)};`,
+  `export const SEED_DINING: DiningSpot[] = ${JSON.stringify(allDining)};`,
   '',
   `export const SEED_TRANSPORT: TransportOption[] = ${JSON.stringify(TRANSPORT_OPTIONS)};`,
   '',
@@ -35,5 +37,5 @@ const out = [
 
 fs.writeFileSync('src/data/catalogData.ts', out, 'utf8');
 console.log(
-  `GENERATED: ${allDests.length} dests, ${allHotels.length} hotels, ${TRAIN_TICKETS.length} trains, ${DINING_SPOTS.length} dining, ${TRANSPORT_OPTIONS.length} transport`,
+  `GENERATED: ${allDests.length} dests, ${allHotels.length} hotels, ${TRAIN_TICKETS.length} trains, ${allDining.length} dining, ${TRANSPORT_OPTIONS.length} transport`,
 );
