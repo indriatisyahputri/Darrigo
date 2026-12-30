@@ -489,6 +489,12 @@ export const api = {
         itineraryCount: detail.itinerary.length,
       };
     });
+    summaries.sort((a, b) => {
+      const da = a.startDate || '9999-12-31';
+      const db = b.startDate || '9999-12-31';
+      if (da !== db) return da.localeCompare(db);
+      return (a.createdAt || '').localeCompare(b.createdAt || '');
+    });
     saveLocalCache('trips', summaries);
     return summaries;
   },

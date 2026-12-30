@@ -77,13 +77,20 @@ export function StepSetup({
       <div>
         <h2 className="text-xl font-extrabold text-[#172620]">Pilih atau Buat Rencana Tour</h2>
         <p className="mt-1 text-sm text-[#5a6b63]">
-          Mulai dari sini. Pilih rencana yang ingin diatur, tentukan berapa hari dan berapa anggota keluarga yang ikut.
+          Diurutkan otomatis dari tanggal liburan terdekat. Pilih rencana yang ingin diatur, tentukan durasi &amp; peserta.
         </p>
       </div>
 
-      {/* Trip Selector Cards */}
+      {/* Trip Selector Cards (chronological by departure date) */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {trips.map((t) => {
+        {[...trips]
+          .sort((a, b) => {
+            const da = a.startDate || '9999-12-31';
+            const db = b.startDate || '9999-12-31';
+            if (da !== db) return da.localeCompare(db);
+            return (a.createdAt || '').localeCompare(b.createdAt || '');
+          })
+          .map((t) => {
           const active = t.id === trip.id;
           return (
             <div
@@ -107,9 +114,14 @@ export function StepSetup({
                   <p className="mt-0.5 text-xs text-[#5a6b63]">
                     {t.originCity} → {t.cityName} · {t.daysCount}H{t.nightsCount}M
                   </p>
-                  <p className="num-tabular mt-1 text-xs font-bold text-[#9a4f1c]">
-                    Est. {formatRp(t.totalBudget)}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="num-tabular inline-flex items-center gap-1 rounded-full bg-[#e3efe9] px-2 py-0.5 text-[10px] font-bold text-[#1f4739]">
+                      <Calendar className="h-2.5 w-2.5" /> {formatDateId(t.startDate)}
+                    </span>
+                    <span className="num-tabular text-xs font-bold text-[#9a4f1c]">
+                      Est. {formatRp(t.totalBudget)}
+                    </span>
+                  </div>
                 </div>
                 {active && (
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2b6e52] text-white">
