@@ -924,7 +924,61 @@ export function IllustratedTripMap({
 
       {/* Inline A -> B Distance Estimator Strip (only shown when Ukur A->B mode is active) */}
       {measureMode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-[#c46b2f] bg-[#f9f1de] px-3.5 py-2.5 text-xs text-[#172620]">
+        <div className="space-y-2 rounded-2xl border-2 border-[#c46b2f] bg-[#f9f1de] px-3.5 py-2.5 text-xs text-[#172620]">
+          {/* Mobile-friendly dropdown picker so users can choose A & B without aiming at tiny pins */}
+          <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[1fr_auto_1fr]">
+            <select
+              value={pointA?.id || ''}
+              onChange={(e) => {
+                const chosen = pins.find((p) => p.id === e.target.value) || null;
+                setPointA(chosen);
+                if (chosen && pointB?.id === chosen.id) setPointB(null);
+              }}
+              aria-label="Pilih Titik A"
+              className="h-9 w-full rounded-full border border-[#cbb06c] bg-[#fffdf8] px-3 text-[16px] font-bold text-[#172620] focus:border-[#1f4739] focus:outline-none sm:text-xs"
+            >
+              <option value="">A · Pilih tempat awal (atau klik peta)...</option>
+              {pins.map((p) => (
+                <option key={`a-${p.id}`} value={p.id}>
+                  {p.layer === 'station' ? 'Titik Awal: ' : p.layer === 'hotels' ? 'Penginapan: ' : p.layer === 'dining' ? 'Makan: ' : ''}
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                const tmp = pointA;
+                setPointA(pointB);
+                setPointB(tmp);
+              }}
+              disabled={!pointA || !pointB}
+              className="mx-auto inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cbb06c] bg-[#fffdf8] text-[#1f4739] hover:bg-white disabled:opacity-40"
+              title="Tukar Titik A dan B"
+              aria-label="Tukar Titik A dan B"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+            </button>
+            <select
+              value={pointB?.id || ''}
+              onChange={(e) => {
+                const chosen = pins.find((p) => p.id === e.target.value) || null;
+                setPointB(chosen);
+                if (chosen && pointA?.id === chosen.id) setPointA(null);
+              }}
+              aria-label="Pilih Titik B"
+              className="h-9 w-full rounded-full border border-[#cbb06c] bg-[#fffdf8] px-3 text-[16px] font-bold text-[#172620] focus:border-[#c46b2f] focus:outline-none sm:text-xs"
+            >
+              <option value="">B · Pilih tempat tujuan (atau klik peta)...</option>
+              {pins.map((p) => (
+                <option key={`b-${p.id}`} value={p.id}>
+                  {p.layer === 'station' ? 'Titik Awal: ' : p.layer === 'hotels' ? 'Penginapan: ' : p.layer === 'dining' ? 'Makan: ' : ''}
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
           {!pointA ? (
             <p className="font-semibold text-[#5a410b]">
               Mode Ukur Jarak aktif — klik <strong>Titik A</strong> (stasiun, wisata, hotel, atau tempat makan) di peta.
@@ -1017,6 +1071,7 @@ export function IllustratedTripMap({
             >
               <X className="h-3 w-3" /> Selesai
             </button>
+          </div>
           </div>
         </div>
       )}

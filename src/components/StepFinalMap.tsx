@@ -1,18 +1,31 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
   ArrowRight,
   BedDouble,
+  Car,
   Check,
   Clock,
+  ExternalLink,
   MapPin,
   Printer,
+  Route,
   TrainFront,
   Utensils,
 } from 'lucide-react';
 import type { Destination, DiningSpot, Hotel, TripDetail } from '../lib/types';
 import { buildDoorToDoorSchedule, getEntryCheckinKey } from '../lib/routeScheduler';
 import { getBasePinCoords, resolveNonOverlappingPositions } from '../lib/mapCoordinates';
-import { computeGeoBounds, getGeoPoint, projectAnchorOnEdge, resolveAnchorGeo } from '../lib/jogjaGeo';
+import {
+  computeGeoBounds,
+  estimateRouteBetween,
+  formatKm,
+  formatTravelMin,
+  getGeoPoint,
+  projectAnchorOnEdge,
+  resolveAnchorGeo,
+  type RouteEstimate,
+} from '../lib/jogjaGeo';
 import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
 import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt, type MapLandmarkArtKind } from './IllustratedMapIcons';
 
@@ -30,6 +43,7 @@ interface StepFinalMapProps {
 
 interface FinalMapPin {
   id: string;
+  geoId: string;
   kind: 'station' | 'destination' | 'hotel' | 'dining';
   label: string;
   shortLabel: string;
@@ -64,6 +78,8 @@ export function StepFinalMap({
 }: StepFinalMapProps) {
   const [selectedDay, setSelectedDay] = useState<'all' | number>('all');
   const [activePinId, setActivePinId] = useState<string | null>(null);
+  const [pickAId, setPickAId] = useState<string>('');
+  const [pickBId, setPickBId] = useState<string>('');
 
   const isJogja = cityName.toLowerCase().includes('yogya');
   const checkedSet = useMemo(() => new Set(tripDetail.checkedStopKeys || []), [tripDetail.checkedStopKeys]);
@@ -105,7 +121,7 @@ export function StepFinalMap({
   };
 
   // Build pins exclusively from selected items
-  const { pins, routeSegments, visibleDayNumbers, checkedStopsCount, totalStopsCount } = useMemo(() => {
+  const { pins, allPins, routeSegments, visibleDayNumbers, checkedStopsCount, totalStopsCount, routeOpts } = useMemo(() => {
     const rawPins: FinalMapPin[] = [];
     const pinIdByItineraryId = new Map<string, string>();
     const pinIdByHotelId = new Map<string, string>();
@@ -132,6 +148,10 @@ export function StepFinalMap({
     const anchorLabel = originAnchor?.label || stationLabel;
     const anchorIsTrain = originAnchor ? originAnchor.isTrain : true;
     const anchorGeo = !isJogja ? resolveAnchorGeo(cityName, anchorLabel, anchorIsTrain) : null;
+    const routeOptsLocal = {
+      allowJogjaFallback: isJogja,
+      anchorOverride: isJogja ? getGeoPoint('anchor-station', 'pusat') : anchorGeo,
+    };
 
     // 1. Titik Awal (Stasiun / Kedatangan / Rumah pada arah kompas sebenarnya)
     const [sx, sy] =
@@ -153,6 +173,7 @@ export function StepFinalMap({
 
     rawPins.push({
       id: 'anchor-station',
+      geoId: 'anchor-station',
       kind: 'station',
       label: anchorLabel,
       shortLabel: anchorShortLabel.startsWith('Titik Awal') || anchorShortLabel.startsWith('Berangkat:')
@@ -202,6 +223,7 @@ export function StepFinalMap({
       pinIdByHotelId.set(h.id, pinId);
       rawPins.push({
         id: pinId,
+        geoId: h.id,
         kind: 'hotel',
         label: h.name,
         shortLabel: h.name.replace(/^Hotel\s+/i, ''),
@@ -262,6 +284,7 @@ export function StepFinalMap({
 
         rawPins.push({
           id: pinId,
+          geoId: itin.refId || itin.id,
           kind: isDest ? 'destination' : 'dining',
           label: itin.title,
           shortLabel: itin.title
@@ -305,6 +328,7 @@ export function StepFinalMap({
       to: FinalMapPin;
       color: string;
       done: boolean;
+      estimate: RouteEstimate | null;
     }[] = [];
 
     schedule.days.forEach((day) => {
@@ -339,6 +363,13 @@ export function StepFinalMap({
 
         if (curPin && prevPin && curPin.id !== prevPin.id) {
           const done = checkedSet.has(getEntryCheckinKey(entry));
+          const estimate = estimateRouteBetween(
+            prevPin.geoId,
+            prevPin.zone,
+            curPin.geoId,
+            curPin.zone,
+            routeOptsLocal,
+          );
           segments.push({
             id: `seg-${day.dayNumber}-${prevPin.id}-${curPin.id}-${entry.id}`,
             dayNumber: day.dayNumber,
@@ -346,6 +377,7 @@ export function StepFinalMap({
             to: curPin,
             color,
             done,
+            estimate,
           });
         }
         if (curPin) prevPin = curPin;
@@ -362,10 +394,12 @@ export function StepFinalMap({
 
     return {
       pins: filteredPins,
+      allPins: placed,
       routeSegments: segments,
       visibleDayNumbers: Array.from(daySet).sort((a, b) => a - b),
       checkedStopsCount: checkedCount,
       totalStopsCount: allSchedEntries.length,
+      routeOpts: routeOptsLocal,
     };
   }, [
     isJogja,
@@ -383,6 +417,20 @@ export function StepFinalMap({
   ]);
 
   const activePin = activePinId ? pins.find((p) => p.id === activePinId) || null : null;
+
+  // Interactive A -> B selector (defaults to first two stops so estimate shows immediately!)
+  const resolvedA = allPins.find((p) => p.id === pickAId) || allPins[0] || null;
+  const resolvedB =
+    allPins.find((p) => p.id === pickBId && p.id !== resolvedA?.id) ||
+    allPins.find((p) => p.id !== resolvedA?.id) ||
+    null;
+  const customPairEstimate =
+    resolvedA && resolvedB
+      ? estimateRouteBetween(resolvedA.geoId, resolvedA.zone, resolvedB.geoId, resolvedB.zone, routeOpts)
+      : null;
+
+  const totalLegKm = routeSegments.reduce((acc, s) => acc + (s.estimate?.distanceKm || 0), 0);
+  const totalLegMin = routeSegments.reduce((acc, s) => acc + (s.estimate?.carMinutes || 0), 0);
 
   const isPinChecked = (pin: FinalMapPin) =>
     pin.checkinKeys.length > 0 && pin.checkinKeys.every((k) => checkedSet.has(k));
@@ -744,6 +792,29 @@ export function StepFinalMap({
                   </div>
 
                   <p className="mt-2 text-xs leading-relaxed text-[#3c4e46]">{activePin.subtitle}</p>
+                  {activePin.kind !== 'station' && (() => {
+                    const legToHere = routeSegments.find((s) => s.to.id === activePin.id && s.estimate);
+                    const est = legToHere?.estimate || estimateRouteBetween('anchor-station', 'pusat', activePin.geoId, activePin.zone, routeOpts);
+                    if (!est) return null;
+                    return (
+                      <div className="num-tabular mt-2 flex items-center justify-between gap-2 rounded-lg bg-[#f9f1de] px-2.5 py-1.5 text-[11px] font-bold text-[#5a410b]">
+                        <span className="flex min-w-0 items-center gap-1">
+                          <Route className="h-3 w-3 shrink-0" />
+                          <span className="truncate">
+                            {legToHere ? `Dari ${legToHere.from.shortLabel}` : 'Dari Titik Awal'}: ±{formatKm(est.distanceKm)} · ±{formatTravelMin(est.carMinutes)}
+                          </span>
+                        </span>
+                        <a
+                          href={est.googleMapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 text-[#1f4739] underline"
+                        >
+                          Maps
+                        </a>
+                      </div>
+                    );
+                  })()}
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5a6b63]">
                     <span>Zona: {ZONE_LABELS[activePin.zone] || activePin.zone}</span>
                     {activePin.priceText && (
@@ -791,6 +862,173 @@ export function StepFinalMap({
                   : 'Klik ikon mana saja di peta untuk detail & ceklis kunjungan'}
               </span>
             </div>
+          </div>
+
+          {/* Estimasi Perjalanan Antar Tempat (A -> B) Panel */}
+          <div className="bubble-card border border-[#cbb06c] bg-[#fffdf8] p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f9f1de] text-[#9a4f1c] ring-1 ring-[#cbb06c]">
+                  <Route className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#172620]">
+                    Estimasi Perjalanan (Tempat A → Tempat B)
+                  </h3>
+                  <p className="text-[11px] text-[#5a6b63]">
+                    Pilih bebas 2 lokasi atau lihat rincian jarak &amp; waktu tempuh tiap perpindahan rute
+                  </p>
+                </div>
+              </div>
+              {totalLegKm > 0 && (
+                <span className="num-tabular rounded-full bg-[#e7f1ec] px-3 py-1 text-[11px] font-extrabold text-[#1f4739] ring-1 ring-[#c3d3b8]">
+                  Total {selectedDay === 'all' ? 'Rute' : `Hari ${selectedDay}`}: ±{formatKm(totalLegKm)} · ±{formatTravelMin(totalLegMin)} mobil
+                </span>
+              )}
+            </div>
+
+            {/* Interactive A -> B Picker */}
+            {allPins.length >= 2 && (
+              <div className="mt-3 rounded-2xl border border-[#e3d2ab] bg-[#f9f4e7] p-3">
+                <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_auto_1fr]">
+                  <label className="block min-w-0">
+                    <span className="mb-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[#1f4739]">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#1f4739] text-[10px] text-white">
+                        A
+                      </span>
+                      Dari Tempat A
+                    </span>
+                    <select
+                      value={resolvedA?.id || ''}
+                      onChange={(e) => setPickAId(e.target.value)}
+                      className="h-10 w-full rounded-full border border-[#cbb06c] bg-[#fffdf8] px-3 text-[16px] font-bold text-[#172620] focus:border-[#1f4739] focus:outline-none sm:text-xs"
+                    >
+                      {allPins.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.kind === 'station' ? 'Titik Awal: ' : p.kind === 'hotel' ? 'Penginapan: ' : p.kind === 'dining' ? 'Makan: ' : ''}
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!resolvedA || !resolvedB) return;
+                      setPickAId(resolvedB.id);
+                      setPickBId(resolvedA.id);
+                    }}
+                    className="mx-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cbb06c] bg-[#fffdf8] text-[#1f4739] transition-colors hover:bg-[#e7f1ec] sm:mb-0.5"
+                    title="Tukar Tempat A dan Tempat B"
+                    aria-label="Tukar Tempat A dan Tempat B"
+                  >
+                    <ArrowLeftRight className="h-4 w-4" />
+                  </button>
+
+                  <label className="block min-w-0">
+                    <span className="mb-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[#9a4f1c]">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#c46b2f] text-[10px] text-white">
+                        B
+                      </span>
+                      Ke Tempat B
+                    </span>
+                    <select
+                      value={resolvedB?.id || ''}
+                      onChange={(e) => setPickBId(e.target.value)}
+                      className="h-10 w-full rounded-full border border-[#cbb06c] bg-[#fffdf8] px-3 text-[16px] font-bold text-[#172620] focus:border-[#c46b2f] focus:outline-none sm:text-xs"
+                    >
+                      {allPins.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.kind === 'station' ? 'Titik Awal: ' : p.kind === 'hotel' ? 'Penginapan: ' : p.kind === 'dining' ? 'Makan: ' : ''}
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                {customPairEstimate ? (
+                  <div className="num-tabular mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fffdf8] px-3 py-2.5 ring-1 ring-[#e3d2ab]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded-full bg-[#1f4739] px-2.5 py-1 font-extrabold text-white">
+                        ±{formatKm(customPairEstimate.distanceKm)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e7f1ec] px-2.5 py-1 font-bold text-[#1f4739]">
+                        <Car className="h-3.5 w-3.5" /> Mobil ±{formatTravelMin(customPairEstimate.carMinutes)}
+                      </span>
+                      <span className="rounded-full bg-[#f3f1e9] px-2.5 py-1 font-semibold text-[#3c4e46]">
+                        Motor ±{formatTravelMin(customPairEstimate.bikeMinutes)}
+                      </span>
+                      <span className="text-[11px] font-medium text-[#5a6b63]">
+                        {customPairEstimate.roadTypeLabel}
+                      </span>
+                    </div>
+                    <a
+                      href={customPairEstimate.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#2b6e52] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#1f533d] print:hidden"
+                    >
+                      Rute Google Maps <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                ) : (
+                  <p className="mt-2.5 text-[11px] text-[#7a5a18]">
+                    Koordinat GPS salah satu titik belum tersedia — tambahkan lewat pencarian + Tempat agar estimasi km &amp; waktu muncul otomatis.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Automatic Leg-by-Leg Breakdown */}
+            {routeSegments.length > 0 && (
+              <div className="mt-3 grid gap-2 md:grid-cols-2">
+                {routeSegments.map((seg) => (
+                  <div
+                    key={`leg-${seg.id}`}
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                      seg.done
+                        ? 'border-[#b9d2c4] bg-[#e9f3ee]'
+                        : 'border-[#e0e4de] bg-[#f8f6ef]'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ color: seg.done ? '#2b6e52' : seg.color }}>
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: seg.done ? '#2b6e52' : seg.color }} />
+                        Hari {seg.dayNumber} {seg.done ? '· Sudah sampai' : ''}
+                      </p>
+                      <p className="mt-0.5 truncate font-bold text-[#172620]">
+                        {seg.from.shortLabel} <span className="text-[#c46b2f]">→</span> {seg.to.shortLabel}
+                      </p>
+                    </div>
+                    {seg.estimate ? (
+                      <div className="num-tabular flex shrink-0 items-center gap-1.5">
+                        <div className="text-right leading-tight">
+                          <p className="font-extrabold text-[#1f4739]">±{formatKm(seg.estimate.distanceKm)}</p>
+                          <p className="text-[10px] font-semibold text-[#5a6b63]">±{formatTravelMin(seg.estimate.carMinutes)} mbl</p>
+                        </div>
+                        <a
+                          href={seg.estimate.googleMapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-7 w-7 items-center justify-center rounded-full border border-[#c7d3cb] bg-white text-[#1f4739] hover:bg-[#e7f1ec] print:hidden"
+                          title="Buka rute di Google Maps"
+                          aria-label={`Buka rute ${seg.from.shortLabel} ke ${seg.to.shortLabel} di Google Maps`}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                    ) : (
+                      <span className="shrink-0 text-[10px] text-[#7a8a82]">GPS belum ada</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="mt-2.5 text-[10px] text-[#6d7c74]">
+              *Estimasi dihitung dari koordinat GPS &amp; faktor jalan berkelok (bukan traffic langsung). Klik tombol Google Maps untuk cek kondisi macet real-time.
+            </p>
           </div>
 
           {/* Clean Compact Checklist List Below Map (synced with Step 5 Jadwal Rute) */}
