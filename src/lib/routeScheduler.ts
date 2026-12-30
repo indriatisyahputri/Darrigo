@@ -1,11 +1,62 @@
 import type { Destination, DiningSpot, TripDetail } from './types';
 import { getDayDateLabel, ZONE_LABELS } from './format';
+import { estimateRouteBetween } from './jogjaGeo';
+
+export interface CheckoutPref {
+  mode: 'morning' | 'return';
+  deadline: string; // e.g. "12:00"
+}
+
+export type CheckoutPrefsMap = Record<number, CheckoutPref>;
+
+export function parseCheckoutPrefs(notes?: string): CheckoutPrefsMap {
+  const map: CheckoutPrefsMap = {};
+  if (!notes) return map;
+  const re = /\[checkout:d(\d+)=(morning|return)@(\d{2}:\d{2})\]/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(notes)) !== null) {
+    const dayNum = parseInt(m[1], 10);
+    if (Number.isFinite(dayNum) && dayNum >= 2) {
+      map[dayNum] = { mode: m[2] as 'morning' | 'return', deadline: m[3] };
+    }
+  }
+  return map;
+}
+
+export function encodeCheckoutPrefs(notes: string, prefs: CheckoutPrefsMap): string {
+  const cleaned = (notes || '')
+    .replace(/\s*\[checkout:d\d+=(morning|return)@\d{2}:\d{2}\]/g, '')
+    .trim();
+  const tags = Object.entries(prefs)
+    .filter(([, p]) => p.mode === 'return')
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([d, p]) => `[checkout:d${d}=${p.mode}@${p.deadline}]`);
+  return [cleaned, ...tags].filter(Boolean).join(' ').trim();
+}
+
+function computeLegMinutes(
+  fromGeoId: string | null | undefined,
+  fromZone: string,
+  toGeoId: string | null | undefined,
+  toZone: string,
+  isJogja: boolean,
+  toId?: string | null,
+): number {
+  if (fromGeoId && toGeoId) {
+    const est = estimateRouteBetween(fromGeoId, fromZone, toGeoId, toZone, {
+      allowJogjaFallback: isJogja,
+    });
+    if (est) return Math.max(5, Math.round(est.carMinutes));
+  }
+  return estimateZoneTravelMinutes(fromZone, toZone, toId);
+}
 
 export type TimelineNodeKind = 'home' | 'transit' | 'station' | 'train' | 'hotel' | 'destination' | 'dining' | 'rest';
 
 export interface TimelineEntry {
   id: string;
   itineraryItemId?: string;
+  refHotelId?: string;
   dayNumber?: number;
   kind: TimelineNodeKind;
   startClock: string;
@@ -29,6 +80,10 @@ export interface DaySchedulePlan {
   totalActivityMin: number;
   totalTransitMin: number;
   note?: string;
+  needsCheckoutChoice?: boolean;
+  morningHotelName?: string;
+  checkoutMode?: 'morning' | 'return';
+  checkoutDeadline?: string;
 }
 
 export interface FullDoorToDoorSchedule {
@@ -115,6 +170,8 @@ export function buildDoorToDoorSchedule(params: {
   const destMap = new Map(destinations.map((d) => [d.id, d]));
   const dineMap = new Map(diningSpots.map((d) => [d.id, d]));
   const globalWarnings: string[] = [];
+  const isJogja = trip.cityId === 'yogyakarta';
+  const checkoutPrefs = parseCheckoutPrefs(trip.notes);
 
   const getNightHotel = (nightNum: number) => {
     const entry = hotelNights.find((hn) => hn.nightNumber === nightNum);
@@ -164,9 +221,17 @@ export function buildDoorToDoorSchedule(params: {
     const morningHotel = getNightHotel(isFirst ? 1 : Math.max(1, dayNum - 1));
     const nightHotel = isLast ? morningHotel : getNightHotel(dayNum);
     const switchingHotel = !isFirst && !isLast && nightHotel && morningHotel && nightHotel.id !== morningHotel.id;
+    const needsCheckoutChoice = !isFirst && Boolean(morningHotel) && (Boolean(switchingHotel) || isLast);
+    const dayCheckoutPref = checkoutPrefs[dayNum];
+    const checkoutMode: 'morning' | 'return' =
+      needsCheckoutChoice && dayCheckoutPref?.mode === 'return' ? 'return' : 'morning';
+    const checkoutDeadline = dayCheckoutPref?.deadline || '12:00';
+    const checkoutDeadlineMin = parseClock(checkoutDeadline);
+    const checkoutStayMin = 30;
 
     let cursorMin = isFirst ? hotelReadyDay1Min : parseClock(dailyStartTime);
     let currentZone = morningHotel?.zone || hotelZone;
+    let currentGeoId: string | null = morningHotel?.id || null;
     let totalActivityMin = 0;
     let totalTransitMin = 0;
 
@@ -242,16 +307,23 @@ export function buildDoorToDoorSchedule(params: {
       const depHotelName = morningHotel?.name || hotelName;
       entries.push({
         id: `d${dayNum}-hotel-depart`,
+        refHotelId: morningHotel?.id,
         kind: 'hotel',
         startClock: formatClock(cursorMin - 15),
         endClock: formatClock(cursorMin),
         durationMin: 15,
-        title: switchingHotel
-          ? `Check-out dari ${depHotelName} (Pindah Hotel)`
-          : `Sarapan & Siap Berangkat dari ${depHotelName}`,
-        subtitle: switchingHotel
-          ? `Bawa koper karena malam ini menginap di ${nightHotel?.name}. Titip koper di mobil / lobi hotel baru.`
-          : 'Pastikan air minum, topi/payung lipat, dan obat pribadi anak sudah di tas.',
+        title:
+          needsCheckoutChoice && checkoutMode === 'return'
+            ? `Wisata Pagi dari ${depHotelName} (Belum Check-out)`
+            : switchingHotel
+              ? `Check-out dari ${depHotelName} (Pindah Hotel)`
+              : `Sarapan & Siap Berangkat dari ${depHotelName}`,
+        subtitle:
+          needsCheckoutChoice && checkoutMode === 'return'
+            ? `Koper tetap di kamar — akan kembali ke hotel untuk check-out paling lambat ${checkoutDeadline} WIB.`
+            : switchingHotel
+              ? `Bawa koper karena malam ini menginap di ${nightHotel?.name}. Titip koper di mobil / lobi hotel baru.`
+              : 'Pastikan air minum, topi/payung lipat, dan obat pribadi anak sudah di tas.',
         zone: currentZone,
       });
     }
@@ -274,14 +346,71 @@ export function buildDoorToDoorSchedule(params: {
         .filter(([z]) => z !== 'pusat')
         .sort((a, b) => b[1] - a[1])[0]?.[0] || 'pusat';
 
-    for (const s of rawStops) {
+    let checkoutInserted = false;
+    const insertReturnCheckoutNode = () => {
+      if (!morningHotel || checkoutInserted) return;
+      checkoutInserted = true;
+      const backToHotelMin = computeLegMinutes(
+        currentGeoId,
+        currentZone,
+        morningHotel.id,
+        morningHotel.zone,
+        isJogja,
+        morningHotel.id,
+      );
+      cursorMin += backToHotelMin;
+      totalTransitMin += backToHotelMin;
+      const finishCheckoutMin = cursorMin + checkoutStayMin;
+      const isLateCheckout = finishCheckoutMin > checkoutDeadlineMin;
+      const warnText = isLateCheckout
+        ? `Perkiraan selesai check-out (${formatClock(finishCheckoutMin)} WIB) melewati batas ${checkoutDeadline} WIB — percepat wisata pagi, atur ulang urutan, atau pilih mode check-out pagi.`
+        : undefined;
+      if (warnText) {
+        globalWarnings.push(`Hari ${dayNum} — Check-out ${morningHotel.name}: ${warnText}`);
+      }
+      entries.push({
+        id: `d${dayNum}-hotel-checkout`,
+        refHotelId: morningHotel.id,
+        dayNumber: dayNum,
+        kind: 'hotel',
+        startClock: formatClock(cursorMin),
+        endClock: formatClock(finishCheckoutMin),
+        durationMin: checkoutStayMin,
+        title: `Kembali ke ${morningHotel.name} & Check-out`,
+        subtitle: switchingHotel
+          ? `Ambil koper & bereskan kamar (batas ${checkoutDeadline} WIB), lalu lanjut menuju agenda/penginapan berikutnya (${nightHotel?.name}).`
+          : `Ambil koper & selesai check-out (batas ${checkoutDeadline} WIB) sebelum melanjutkan perjalanan.`,
+        transitBeforeMin: backToHotelMin,
+        transitLabel: `Balik ke hotel untuk check-out ±${backToHotelMin} mnt`,
+        zone: morningHotel.zone,
+        warning: warnText,
+      });
+      cursorMin = finishCheckoutMin;
+      currentZone = morningHotel.zone;
+      currentGeoId = morningHotel.id;
+    };
+
+    for (let stopIdx = 0; stopIdx < rawStops.length; stopIdx++) {
+      const s = rawStops[stopIdx];
       const destObj = s.itemType === 'destination' && s.refId ? destMap.get(s.refId) : undefined;
       const dineObj = s.itemType === 'dining' && s.refId ? dineMap.get(s.refId) : undefined;
-      const travelMin = estimateZoneTravelMinutes(currentZone, s.zone, s.refId);
-      cursorMin += travelMin;
-      totalTransitMin += travelMin;
-
+      const stopGeoId = s.refId || s.id;
+      const travelMin = computeLegMinutes(currentGeoId, currentZone, stopGeoId, s.zone, isJogja, s.refId);
       const dur = s.durationMin || destObj?.recommendedDurationMin || (s.itemType === 'dining' ? 60 : 75);
+
+      // If "wisata pagi dulu -> balik check-out" is enabled and adding this stop (after >=1 morning stop)
+      // would push returning to the hotel past checkout deadline, return & check out first!
+      if (needsCheckoutChoice && checkoutMode === 'return' && !checkoutInserted && morningHotel && stopIdx > 0) {
+        const backAfterStop = computeLegMinutes(stopGeoId, s.zone, morningHotel.id, morningHotel.zone, isJogja, morningHotel.id);
+        if (cursorMin + travelMin + dur + backAfterStop + checkoutStayMin > checkoutDeadlineMin) {
+          insertReturnCheckoutNode();
+        }
+      }
+
+      const travelFromCur = computeLegMinutes(currentGeoId, currentZone, stopGeoId, s.zone, isJogja, s.refId);
+      cursorMin += travelFromCur;
+      totalTransitMin += travelFromCur;
+
       const startClock = formatClock(cursorMin);
       const endClock = formatClock(cursorMin + dur);
 
@@ -312,11 +441,11 @@ export function buildDoorToDoorSchedule(params: {
           dineObj?.familyTips ||
           s.notes ||
           'Aktivitas wisata keluarga',
-        transitBeforeMin: travelMin,
+        transitBeforeMin: travelFromCur,
         transitLabel:
           currentZone === s.zone
-            ? `Perjalanan dekat ±${travelMin} mnt`
-            : `Perjalanan ${ZONE_LABELS[currentZone] || currentZone} → ${ZONE_LABELS[s.zone] || s.zone} ±${travelMin} mnt`,
+            ? `Perjalanan dekat ±${travelFromCur} mnt`
+            : `Perjalanan ${ZONE_LABELS[currentZone] || currentZone} → ${ZONE_LABELS[s.zone] || s.zone} ±${travelFromCur} mnt`,
         zone: s.zone,
         warning,
         imageUrl: destObj?.imageUrl || dineObj?.imageUrl,
@@ -325,17 +454,24 @@ export function buildDoorToDoorSchedule(params: {
       cursorMin += dur;
       totalActivityMin += dur;
       currentZone = s.zone || currentZone;
+      currentGeoId = stopGeoId;
+    }
+
+    // Ensure checkout node is still inserted if all morning stops fit before the deadline (or if day had 0 stops)
+    if (needsCheckoutChoice && checkoutMode === 'return' && !checkoutInserted) {
+      insertReturnCheckoutNode();
     }
 
     // ------- End of non-last day: return to THAT night's hotel -------
     if (!isLast) {
       const targetHotelName = nightHotel?.name || hotelName;
       const targetHotelZone = nightHotel?.zone || hotelZone;
-      const backMin = estimateZoneTravelMinutes(currentZone, targetHotelZone);
+      const backMin = computeLegMinutes(currentGeoId, currentZone, nightHotel?.id, targetHotelZone, isJogja, nightHotel?.id);
       cursorMin += backMin;
       totalTransitMin += backMin;
       entries.push({
         id: `d${dayNum}-hotel-return`,
+        refHotelId: nightHotel?.id,
         kind: 'hotel',
         startClock: formatClock(cursorMin),
         endClock: formatClock(cursorMin),
@@ -416,6 +552,10 @@ export function buildDoorToDoorSchedule(params: {
       entries,
       totalActivityMin,
       totalTransitMin,
+      needsCheckoutChoice,
+      morningHotelName: morningHotel?.name,
+      checkoutMode,
+      checkoutDeadline,
     });
   }
 

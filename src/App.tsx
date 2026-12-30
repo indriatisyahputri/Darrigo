@@ -795,6 +795,9 @@ export default function App() {
               const updated = await api.deleteActualExpense(tripDetail.trip.id, expenseId);
               await syncAfterMutation(updated, 'Catatan pengeluaran dihapus.');
             }}
+            onUpdateTripNotes={async (notes) => {
+              await handleUpdateTrip({ notes }, 'Mode check-out diperbarui & jadwal dihitung ulang.');
+            }}
           />
         )}
 

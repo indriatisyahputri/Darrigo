@@ -352,12 +352,17 @@ export function StepFinalMap({
         if (entry.itineraryItemId) {
           curPin = placedMap.get(pinIdByItineraryId.get(entry.itineraryItemId) || '') || null;
         } else if (entry.kind === 'hotel') {
-          const matchedHotel = Array.from(hotelNightGroups.keys()).find((hid) => {
-            const h = hotelMap.get(hid);
-            return h && entry.title.includes(h.name);
-          });
-          if (matchedHotel) {
-            curPin = placedMap.get(pinIdByHotelId.get(matchedHotel) || '') || null;
+          if (entry.refHotelId) {
+            curPin = placedMap.get(pinIdByHotelId.get(entry.refHotelId) || '') || null;
+          }
+          if (!curPin) {
+            const matchedHotel = Array.from(hotelNightGroups.keys()).find((hid) => {
+              const h = hotelMap.get(hid);
+              return h && entry.title.includes(h.name);
+            });
+            if (matchedHotel) {
+              curPin = placedMap.get(pinIdByHotelId.get(matchedHotel) || '') || null;
+            }
           }
         } else if (entry.id === 'return-to-station') {
           curPin = placedMap.get('anchor-station') || null;

@@ -20,7 +20,14 @@ import {
   Utensils,
 } from 'lucide-react';
 import type { BudgetCategory, Destination, DiningSpot, TripDetail } from '../lib/types';
-import { buildDoorToDoorSchedule, getEntryCheckinKey, type TimelineNodeKind } from '../lib/routeScheduler';
+import {
+  buildDoorToDoorSchedule,
+  encodeCheckoutPrefs,
+  getEntryCheckinKey,
+  parseCheckoutPrefs,
+  type CheckoutPref,
+  type TimelineNodeKind,
+} from '../lib/routeScheduler';
 import { formatDuration, formatRp, ZONE_LABELS } from '../lib/format';
 
 interface StepScheduleProps {
@@ -43,6 +50,7 @@ interface StepScheduleProps {
     paidBy?: string;
   }) => Promise<void>;
   onDeleteExpense: (expenseId: string) => Promise<void>;
+  onUpdateTripNotes: (notes: string) => Promise<void>;
 }
 
 const NODE_STYLE: Record<TimelineNodeKind, { icon: typeof Home; bg: string; fg: string; ring: string }> = {
@@ -68,6 +76,7 @@ export function StepSchedule({
   defaultPaidBy,
   onAddExpense,
   onDeleteExpense,
+  onUpdateTripNotes,
 }: StepScheduleProps) {
   const [homeToStationMin, setHomeToStationMin] = useState(60);
   const [stationBufferMin, setStationBufferMin] = useState(45);
@@ -123,6 +132,13 @@ export function StepSchedule({
       }),
     [tripDetail, destinations, diningSpots, homeToStationMin, stationBufferMin, dailyStartTime],
   );
+
+  const checkoutPrefs = useMemo(() => parseCheckoutPrefs(tripDetail.trip.notes), [tripDetail.trip.notes]);
+  const setDayCheckoutPref = async (dayNumber: number, next: CheckoutPref) => {
+    const updatedPrefs = { ...checkoutPrefs, [dayNumber]: next };
+    const nextNotes = encodeCheckoutPrefs(tripDetail.trip.notes || '', updatedPrefs);
+    await onUpdateTripNotes(nextNotes);
+  };
 
   const checkedSet = useMemo(() => new Set(tripDetail.checkedStopKeys || []), [tripDetail.checkedStopKeys]);
   const allEntries = useMemo(() => schedule.days.flatMap((d) => d.entries), [schedule.days]);
@@ -377,6 +393,74 @@ export function StepSchedule({
                 </button>
               </div>
             </div>
+
+            {/* Checkout Timing Switcher (for switching-hotel days & return day) */}
+            {day.needsCheckoutChoice && day.morningHotelName && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dde3dc] bg-[#f9f4e7] px-4 py-2.5 text-xs print:hidden">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 font-bold text-[#5a410b]">
+                    <BedDouble className="h-3.5 w-3.5" />
+                    Check-out <span className="max-w-[160px] truncate">{day.morningHotelName}</span>:
+                  </span>
+                  <div className="inline-flex rounded-full border border-[#cbb06c] bg-[#fffdf8] p-0.5 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDayCheckoutPref(day.dayNumber, {
+                          mode: 'morning',
+                          deadline: day.checkoutDeadline || '12:00',
+                        })
+                      }
+                      className={`cursor-pointer rounded-full px-2.5 py-1 transition-colors ${
+                        day.checkoutMode !== 'return'
+                          ? 'bg-[#1f4739] text-white'
+                          : 'text-[#3c4e46] hover:bg-[#f3f1e9]'
+                      }`}
+                    >
+                      Check-out pagi
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDayCheckoutPref(day.dayNumber, {
+                          mode: 'return',
+                          deadline: day.checkoutDeadline || '12:00',
+                        })
+                      }
+                      className={`cursor-pointer rounded-full px-2.5 py-1 transition-colors ${
+                        day.checkoutMode === 'return'
+                          ? 'bg-[#c46b2f] text-white'
+                          : 'text-[#3c4e46] hover:bg-[#f3f1e9]'
+                      }`}
+                    >
+                      Wisata pagi dulu → balik CO
+                    </button>
+                  </div>
+                </div>
+
+                {day.checkoutMode === 'return' && (
+                  <label className="inline-flex items-center gap-1.5 font-bold text-[#5a410b]">
+                    <span>Batas:</span>
+                    <select
+                      value={day.checkoutDeadline || '12:00'}
+                      onChange={(e) =>
+                        setDayCheckoutPref(day.dayNumber, {
+                          mode: 'return',
+                          deadline: e.target.value,
+                        })
+                      }
+                      className="num-tabular cursor-pointer rounded-full border border-[#cbb06c] bg-[#fffdf8] px-2.5 py-1 text-[16px] font-bold text-[#172620] sm:text-xs"
+                    >
+                      <option value="11:00">11:00 WIB</option>
+                      <option value="11:30">11:30 WIB</option>
+                      <option value="12:00">12:00 WIB</option>
+                      <option value="13:00">13:00 WIB</option>
+                      <option value="14:00">14:00 WIB</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+            )}
 
             {/* Quick En-Route Expense Form for this Day */}
             {expenseFormKey === enRouteFormKey && (
