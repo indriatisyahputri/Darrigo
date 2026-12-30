@@ -1357,7 +1357,7 @@ export function IllustratedTripMap({
                 Peta {cityName} masih kosong
               </h4>
               <p className="mt-1 text-xs leading-relaxed text-[#5a6b63]">
-                Karena <strong>{cityName}</strong> adalah kota tujuan bebas, belum ada tempat bawaan. Salin titik koordinat dari Google Maps untuk menaruh lokasi wisata, hotel, dan tempat makan Anda sendiri!
+                Karena <strong>{cityName}</strong> adalah kota tujuan bebas, belum ada tempat bawaan. Cari nama wisata, penginapan, atau tempat makan langsung lalu taruh di peta!
               </p>
               <p className="mt-2 rounded-full bg-[#f6f4ec] px-3 py-1 text-[11px] font-semibold text-[#1f4739]">
                 Titik awal: <strong>{anchorShortLabel}</strong> ({anchorCategory.replace('Titik Awal ', '')})
@@ -1667,7 +1667,7 @@ export function IllustratedTripMap({
                   <div className="py-6 text-center text-xs text-[#5d6e66]">
                     <p>
                       {destinations.length === 0
-                        ? `Belum ada destinasi di ${cityName}. Tambahkan lokasi sendiri lewat titik koordinat Google Maps.`
+                        ? `Belum ada destinasi di ${cityName}. Cari nama tempat langsung lewat tombol di bawah!`
                         : `Tidak ada destinasi yang cocok dengan pencarian "${catalogSearch}".`}
                     </p>
                     {destinations.length === 0 && onOpenAddPlace && (
@@ -1676,7 +1676,7 @@ export function IllustratedTripMap({
                         onClick={onOpenAddPlace}
                         className="bubble-pill mt-2.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1f4739] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#16342a]"
                       >
-                        + Tambah Tempat Pertama
+                        + Cari &amp; Tambah Tempat
                       </button>
                     )}
                   </div>
