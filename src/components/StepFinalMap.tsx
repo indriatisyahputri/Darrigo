@@ -28,6 +28,7 @@ import {
 } from '../lib/jogjaGeo';
 import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
 import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt, type MapLandmarkArtKind } from './IllustratedMapIcons';
+import { RealStreetMap, type StreetMapPin, type StreetMapSegment } from './RealStreetMap';
 
 interface StepFinalMapProps {
   tripDetail: TripDetail;
@@ -80,6 +81,7 @@ export function StepFinalMap({
   const [activePinId, setActivePinId] = useState<string | null>(null);
   const [pickAId, setPickAId] = useState<string>('');
   const [pickBId, setPickBId] = useState<string>('');
+  const [mapStyle, setMapStyle] = useState<'street' | 'illustrated'>('street');
 
   const isJogja = cityName.toLowerCase().includes('yogya');
   const checkedSet = useMemo(() => new Set(tripDetail.checkedStopKeys || []), [tripDetail.checkedStopKeys]);
@@ -432,6 +434,66 @@ export function StepFinalMap({
   const totalLegKm = routeSegments.reduce((acc, s) => acc + (s.estimate?.distanceKm || 0), 0);
   const totalLegMin = routeSegments.reduce((acc, s) => acc + (s.estimate?.carMinutes || 0), 0);
 
+  // Build real-world GPS pins & road-following segments for the Google-Maps-style street view
+  const streetPins = useMemo<StreetMapPin[]>(() => {
+    const out: StreetMapPin[] = [];
+    pins.forEach((pin) => {
+      const geo =
+        pin.geoId === 'anchor-station' && 'anchorOverride' in routeOpts
+          ? routeOpts.anchorOverride
+          : getGeoPoint(pin.geoId, pin.zone, isJogja);
+      if (!geo) return;
+      const checked = isPinChecked(pin);
+      const badgeColor =
+        pin.kind === 'station'
+          ? '#172620'
+          : pin.kind === 'hotel'
+            ? '#926b17'
+            : pin.kind === 'dining'
+              ? '#c46b2f'
+              : pin.dayNumber
+                ? DAY_ROUTE_COLORS[(pin.dayNumber - 1) % DAY_ROUTE_COLORS.length]
+                : '#1f4739';
+      out.push({
+        id: pin.id,
+        kind: pin.kind,
+        label: pin.kind === 'hotel' && pin.nightBadge ? `${pin.shortLabel} (${pin.nightBadge.replace('Malam ', 'M')})` : pin.shortLabel,
+        lat: geo.lat,
+        lng: geo.lng,
+        checked,
+        active: activePinId === pin.id,
+        badgeText: pin.orderNumber !== undefined && !checked ? String(pin.orderNumber) : undefined,
+        badgeColor,
+        artKind: pin.artKind,
+      });
+    });
+    return out;
+  }, [pins, routeOpts, isJogja, activePinId, checkedSet]);
+
+  const streetSegments = useMemo<StreetMapSegment[]>(() => {
+    const out: StreetMapSegment[] = [];
+    routeSegments.forEach((seg) => {
+      const fromGeo =
+        seg.from.geoId === 'anchor-station' && 'anchorOverride' in routeOpts
+          ? routeOpts.anchorOverride
+          : getGeoPoint(seg.from.geoId, seg.from.zone, isJogja);
+      const toGeo =
+        seg.to.geoId === 'anchor-station' && 'anchorOverride' in routeOpts
+          ? routeOpts.anchorOverride
+          : getGeoPoint(seg.to.geoId, seg.to.zone, isJogja);
+      if (!fromGeo || !toGeo) return;
+      out.push({
+        id: seg.id,
+        from: fromGeo,
+        to: toGeo,
+        color: seg.done ? '#2b6e52' : seg.color,
+        dashed: !seg.done,
+        weight: seg.done ? 5 : 4,
+      });
+    });
+    return out;
+  }, [routeSegments, routeOpts, isJogja]);
+
   const isPinChecked = (pin: FinalMapPin) =>
     pin.checkinKeys.length > 0 && pin.checkinKeys.every((k) => checkedSet.has(k));
 
@@ -551,14 +613,50 @@ export function StepFinalMap({
                 </span>
               </div>
 
+              <div className="inline-flex rounded-full border border-[#ccd3cb] bg-[#f3f1e9] p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setMapStyle('street')}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 transition-colors ${
+                    mapStyle === 'street' ? 'bg-[#1f4739] text-white' : 'text-[#3c4e46] hover:text-[#172620]'
+                  }`}
+                >
+                  Peta Jalan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMapStyle('illustrated')}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 transition-colors ${
+                    mapStyle === 'illustrated' ? 'bg-[#1f4739] text-white' : 'text-[#3c4e46] hover:text-[#172620]'
+                  }`}
+                >
+                  Ilustrasi
+                </button>
+              </div>
+
               <span className="num-tabular inline-flex items-center gap-1.5 rounded bg-[#e7f1ec] px-2.5 py-1 font-bold text-[#2b4732] ring-1 ring-[#c3d3b8]">
                 <Check className="h-3.5 w-3.5" /> {checkedStopsCount}/{totalStopsCount} ({progressPct}%)
               </span>
             </div>
           </div>
 
-          {/* Illustrated Parchment Final Route Map */}
+          {/* Real Google-Maps-Style Road Map (no noisy POIs) OR Illustrated Parchment Map */}
           <div className="relative overflow-hidden rounded-lg border-2 border-[#adbab0] bg-[#f5f2e8] shadow-[0_8px_24px_rgba(31,71,57,0.08)]">
+            {mapStyle === 'street' ? (
+              <div className="p-2 sm:p-2.5">
+                <RealStreetMap
+                  pins={streetPins}
+                  segments={streetSegments}
+                  fitKey={`${tripDetail.trip.id}-${selectedDay}-${streetPins.map((p) => p.id).join(',')}`}
+                  heightClass="h-[460px] sm:h-[540px]"
+                  fallbackCenter={isJogja ? [-7.7956, 110.3695] : [-6.65, 106.92]}
+                  fallbackZoom={12}
+                  onPinClick={(id) => setActivePinId((prev) => (prev === id ? null : id))}
+                  onMapClick={() => setActivePinId(null)}
+                />
+              </div>
+            ) : (
+            <>
             <div className="relative z-10 px-4 pt-4 text-center sm:pt-5">
               <h3 className="text-base font-extrabold tracking-[0.04em] text-[#172620] sm:text-xl">
                 {tripDetail.trip.title.toUpperCase()}
@@ -745,6 +843,8 @@ export function StepFinalMap({
               {/* Close outer map scroll area before detail card so mobile users always see activePin cleanly! */}
             </div>
             </div>
+            </>
+            )}
 
             {/* Interactive Selected Pin Card (always full-width on iPhone 11 / 11 Pro, floating overlay on desktop) */}
             {activePin && (

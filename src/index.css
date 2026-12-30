@@ -105,6 +105,44 @@
   }
 }
 
+/* Hide default Leaflet divIcon white box & style controls to match Forest Green & Warm Sand */
+.darrigo-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+.darrigo-street-pin:hover {
+  z-index: 999;
+}
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background-color: #efe9da !important;
+}
+.leaflet-control-zoom {
+  border: 1.5px solid #9fb0a5 !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(31, 71, 57, 0.14) !important;
+}
+.leaflet-control-zoom a {
+  background-color: #fffdf8 !important;
+  color: #1f4739 !important;
+  font-weight: 800 !important;
+  border-bottom-color: #dde3dc !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #e7f1ec !important;
+}
+.leaflet-control-attribution {
+  background: rgba(255, 253, 248, 0.85) !important;
+  color: #4f6158 !important;
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+  border-top-left-radius: 8px;
+}
+.leaflet-control-attribution a {
+  color: #1f4739 !important;
+}
+
 .num-tabular {
   font-variant-numeric: tabular-nums;
 }

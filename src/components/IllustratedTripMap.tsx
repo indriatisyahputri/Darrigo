@@ -42,6 +42,7 @@ import {
 } from '../lib/jogjaGeo';
 import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt } from './IllustratedMapIcons';
 import { IllustratedMapRoads } from './IllustratedMapRoads';
+import { RealStreetMap, type StreetMapPin, type StreetMapSegment } from './RealStreetMap';
 
 export type MapLayerFilter = 'all' | 'destinations' | 'hotels' | 'dining';
 
@@ -266,6 +267,7 @@ export function IllustratedTripMap({
   const [catalogTab, setCatalogTab] = useState<'destinations' | 'hotels' | 'dining'>('destinations');
   const [hotelStarFilter, setHotelStarFilter] = useState('all');
   const [lodgingTypeFilter, setLodgingTypeFilter] = useState('all');
+  const [mapStyle, setMapStyle] = useState<'street' | 'illustrated'>('street');
 
   useEffect(() => {
     setLayer(initialLayer);
@@ -919,6 +921,27 @@ export function IllustratedTripMap({
               <span>+ Tempat</span>
             </button>
           )}
+
+          <div className="inline-flex rounded-full border border-[#ccd3cb] bg-[#f3f1e9] p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setMapStyle('street')}
+              className={`cursor-pointer rounded-full px-2.5 py-0.5 transition-colors ${
+                mapStyle === 'street' ? 'bg-[#1f4739] text-white' : 'text-[#3c4e46] hover:text-[#172620]'
+              }`}
+            >
+              Peta Jalan
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapStyle('illustrated')}
+              className={`cursor-pointer rounded-full px-2.5 py-0.5 transition-colors ${
+                mapStyle === 'illustrated' ? 'bg-[#1f4739] text-white' : 'text-[#3c4e46] hover:text-[#172620]'
+              }`}
+            >
+              Ilustrasi
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1076,8 +1099,157 @@ export function IllustratedTripMap({
         </div>
       )}
 
-      {/* The Illustrated Parchment Map Container */}
+      {/* Real Google-Maps-Style Street Map (default — only Wisata, Penginapan & Tempat Makan!) OR Illustrated Map */}
       <div className="relative overflow-hidden rounded-lg border-2 border-[#adbab0] bg-[#f5f2e8] shadow-[0_8px_24px_rgba(31,71,57,0.08)]">
+        {mapStyle === 'street' ? (() => {
+          const streetPins: StreetMapPin[] = [];
+          pins.forEach((item) => {
+            const geo =
+              item.id === 'anchor-station' && 'anchorOverride' in routeOpts
+                ? routeOpts.anchorOverride
+                : getGeoPoint(item.id, item.zone, isJogja);
+            if (!geo) return;
+            const selected = isSelectedItem(item);
+            const isA = pointA?.id === item.id;
+            const isB = pointB?.id === item.id;
+            streetPins.push({
+              id: item.id,
+              kind:
+                item.layer === 'station'
+                  ? 'station'
+                  : item.layer === 'hotels'
+                    ? 'hotel'
+                    : item.layer === 'dining'
+                      ? 'dining'
+                      : 'destination',
+              label: item.shortLabel,
+              lat: geo.lat,
+              lng: geo.lng,
+              selected,
+              active: isA || isB || hovered?.id === item.id,
+              badgeText: isA ? 'A' : isB ? 'B' : undefined,
+              badgeColor: isA ? '#1f4739' : isB ? '#c46b2f' : undefined,
+              artKind: item.artKind,
+            });
+          });
+          const aGeo =
+            pointA &&
+            (pointA.id === 'anchor-station' && 'anchorOverride' in routeOpts
+              ? routeOpts.anchorOverride
+              : getGeoPoint(pointA.id, pointA.zone, isJogja));
+          const bGeo =
+            pointB &&
+            (pointB.id === 'anchor-station' && 'anchorOverride' in routeOpts
+              ? routeOpts.anchorOverride
+              : getGeoPoint(pointB.id, pointB.zone, isJogja));
+          const streetSegments: StreetMapSegment[] =
+            measureMode && aGeo && bGeo && routeEstimate
+              ? [
+                  {
+                    id: `measure-${pointA!.id}-${pointB!.id}`,
+                    from: aGeo,
+                    to: bGeo,
+                    color: '#c46b2f',
+                    weight: 5,
+                    label: `±${formatKm(routeEstimate.distanceKm)} · ±${formatTravelMin(routeEstimate.carMinutes)}`,
+                  },
+                ]
+              : [];
+
+          return (
+            <div className="relative p-2 sm:p-2.5">
+              <RealStreetMap
+                pins={streetPins}
+                segments={streetSegments}
+                fitKey={`${cityName}-${mapScope}-${layer}-${streetPins.length}`}
+                heightClass="h-[460px] sm:h-[560px]"
+                fallbackCenter={isJogja ? [-7.7956, 110.3695] : isBogor ? [-6.65, 106.92] : [-6.9175, 107.6191]}
+                fallbackZoom={12}
+                onPinClick={(id) => {
+                  const found = pins.find((p) => p.id === id);
+                  if (found) handlePinClick(found);
+                }}
+                onPinHover={(id) => {
+                  if (!id) {
+                    setHovered(null);
+                    return;
+                  }
+                  const found = pins.find((p) => p.id === id);
+                  if (found) setHovered(found);
+                }}
+                onMapClick={() => setHovered(null)}
+              />
+
+              {/* Subtle Legend Pill bottom-left */}
+              <div className="pointer-events-none absolute bottom-5 left-5 z-[400] hidden flex-wrap items-center gap-2.5 rounded-full border border-[#c3cdc5] bg-[#fffdf8]/95 px-3 py-1.5 text-[10.5px] font-bold text-[#3c4e46] shadow-md sm:flex">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#172620]" /> Titik Awal
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#1f4739]" /> Wisata
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#926b17]" /> Penginapan
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#c46b2f]" /> Makan
+                </span>
+              </div>
+
+              {/* Clean floating desktop hover card docked bottom-right so it never blocks hovered pin */}
+              {hovered && (
+                <div className="animate-popover pointer-events-none absolute bottom-5 right-5 z-[500] hidden w-72 overflow-hidden rounded-2xl border border-[#9fb0a5] bg-[#fffdf8] shadow-[0_14px_32px_rgba(23,38,32,0.24)] md:block lg:w-80">
+                  {hovered.imageUrl ? (
+                    <div className="relative h-28 w-full bg-[#e3e8e2]">
+                      <img
+                        src={hovered.imageUrl}
+                        alt={hovered.label}
+                        decoding="async"
+                        className="h-full w-full object-cover object-[50%_35%]"
+                      />
+                      <span className="absolute left-2 top-2 rounded bg-[#172620]/85 px-2 py-0.5 text-[10px] font-semibold text-[#fffdf8]">
+                        {hovered.category}
+                      </span>
+                      <span className="num-tabular absolute bottom-2 right-2 rounded bg-[#fffdf8]/95 px-2 py-0.5 text-xs font-extrabold text-[#1f4739]">
+                        {hovered.priceLabel}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-sm font-bold leading-snug text-[#172620]">{hovered.label}</h4>
+                      {isSelectedItem(hovered) && (
+                        <span className="shrink-0 rounded bg-[#e3efe9] px-1.5 py-0.5 text-[10px] font-bold text-[#2b6e52]">
+                          Dipilih
+                        </span>
+                      )}
+                    </div>
+                    {hovered.priceSub && (
+                      <p className="num-tabular mt-0.5 text-[11px] font-medium text-[#9a4f1c]">{hovered.priceSub}</p>
+                    )}
+                    <p className="mt-1.5 line-clamp-2 text-[11px] text-[#3c4e46]">{hovered.extraLine}</p>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {hovered.badges.slice(0, 4).map((b) => (
+                        <span key={b} className="rounded bg-[#f3f1e9] px-1.5 py-0.5 text-[10px] font-medium text-[#3c4e46]">
+                          {b}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {isCustomCityEmpty && (
+                <div className="pointer-events-none absolute inset-x-0 top-14 z-[400] flex justify-center px-3">
+                  <div className="pointer-events-auto rounded-full border border-[#cbb06c] bg-[#fffdf8]/95 px-4 py-1.5 text-center text-xs font-bold text-[#5a410b] shadow-md">
+                    Belum ada lokasi tersimpan untuk {cityName} — klik <strong>+ Tempat</strong> untuk menambahkan!
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })() : (
+        <>
         <div className="relative z-10 px-4 pt-5 text-center sm:pt-6">
           <h3 className="text-lg font-extrabold tracking-[0.04em] text-[#172620] sm:text-2xl">
             {mapTitle}
@@ -1466,6 +1638,8 @@ export function IllustratedTripMap({
               )}
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
 
