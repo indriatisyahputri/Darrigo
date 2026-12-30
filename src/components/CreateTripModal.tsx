@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Calendar, Globe, MapPin, Plus, Users, X } from 'lucide-react';
 import { toCustomCityId } from '../lib/api';
+import { HolidayDatePicker } from './HolidayDatePicker';
 import type { City } from '../lib/types';
 
 interface CreateTripModalProps {
@@ -260,18 +261,16 @@ export function CreateTripModal({ open, cities, nextNumber, onClose, onCreate }:
               </select>
             </label>
 
-            <label className="block">
+            <div>
               <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[#132623]">
                 <Calendar className="h-3.5 w-3.5 text-[#c46b2f]" /> Tanggal Berangkat
               </span>
-              <input
-                type="date"
+              <HolidayDatePicker
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="num-tabular w-full border border-[#dce1dd] bg-white px-3 py-2 text-sm text-[#132623]"
-                required
+                onChange={setStartDate}
+                daysCount={daysCount}
               />
-            </label>
+            </div>
 
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-[#132623]">Lama Liburan (Hari)</span>

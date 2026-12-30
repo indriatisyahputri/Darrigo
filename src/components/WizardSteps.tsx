@@ -38,6 +38,7 @@ import type {
   TripSummary,
 } from '../lib/types';
 import { RealizationPanel } from './RealizationPanel';
+import { HolidayDatePicker } from './HolidayDatePicker';
 import {
   CATEGORY_COLORS,
   CATEGORY_LABELS,
@@ -190,17 +191,18 @@ export function StepSetup({
             </select>
           </label>
 
-          <label className="block">
+          <div>
             <span className="mb-1.5 flex items-center gap-1 text-xs font-bold text-[#3c4e46]">
               <Calendar className="h-3.5 w-3.5 text-[#c46b2f]" /> Tanggal Berangkat
             </span>
-            <input
-              type="date"
+            <HolidayDatePicker
               value={trip.startDate}
-              onChange={(e) => onUpdateTrip({ startDate: e.target.value }, 'Tanggal keberangkatan diperbarui.')}
-              className="num-tabular w-full rounded border border-[#ccd3cb] bg-[#fefdf9] px-3 py-2 text-sm text-[#172620]"
+              onChange={(nextDate) =>
+                onUpdateTrip({ startDate: nextDate }, 'Tanggal keberangkatan diperbarui.')
+              }
+              daysCount={trip.daysCount}
             />
-          </label>
+          </div>
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-[#3c4e46]">Jumlah Hari / Malam</span>
