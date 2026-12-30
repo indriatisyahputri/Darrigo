@@ -8,6 +8,7 @@ import {
 } from '../data/catalogData';
 import { supabase } from './supabase';
 import { registerCustomPlaceGeo } from './jogjaGeo';
+import { inferPlaceAutoMeta } from './placeMetadata';
 import {
   applyCatalogOverrides,
   computeTripDetail,
@@ -119,22 +120,23 @@ export function resolveCityById(cityId: string): City {
 
 function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
+  const meta = inferPlaceAutoMeta(p.name, 'destination', p.category || '');
   return {
     id: p.id,
     cityId: p.city_id,
     name: p.name,
     slug: p.id,
     zone: p.zone || 'pusat',
-    category: p.category || 'Tambahan',
-    imageUrl: '/assets/images/malioboro.jpg',
-    shortDesc: p.notes || `Titik koordinat kustom (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,
-    description: p.notes || 'Tempat wisata tambahan dari koordinat Google Maps.',
+    category: p.category || 'Wisata',
+    imageUrl: meta.imageUrl,
+    shortDesc: p.notes || meta.shortDesc,
+    description: p.notes || meta.shortDesc,
     address: `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`,
-    openHours: p.open_hours || 'Fleksibel',
+    openHours: p.open_hours || meta.openHours,
     recommendedDurationMin: 90,
     familyScore: 4,
-    facilities: ['Koordinat Tersimpan', 'Lokasi Kustom'],
-    tips: ['Buka via Ukur A→B untuk langsung ke Google Maps.'],
+    facilities: meta.facilities,
+    tips: meta.tips,
     htmWeekday: p.price,
     htmWeekend: p.price,
     htmChildWeekday: p.price,
@@ -142,10 +144,12 @@ function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
     htmForeigner: p.price,
     parkingCar: 0,
     pricingUnit: p.price > 0 ? 'per_person' : 'free',
-    priceNotes: 'Input manual keluarga (bisa diedit kapan saja).',
-    sourceName: 'Koordinat Kustom',
-    sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
-    priceStatus: 'override',
+    priceNotes: meta.matchedKnown
+      ? 'Estimasi 2025–2026 (bisa diedit kapan saja di menu budget).'
+      : 'Estimasi otomatis / input manual keluarga (bisa diedit kapan saja).',
+    sourceName: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Pencarian / Input Keluarga',
+    sourceUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
+    priceStatus: meta.matchedKnown ? 'estimated' : 'override',
     lastVerifiedAt: p.created_at.slice(0, 10),
     mapX: 0,
     mapY: 0,
@@ -154,41 +158,43 @@ function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
 
 function mapCustomPlaceToHotel(p: CustomPlaceRow): Hotel {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
+  const meta = inferPlaceAutoMeta(p.name, 'hotel', p.category || '');
   return {
     id: p.id,
     cityId: p.city_id,
     name: p.name,
     stars: 4,
-    area: `Zona ${p.zone} (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,
+    area: p.notes || `Zona ${p.zone} (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,
     zone: p.zone || 'pusat',
     pricePerNight: p.price,
-    priceRangeLabel: 'Input manual',
-    familyHighlights: p.notes ? [p.notes, 'Lokasi Kustom'] : ['Lokasi Kustom'],
+    priceRangeLabel: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Estimasi / Input manual',
+    familyHighlights: meta.facilities.slice(0, 4),
     breakfastIncluded: false,
-    distanceNote: p.notes || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
-    imageUrl: '/assets/images/hotel-jogja.jpg',
-    sourceName: 'Koordinat Kustom',
-    sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
+    distanceNote: meta.tips[0] || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
+    imageUrl: meta.imageUrl,
+    sourceName: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Pencarian / Input Keluarga',
+    sourceUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
     lastVerifiedAt: p.created_at.slice(0, 10),
   };
 }
 
 function mapCustomPlaceToDining(p: CustomPlaceRow): DiningSpot {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
+  const meta = inferPlaceAutoMeta(p.name, 'dining', p.category || '');
   return {
     id: p.id,
     cityId: p.city_id,
     name: p.name,
     zone: p.zone || 'pusat',
-    cuisine: p.category || 'Kuliner Kustom',
+    cuisine: p.category || 'Kuliner',
     avgPricePerPerson: p.price,
-    priceRangeLabel: 'Input manual',
-    signatureDishes: p.notes ? [p.notes] : ['Menu pilihan keluarga'],
-    openHours: p.open_hours || 'Fleksibel',
-    familyTips: p.notes || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
-    imageUrl: '/assets/images/kuliner-kopi.jpg',
-    sourceName: 'Koordinat Kustom',
-    sourceUrl: `https://www.google.com/maps?q=${p.lat},${p.lng}`,
+    priceRangeLabel: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Estimasi / Input manual',
+    signatureDishes: meta.facilities.slice(0, 3),
+    openHours: p.open_hours || meta.openHours,
+    familyTips: meta.tips[0] || p.notes || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
+    imageUrl: meta.imageUrl,
+    sourceName: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Pencarian / Input Keluarga',
+    sourceUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
     lastVerifiedAt: p.created_at.slice(0, 10),
   };
 }

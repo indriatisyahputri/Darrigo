@@ -13,7 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { inferJogjaZone, parseCoordsInput } from '../lib/jogjaGeo';
-import { ZONE_LABELS } from '../lib/format';
+import { formatRp, ZONE_LABELS } from '../lib/format';
+import { inferPlaceAutoMeta } from '../lib/placeMetadata';
 import {
   buildGoogleMapsCoordUrl,
   buildGoogleMapsSearchUrl,
@@ -123,6 +124,13 @@ export function AddPlaceModal({
     return null;
   }, [selectedResult, resolvedFromLink, manualCoords]);
 
+  const autoMeta = useMemo(() => {
+    const label = selectedResult?.categoryLabel || '';
+    const n = name.trim() || selectedResult?.name || '';
+    if (!n) return null;
+    return inferPlaceAutoMeta(n, kind, label);
+  }, [name, selectedResult?.name, selectedResult?.categoryLabel, kind]);
+
   const inferredZone = useMemo(
     () => (activeCoords && isJogja ? inferJogjaZone(activeCoords.lat, activeCoords.lng) : 'pusat'),
     [activeCoords, isJogja],
@@ -139,10 +147,12 @@ export function AddPlaceModal({
     try {
       const resolved = await resolveGoogleMapsLink(raw.trim());
       if (resolved) {
+        const placeName = resolved.name || name.trim() || 'Lokasi Google Maps';
+        const meta = inferPlaceAutoMeta(placeName, kind, 'Google Maps');
         setResolvedFromLink(resolved);
         setSelectedResult({
           id: `gmaps-${resolved.lat.toFixed(4)}-${resolved.lng.toFixed(4)}`,
-          name: resolved.name || name.trim() || 'Lokasi Google Maps',
+          name: placeName,
           address: `Dari link Google Maps (${resolved.lat.toFixed(5)}, ${resolved.lng.toFixed(5)})`,
           lat: resolved.lat,
           lng: resolved.lng,
@@ -151,6 +161,8 @@ export function AddPlaceModal({
           source: 'arcgis',
         });
         if (resolved.name && !name.trim()) setName(resolved.name);
+        setPrice(meta.estimatedPrice);
+        setOpenHours(meta.openHours);
         return true;
       }
       setSearchError('Link Google Maps belum terbaca koordinatnya — coba salin koordinat atau ketik nama tempat.');
@@ -198,11 +210,14 @@ export function AddPlaceModal({
         suggestedKind: resolved.suggestedKind || item.suggestedKind,
         categoryLabel: resolved.categoryLabel || item.categoryLabel,
       };
+      const meta = inferPlaceAutoMeta(hydrated.name, hydrated.suggestedKind, hydrated.categoryLabel);
       setSelectedResult(hydrated);
       setName(hydrated.name);
       setKind(hydrated.suggestedKind);
+      setPrice(meta.estimatedPrice);
+      setOpenHours(meta.openHours);
       setCoordInput('');
-      setNotes((cur) => (cur ? cur : hydrated.address));
+      setNotes(hydrated.address);
     } finally {
       setResolvingLink(false);
     }
@@ -392,26 +407,70 @@ export function AddPlaceModal({
               </div>
             )}
 
-            {/* Selected Location Card */}
+            {/* Selected Location Card with Auto-Filled Price, Hours & Facilities */}
             {selectedResult && (
               <div className="mt-2 rounded-2xl border-2 border-[#2b6e52] bg-[#e3efe9]/65 p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1f533d]">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Lokasi Dipilih
-                      {isJogja ? ` · Zona ${ZONE_LABELS[inferredZone] || inferredZone}` : ''}
+                <div className="flex items-start gap-2.5">
+                  {autoMeta && (
+                    <img
+                      src={autoMeta.imageUrl}
+                      alt={selectedResult.name}
+                      className="h-16 w-20 shrink-0 rounded-xl bg-[#d5dfd8] object-cover"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <p className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1f533d]">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Lokasi Dipilih
+                        {isJogja ? ` · ${ZONE_LABELS[inferredZone] || inferredZone}` : ''}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedResult(null)}
+                        className="shrink-0 cursor-pointer rounded-full border border-[#9fb592] bg-white px-2 py-0.5 text-[10px] font-bold text-[#1f4739]"
+                      >
+                        Ganti
+                      </button>
+                    </div>
+                    <p className="mt-0.5 text-sm font-extrabold leading-snug text-[#172620]">
+                      {selectedResult.name}
                     </p>
-                    <p className="mt-0.5 text-sm font-extrabold text-[#172620]">{selectedResult.name}</p>
-                    <p className="text-[11px] text-[#3c4e46]">{selectedResult.address}</p>
+                    <p className="line-clamp-2 text-[10px] text-[#3c4e46]">{selectedResult.address}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedResult(null)}
-                    className="shrink-0 cursor-pointer rounded-full border border-[#9fb592] bg-white px-2.5 py-1 text-[10px] font-bold text-[#1f4739]"
-                  >
-                    Ganti
-                  </button>
                 </div>
+
+                {autoMeta && (
+                  <div className="mt-2.5 space-y-1.5 border-t border-[#b8d0c2] pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                      <span className="num-tabular rounded-full bg-[#1f4739] px-2.5 py-0.5 font-extrabold text-white">
+                        {price === 0
+                          ? 'Gratis Masuk'
+                          : kind === 'hotel'
+                            ? `Est. ${formatRp(price)} / mlm`
+                            : `Est. ${formatRp(price)} / org`}
+                      </span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#3c4e46]">
+                        {openHours || autoMeta.openHours}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {autoMeta.facilities.map((f) => (
+                        <span
+                          key={f}
+                          className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-[#1f4739] ring-1 ring-[#bdd2c5]"
+                        >
+                          {f}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-[#2b6e52]">
+                      {autoMeta.matchedKnown
+                        ? '✓ Estimasi 2025–2026 & fasilitas diisi otomatis (bisa diedit di bawah).'
+                        : 'ⓘ Estimasi otomatis berdasarkan kategori — silakan sesuaikan harga asli bila perlu.'}
+                    </p>
+                  </div>
+                )}
+
                 {typeof selectedResult.lat === 'number' && typeof selectedResult.lng === 'number' && (
                   <a
                     href={buildGoogleMapsCoordUrl(selectedResult.lat, selectedResult.lng)}
@@ -419,7 +478,7 @@ export function AddPlaceModal({
                     rel="noreferrer"
                     className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#1f4739] underline decoration-[#2b6e52]/40 underline-offset-2"
                   >
-                    Lihat foto, ulasan &amp; HTM di Google Maps <ExternalLink className="h-3 w-3" />
+                    Cek foto, ulasan &amp; harga terbaru di Google Maps <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
               </div>
