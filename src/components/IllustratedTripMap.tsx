@@ -29,7 +29,7 @@ import {
   ZONE_LABELS,
   type TripOriginAnchor,
 } from '../lib/format';
-import { estimateRouteBetween, formatKm, formatTravelMin, getGeoPoint, projectGeoToMap } from '../lib/jogjaGeo';
+import { estimateRouteBetween, formatKm, formatTravelMin, getGeoPoint, projectGeoToMap, resolveAnchorGeo } from '../lib/jogjaGeo';
 import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt } from './IllustratedMapIcons';
 import { IllustratedMapRoads } from './IllustratedMapRoads';
 
@@ -273,6 +273,10 @@ export function IllustratedTripMap({
   const anchorCategory = originAnchor?.category || 'Titik Awal Kereta';
   const anchorLegend = originAnchor?.legendLabel || 'Stasiun (Titik Awal)';
   const anchorIsTrain = originAnchor ? originAnchor.isTrain : true;
+  const routeOpts = {
+    allowJogjaFallback: isJogja,
+    anchorOverride: isJogja ? getGeoPoint('anchor-station', 'pusat') : resolveAnchorGeo(cityName, anchorLabel, anchorIsTrain),
+  };
 
   const stationPin: MapPinItem = {
     id: 'anchor-station',
@@ -574,7 +578,7 @@ export function IllustratedTripMap({
 
   const routeEstimate =
     pointA && pointB
-      ? estimateRouteBetween(pointA.id, pointA.zone, pointB.id, pointB.zone)
+      ? estimateRouteBetween(pointA.id, pointA.zone, pointB.id, pointB.zone, routeOpts)
       : null;
 
   const visibleA = pointA ? pins.find((p) => p.id === pointA.id) || null : null;
@@ -1285,6 +1289,7 @@ export function IllustratedTripMap({
                     measureMode && pointA ? pointA.zone : 'pusat',
                     hovered.id,
                     hovered.zone,
+                    routeOpts,
                   );
                   if (!est) return null;
                   return (

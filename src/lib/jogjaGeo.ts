@@ -178,9 +178,33 @@ const ZONE_FALLBACK_GEO: Record<string, GeoPoint> = {
   barat: { lat: -7.74, lng: 110.18, terrain: 'hills' },
 };
 
-export function getGeoPoint(id: string, zone = 'pusat'): GeoPoint | null {
+const KNOWN_CITY_ANCHORS: { match: RegExp; point: GeoPoint }[] = [
+  { match: /yogyakarta|jogja/i, point: { lat: -7.7892, lng: 110.3635, terrain: 'city' } },
+  { match: /bogor/i, point: { lat: -6.5957, lng: 106.7905, terrain: 'city' } },
+  { match: /bandung/i, point: { lat: -6.9175, lng: 107.6191, terrain: 'city' } },
+  { match: /jakarta/i, point: { lat: -6.1767, lng: 106.8307, terrain: 'city' } },
+  { match: /depok/i, point: { lat: -6.4025, lng: 106.7942, terrain: 'city' } },
+  { match: /tangerang/i, point: { lat: -6.1783, lng: 106.6319, terrain: 'city' } },
+  { match: /bekasi/i, point: { lat: -6.2383, lng: 106.9756, terrain: 'city' } },
+  { match: /malang|batu/i, point: { lat: -7.9773, lng: 112.6368, terrain: 'city' } },
+  { match: /surabaya/i, point: { lat: -7.2575, lng: 112.7521, terrain: 'city' } },
+  { match: /semarang/i, point: { lat: -6.9667, lng: 110.4167, terrain: 'city' } },
+  { match: /solo|surakarta/i, point: { lat: -7.5666, lng: 110.8167, terrain: 'city' } },
+  { match: /bali|denpasar/i, point: { lat: -8.6705, lng: 115.2126, terrain: 'city' } },
+  { match: /cirebon/i, point: { lat: -6.732, lng: 108.5523, terrain: 'city' } },
+  { match: /tasikmalaya/i, point: { lat: -7.3274, lng: 108.2207, terrain: 'city' } },
+  { match: /garut/i, point: { lat: -7.2279, lng: 107.9087, terrain: 'hills' } },
+];
+
+export function resolveAnchorGeo(cityName: string, anchorLabel: string, isTrain: boolean): GeoPoint | null {
+  const source = isTrain ? cityName : (anchorLabel.split('→')[0] || cityName);
+  const found = KNOWN_CITY_ANCHORS.find((entry) => entry.match.test(source));
+  return found ? found.point : null;
+}
+
+export function getGeoPoint(id: string, zone = 'pusat', allowJogjaFallback = true): GeoPoint | null {
   if (id in PLACE_GEO) return PLACE_GEO[id];
-  if (zone in ZONE_FALLBACK_GEO) return ZONE_FALLBACK_GEO[zone];
+  if (allowJogjaFallback && zone in ZONE_FALLBACK_GEO) return ZONE_FALLBACK_GEO[zone];
   return null;
 }
 
@@ -208,9 +232,18 @@ export function estimateRouteBetween(
   fromZone: string,
   toId: string,
   toZone: string,
+  opts?: { allowJogjaFallback?: boolean; anchorOverride?: GeoPoint | null },
 ): RouteEstimate | null {
-  const a = getGeoPoint(fromId, fromZone);
-  const b = getGeoPoint(toId, toZone);
+  const allowFallback = opts?.allowJogjaFallback ?? true;
+  const hasOverride = Boolean(opts && 'anchorOverride' in opts);
+  const a =
+    fromId === 'anchor-station' && hasOverride
+      ? opts!.anchorOverride ?? null
+      : getGeoPoint(fromId, fromZone, allowFallback);
+  const b =
+    toId === 'anchor-station' && hasOverride
+      ? opts!.anchorOverride ?? null
+      : getGeoPoint(toId, toZone, allowFallback);
   if (!a || !b) return null;
 
   const straightKm = haversineKm(a, b);

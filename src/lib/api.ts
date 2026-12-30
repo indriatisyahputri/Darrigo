@@ -121,6 +121,8 @@ export function resolveCityById(cityId: string): City {
 function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
   const meta = inferPlaceAutoMeta(p.name, 'destination', p.category || '');
+  const price = p.price > 0 ? p.price : meta.estimatedPrice;
+  const usedFallbackPrice = p.price <= 0 && meta.estimatedPrice > 0;
   return {
     id: p.id,
     cityId: p.city_id,
@@ -137,19 +139,20 @@ function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
     familyScore: 4,
     facilities: meta.facilities,
     tips: meta.tips,
-    htmWeekday: p.price,
-    htmWeekend: p.price,
-    htmChildWeekday: p.price,
-    htmChildWeekend: p.price,
-    htmForeigner: p.price,
+    htmWeekday: price,
+    htmWeekend: price,
+    htmChildWeekday: price,
+    htmChildWeekend: price,
+    htmForeigner: price,
     parkingCar: 0,
-    pricingUnit: p.price > 0 ? 'per_person' : 'free',
-    priceNotes: meta.matchedKnown
-      ? 'Estimasi 2025–2026 (bisa diedit kapan saja di menu budget).'
-      : 'Estimasi otomatis / input manual keluarga (bisa diedit kapan saja).',
-    sourceName: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Pencarian / Input Keluarga',
+    pricingUnit: price > 0 ? 'per_person' : 'free',
+    priceNotes:
+      meta.matchedKnown || usedFallbackPrice
+        ? 'Estimasi 2025–2026 / kategori otomatis (bisa diedit kapan saja di menu budget).'
+        : 'Estimasi otomatis / input manual keluarga (bisa diedit kapan saja).',
+    sourceName: meta.matchedKnown || usedFallbackPrice ? 'Estimasi Otomatis' : 'Pencarian / Input Keluarga',
     sourceUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
-    priceStatus: meta.matchedKnown ? 'estimated' : 'override',
+    priceStatus: meta.matchedKnown || usedFallbackPrice ? 'estimated' : 'override',
     lastVerifiedAt: p.created_at.slice(0, 10),
     mapX: 0,
     mapY: 0,
@@ -159,20 +162,27 @@ function mapCustomPlaceToDest(p: CustomPlaceRow): Destination {
 function mapCustomPlaceToHotel(p: CustomPlaceRow): Hotel {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
   const meta = inferPlaceAutoMeta(p.name, 'hotel', p.category || '');
+  const pricePerNight = p.price > 0 ? p.price : meta.estimatedPrice;
+  const usedFallbackPrice = p.price <= 0 && meta.estimatedPrice > 0;
   return {
     id: p.id,
     cityId: p.city_id,
     name: p.name,
-    stars: 4,
+    stars: /botanica\s*sanctuary/i.test(p.name) ? 5 : 4,
     area: p.notes || `Zona ${p.zone} (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,
     zone: p.zone || 'pusat',
-    pricePerNight: p.price,
-    priceRangeLabel: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Estimasi / Input manual',
+    pricePerNight,
+    priceRangeLabel:
+      meta.matchedKnown
+        ? 'Estimasi 2025–2026 (bisa diedit)'
+        : usedFallbackPrice
+          ? 'Estimasi kategori (bisa diedit)'
+          : 'Estimasi / Input manual',
     familyHighlights: meta.facilities.slice(0, 4),
     breakfastIncluded: false,
     distanceNote: meta.tips[0] || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
     imageUrl: meta.imageUrl,
-    sourceName: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Pencarian / Input Keluarga',
+    sourceName: meta.matchedKnown || usedFallbackPrice ? 'Estimasi Otomatis' : 'Pencarian / Input Keluarga',
     sourceUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
     lastVerifiedAt: p.created_at.slice(0, 10),
   };
@@ -181,19 +191,26 @@ function mapCustomPlaceToHotel(p: CustomPlaceRow): Hotel {
 function mapCustomPlaceToDining(p: CustomPlaceRow): DiningSpot {
   registerCustomPlaceGeo(p.id, p.lat, p.lng, p.zone === 'pusat' ? 'city' : 'arterial');
   const meta = inferPlaceAutoMeta(p.name, 'dining', p.category || '');
+  const avgPricePerPerson = p.price > 0 ? p.price : meta.estimatedPrice;
+  const usedFallbackPrice = p.price <= 0 && meta.estimatedPrice > 0;
   return {
     id: p.id,
     cityId: p.city_id,
     name: p.name,
     zone: p.zone || 'pusat',
     cuisine: p.category || 'Kuliner',
-    avgPricePerPerson: p.price,
-    priceRangeLabel: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Estimasi / Input manual',
+    avgPricePerPerson,
+    priceRangeLabel:
+      meta.matchedKnown
+        ? 'Estimasi 2025–2026 (bisa diedit)'
+        : usedFallbackPrice
+          ? 'Estimasi kategori (bisa diedit)'
+          : 'Estimasi / Input manual',
     signatureDishes: meta.facilities.slice(0, 3),
     openHours: p.open_hours || meta.openHours,
     familyTips: meta.tips[0] || p.notes || `Koordinat ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`,
     imageUrl: meta.imageUrl,
-    sourceName: meta.matchedKnown ? 'Estimasi 2025–2026' : 'Pencarian / Input Keluarga',
+    sourceName: meta.matchedKnown || usedFallbackPrice ? 'Estimasi Otomatis' : 'Pencarian / Input Keluarga',
     sourceUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
     lastVerifiedAt: p.created_at.slice(0, 10),
   };

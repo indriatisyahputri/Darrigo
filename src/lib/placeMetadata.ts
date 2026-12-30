@@ -179,6 +179,16 @@ const KNOWN_RULES: KnownPlaceRule[] = [
     shortDesc: 'Kafe & resto di tengah hutan pinus sejuk Pancawati, Bogor.',
   },
   {
+    match: /botanica\s*sanctuary/i,
+    kind: 'hotel',
+    estimatedPrice: 1850000,
+    openHours: 'Check-in 14.00 · Check-out 12.00 WIB',
+    facilities: ['Balkon View Pegunungan', 'Kolam Renang & Jacuzzi Hangat', 'Ramah Keluarga & Aktivitas Anak', 'Spa & Gym', 'Restoran & Kafe', 'Parkir'],
+    tips: ['Weekday ±Rp1,4–2,2 jt / mlm; weekend/libur ±Rp2,5–4 jt+.', 'Pastikan paket kamar termasuk sarapan (sarapan terpisah ±Rp275–325 rb/dewasa).'],
+    imageUrl: '/assets/images/places/hotel-pool-resort.jpg',
+    shortDesc: 'Hotel & resort bintang 5 berlatar pegunungan Cisarua dekat Taman Safari.',
+  },
+  {
     match: /bobocabin/i,
     kind: 'hotel',
     estimatedPrice: 720000,
