@@ -17,6 +17,7 @@ import { ZONE_LABELS } from '../lib/format';
 import {
   buildGoogleMapsCoordUrl,
   buildGoogleMapsSearchUrl,
+  resolveGoogleMapsLink,
   searchPlaces,
   type PlaceSearchResult,
 } from '../lib/placeSearch';
@@ -62,6 +63,8 @@ export function AddPlaceModal({
 
   const [showManual, setShowManual] = useState(false);
   const [coordInput, setCoordInput] = useState('');
+  const [resolvingLink, setResolvingLink] = useState(false);
+  const [resolvedFromLink, setResolvedFromLink] = useState<{ lat: number; lng: number; name?: string } | null>(null);
 
   const [kind, setKind] = useState<'destination' | 'hotel' | 'dining'>('destination');
   const [name, setName] = useState('');
@@ -85,6 +88,10 @@ export function AddPlaceModal({
     if (q.length < 3 || selectedResult?.name === q) return;
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
+      if (/^https?:\/\//i.test(q)) {
+        await tryResolveMapLink(q);
+        return;
+      }
       setSearching(true);
       setSearchError('');
       try {
@@ -108,9 +115,10 @@ export function AddPlaceModal({
   const manualCoords = useMemo(() => parseCoordsInput(coordInput), [coordInput]);
   const activeCoords = useMemo(() => {
     if (selectedResult) return { lat: selectedResult.lat, lng: selectedResult.lng };
+    if (resolvedFromLink) return { lat: resolvedFromLink.lat, lng: resolvedFromLink.lng };
     if (manualCoords) return manualCoords;
     return null;
-  }, [selectedResult, manualCoords]);
+  }, [selectedResult, resolvedFromLink, manualCoords]);
 
   const inferredZone = useMemo(
     () => (activeCoords && isJogja ? inferJogjaZone(activeCoords.lat, activeCoords.lng) : 'pusat'),
@@ -119,14 +127,46 @@ export function AddPlaceModal({
 
   if (!open) return null;
 
+  const tryResolveMapLink = async (raw: string) => {
+    if (!/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.com)/i.test(raw.trim())) {
+      return false;
+    }
+    setResolvingLink(true);
+    setSearchError('');
+    try {
+      const resolved = await resolveGoogleMapsLink(raw.trim());
+      if (resolved) {
+        setResolvedFromLink(resolved);
+        setSelectedResult({
+          id: `gmaps-${resolved.lat.toFixed(4)}-${resolved.lng.toFixed(4)}`,
+          name: resolved.name || name.trim() || 'Lokasi Google Maps',
+          address: `Dari link Google Maps (${resolved.lat.toFixed(5)}, ${resolved.lng.toFixed(5)})`,
+          lat: resolved.lat,
+          lng: resolved.lng,
+          suggestedKind: kind,
+          categoryLabel: 'Google Maps',
+          source: 'arcgis',
+        });
+        if (resolved.name && !name.trim()) setName(resolved.name);
+        return true;
+      }
+      setSearchError('Link Google Maps belum terbaca koordinatnya — coba salin koordinat atau ketik nama tempat.');
+      return true;
+    } finally {
+      setResolvingLink(false);
+    }
+  };
+
   const runSearchNow = async () => {
     const q = searchQuery.trim();
     if (q.length < 2) {
       setSearchError('Ketik minimal 2 huruf nama tempat.');
       return;
     }
+    if (await tryResolveMapLink(q)) return;
     setSearching(true);
     setSearchError('');
+    setResolvedFromLink(null);
     try {
       const list = await searchPlaces(q, cityName);
       setResults(list);
@@ -183,6 +223,7 @@ export function AddPlaceModal({
       setResults([]);
       setHasSearched(false);
       setSelectedResult(null);
+      setResolvedFromLink(null);
       setCoordInput('');
       setName('');
       setPrice(0);
@@ -251,7 +292,7 @@ export function AddPlaceModal({
                       void runSearchNow();
                     }
                   }}
-                  placeholder={`Misal: Sea World, Ragunan, Bobocabin...`}
+                  placeholder="Ketik nama tempat atau tempel link Google Maps..."
                   className="w-full rounded-full border-2 border-[#b3bfb6] bg-white py-2.5 pl-9 pr-3 text-sm text-[#172620] focus:border-[#1f4739]"
                   autoFocus
                 />
@@ -262,7 +303,7 @@ export function AddPlaceModal({
                 disabled={searching}
                 className="bubble-pill shrink-0 cursor-pointer rounded-full bg-[#1f4739] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16342a] disabled:opacity-60"
               >
-                {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Cari'}
+                {searching || resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Cari'}
               </button>
             </div>
 
@@ -362,7 +403,7 @@ export function AddPlaceModal({
 
             {/* Compact note + Google Maps peek shortcut */}
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-[#5d6e66]">
-              <span>Pencarian langsung via peta terbuka (tanpa API key berbayar).</span>
+              <span>Cari via ArcGIS + Peta Terbuka · bisa juga tempel link share Google Maps.</span>
               <a
                 href={googleFallbackUrl}
                 target="_blank"
@@ -465,20 +506,33 @@ export function AddPlaceModal({
               {showManual ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
             {showManual && (
-              <div className="mt-2">
-                <input
-                  type="text"
-                  value={coordInput}
-                  onChange={(e) => {
-                    setCoordInput(e.target.value);
-                    setSelectedResult(null);
-                    setError('');
-                  }}
-                  placeholder="Contoh: -6.1272, 106.8416 atau link Google Maps"
-                  className="w-full rounded-xl border border-[#b3bfb6] bg-white px-3 py-1.5 text-xs text-[#172620]"
-                />
+              <div className="mt-2 space-y-1.5">
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={coordInput}
+                    onChange={(e) => {
+                      setCoordInput(e.target.value);
+                      setSelectedResult(null);
+                      setResolvedFromLink(null);
+                      setError('');
+                    }}
+                    placeholder="Tempel link maps.app.goo.gl/... atau -6.1272, 106.8416"
+                    className="min-w-0 flex-1 rounded-xl border border-[#b3bfb6] bg-white px-3 py-1.5 text-xs text-[#172620]"
+                  />
+                  {/^https?:\/\//i.test(coordInput.trim()) && (
+                    <button
+                      type="button"
+                      disabled={resolvingLink}
+                      onClick={() => void tryResolveMapLink(coordInput)}
+                      className="shrink-0 cursor-pointer rounded-full bg-[#1f4739] px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-60"
+                    >
+                      {resolvingLink ? '...' : 'Baca Link'}
+                    </button>
+                  )}
+                </div>
                 {manualCoords && (
-                  <p className="num-tabular mt-1 inline-flex items-center gap-1 rounded-full bg-[#e3efe9] px-2 py-0.5 text-[10px] font-bold text-[#1f533d]">
+                  <p className="num-tabular inline-flex items-center gap-1 rounded-full bg-[#e3efe9] px-2 py-0.5 text-[10px] font-bold text-[#1f533d]">
                     <CheckCircle2 className="h-3 w-3" /> Koordinat terbaca: {manualCoords.lat.toFixed(4)}, {manualCoords.lng.toFixed(4)}
                   </p>
                 )}
