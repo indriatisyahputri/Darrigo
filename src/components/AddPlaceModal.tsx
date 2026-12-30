@@ -18,6 +18,7 @@ import {
   buildGoogleMapsCoordUrl,
   buildGoogleMapsSearchUrl,
   resolveGoogleMapsLink,
+  resolveSearchResultCoords,
   searchPlaces,
   type PlaceSearchResult,
 } from '../lib/placeSearch';
@@ -114,7 +115,9 @@ export function AddPlaceModal({
 
   const manualCoords = useMemo(() => parseCoordsInput(coordInput), [coordInput]);
   const activeCoords = useMemo(() => {
-    if (selectedResult) return { lat: selectedResult.lat, lng: selectedResult.lng };
+    if (selectedResult && typeof selectedResult.lat === 'number' && typeof selectedResult.lng === 'number') {
+      return { lat: selectedResult.lat, lng: selectedResult.lng };
+    }
     if (resolvedFromLink) return { lat: resolvedFromLink.lat, lng: resolvedFromLink.lng };
     if (manualCoords) return manualCoords;
     return null;
@@ -178,13 +181,31 @@ export function AddPlaceModal({
     }
   };
 
-  const handlePickResult = (item: PlaceSearchResult) => {
-    setSelectedResult(item);
-    setName(item.name);
-    setKind(item.suggestedKind);
-    setCoordInput('');
-    setNotes((cur) => (cur ? cur : item.address));
+  const handlePickResult = async (item: PlaceSearchResult) => {
     setError('');
+    setResolvingLink(true);
+    try {
+      const resolved = await resolveSearchResultCoords(item);
+      if (!resolved) {
+        setError('Koordinat lokasi ini gagal diambil — coba pilih hasil lain atau tempel link Google Maps.');
+        return;
+      }
+      const hydrated: PlaceSearchResult = {
+        ...item,
+        lat: resolved.lat,
+        lng: resolved.lng,
+        address: resolved.address || item.address,
+        suggestedKind: resolved.suggestedKind || item.suggestedKind,
+        categoryLabel: resolved.categoryLabel || item.categoryLabel,
+      };
+      setSelectedResult(hydrated);
+      setName(hydrated.name);
+      setKind(hydrated.suggestedKind);
+      setCoordInput('');
+      setNotes((cur) => (cur ? cur : hydrated.address));
+    } finally {
+      setResolvingLink(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -328,8 +349,9 @@ export function AddPlaceModal({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => handlePickResult(item)}
-                      className="flex w-full cursor-pointer items-start gap-2 rounded-xl border border-[#dde3dc] bg-white px-3 py-2 text-left transition-colors hover:border-[#1f4739] hover:bg-[#eef4f0]"
+                      disabled={resolvingLink}
+                      onClick={() => void handlePickResult(item)}
+                      className="flex w-full cursor-pointer items-start gap-2 rounded-xl border border-[#dde3dc] bg-white px-3 py-2 text-left transition-colors hover:border-[#1f4739] hover:bg-[#eef4f0] disabled:opacity-60"
                     >
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c46b2f]" />
                       <div className="min-w-0 flex-1">
@@ -390,14 +412,16 @@ export function AddPlaceModal({
                     Ganti
                   </button>
                 </div>
-                <a
-                  href={buildGoogleMapsCoordUrl(selectedResult.lat, selectedResult.lng)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#1f4739] underline decoration-[#2b6e52]/40 underline-offset-2"
-                >
-                  Lihat foto, ulasan &amp; HTM di Google Maps <ExternalLink className="h-3 w-3" />
-                </a>
+                {typeof selectedResult.lat === 'number' && typeof selectedResult.lng === 'number' && (
+                  <a
+                    href={buildGoogleMapsCoordUrl(selectedResult.lat, selectedResult.lng)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#1f4739] underline decoration-[#2b6e52]/40 underline-offset-2"
+                  >
+                    Lihat foto, ulasan &amp; HTM di Google Maps <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
               </div>
             )}
 
