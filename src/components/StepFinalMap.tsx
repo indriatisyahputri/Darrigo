@@ -434,6 +434,9 @@ export function StepFinalMap({
   const totalLegKm = routeSegments.reduce((acc, s) => acc + (s.estimate?.distanceKm || 0), 0);
   const totalLegMin = routeSegments.reduce((acc, s) => acc + (s.estimate?.carMinutes || 0), 0);
 
+  const isPinChecked = (pin: FinalMapPin) =>
+    pin.checkinKeys.length > 0 && pin.checkinKeys.every((k) => checkedSet.has(k));
+
   // Build real-world GPS pins & road-following segments for the Google-Maps-style street view
   const streetPins = useMemo<StreetMapPin[]>(() => {
     const out: StreetMapPin[] = [];
@@ -493,9 +496,6 @@ export function StepFinalMap({
     });
     return out;
   }, [routeSegments, routeOpts, isJogja]);
-
-  const isPinChecked = (pin: FinalMapPin) =>
-    pin.checkinKeys.length > 0 && pin.checkinKeys.every((k) => checkedSet.has(k));
 
   const handleTogglePinCheckin = async (pin: FinalMapPin) => {
     const nextChecked = !isPinChecked(pin);
