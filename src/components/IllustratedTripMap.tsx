@@ -29,7 +29,17 @@ import {
   ZONE_LABELS,
   type TripOriginAnchor,
 } from '../lib/format';
-import { estimateRouteBetween, formatKm, formatTravelMin, getGeoPoint, projectGeoToMap, resolveAnchorGeo } from '../lib/jogjaGeo';
+import {
+  BOGOR_MAP_BOUNDS,
+  estimateRouteBetween,
+  formatKm,
+  formatTravelMin,
+  getGeoPoint,
+  projectAnchorOnEdge,
+  projectGeoToMap,
+  projectPointToBounds,
+  resolveAnchorGeo,
+} from '../lib/jogjaGeo';
 import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt } from './IllustratedMapIcons';
 import { IllustratedMapRoads } from './IllustratedMapRoads';
 
@@ -241,6 +251,7 @@ export function IllustratedTripMap({
   onDeleteCustomPlace,
 }: IllustratedTripMapProps) {
   const isJogja = cityName.toLowerCase().includes('yogya');
+  const isBogor = cityName.toLowerCase().includes('bogor');
   const [layer, setLayer] = useState<MapLayerFilter>(initialLayer);
   const [mapScope, setMapScope] = useState<MapScope>(
     initialLayer === 'hotels' && isJogja ? 'pusat' : 'populer',
@@ -278,6 +289,15 @@ export function IllustratedTripMap({
     anchorOverride: isJogja ? getGeoPoint('anchor-station', 'pusat') : resolveAnchorGeo(cityName, anchorLabel, anchorIsTrain),
   };
 
+  const [stationX, stationY] =
+    isBogor && routeOpts.anchorOverride
+      ? projectAnchorOnEdge(routeOpts.anchorOverride, BOGOR_MAP_BOUNDS)
+      : showCityStreets
+        ? KOTA_STATION_POS
+        : isJogja
+          ? ALL_STATION_POS
+          : [14, 50];
+
   const stationPin: MapPinItem = {
     id: 'anchor-station',
     layer: 'station',
@@ -285,8 +305,8 @@ export function IllustratedTripMap({
     shortLabel: anchorShortLabel,
     category: anchorCategory,
     zone: 'pusat',
-    x: showCityStreets ? KOTA_STATION_POS[0] : isJogja ? ALL_STATION_POS[0] : 14,
-    y: showCityStreets ? KOTA_STATION_POS[1] : isJogja ? ALL_STATION_POS[1] : 50,
+    x: stationX,
+    y: stationY,
     artKind: anchorArt,
     priceLabel: anchorIsTrain && outboundTrain ? `Tiba ${outboundTrain.arriveTime} WIB` : 'Titik Awal',
     priceSub:
@@ -318,16 +338,19 @@ export function IllustratedTripMap({
           )
         : destinations.filter((d) => d.zone === mapScope);
     destList.forEach((d, idx) => {
+      const geo = getGeoPoint(d.id, d.zone, false);
       const customGeo = d.id.startsWith('custom-place-') ? getGeoPoint(d.id, d.zone) : null;
-      const coords = !isJogja
-        ? undefined
-        : customGeo
-          ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
-          : mapScope === 'populer'
-            ? ALL_JOGJA_DEST_COORDS[d.id]
-            : mapScope === 'pusat' && d.id in KOTA_DEST_COORDS
-              ? KOTA_DEST_COORDS[d.id]
-              : layoutGrid(destList.length, idx, mapScope === 'pusat' ? 20 : 13, 88, 17, 81);
+      const coords = isBogor && geo
+        ? projectPointToBounds(geo.lat, geo.lng, BOGOR_MAP_BOUNDS)
+        : !isJogja
+          ? undefined
+          : customGeo
+            ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
+            : mapScope === 'populer'
+              ? ALL_JOGJA_DEST_COORDS[d.id]
+              : mapScope === 'pusat' && d.id in KOTA_DEST_COORDS
+                ? KOTA_DEST_COORDS[d.id]
+                : layoutGrid(destList.length, idx, mapScope === 'pusat' ? 20 : 13, 88, 17, 81);
       const htm = isWeekend ? d.htmWeekend : d.htmWeekday;
       const priceLabel =
         d.pricingUnit === 'free'
@@ -402,18 +425,21 @@ export function IllustratedTripMap({
           )
         : hotels.filter((h) => h.zone === mapScope);
     hotelList.forEach((h, idx) => {
+      const geo = getGeoPoint(h.id, h.zone, false);
       const customGeo = h.id.startsWith('custom-place-') ? getGeoPoint(h.id, h.zone) : null;
-      const rawCoords = customGeo && isJogja
-        ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
-        : showCityStreets
-          ? KOTA_HOTEL_COORDS[h.id] || layoutGrid(hotelList.length, idx, 18, 88, 18, 80)
-          : isJogja && mapScope === 'populer'
-            ? ALL_HOTEL_COORDS[h.id] || EXTRA_ALL_HOTEL_COORDS[h.id]
-            : isJogja
-              ? layoutGrid(hotelList.length, idx, 15, 86, 20, 76)
-              : undefined;
+      const rawCoords = isBogor && geo
+        ? projectPointToBounds(geo.lat, geo.lng, BOGOR_MAP_BOUNDS)
+        : customGeo && isJogja
+          ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
+          : showCityStreets
+            ? KOTA_HOTEL_COORDS[h.id] || layoutGrid(hotelList.length, idx, 18, 88, 18, 80)
+            : isJogja && mapScope === 'populer'
+              ? ALL_HOTEL_COORDS[h.id] || EXTRA_ALL_HOTEL_COORDS[h.id]
+              : isJogja
+                ? layoutGrid(hotelList.length, idx, 15, 86, 20, 76)
+                : undefined;
       const [x, y] = rawCoords
-        ? layer === 'all'
+        ? layer === 'all' && !isBogor
           ? spreadForAllLayer('hotels', rawCoords[0], rawCoords[1])
           : rawCoords
         : layoutGrid(hotelList.length, idx, 18, 86, 18, 80);
@@ -495,18 +521,21 @@ export function IllustratedTripMap({
           )
         : diningSpots.filter((d) => d.zone === mapScope);
     dineList.forEach((d, idx) => {
+      const geo = getGeoPoint(d.id, d.zone, false);
       const customGeo = d.id.startsWith('custom-place-') ? getGeoPoint(d.id, d.zone) : null;
-      const rawCoords = customGeo && isJogja
-        ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
-        : showCityStreets
-          ? KOTA_DINING_COORDS[d.id] || layoutGrid(dineList.length, idx, 16, 86, 20, 82)
-          : isJogja && mapScope === 'populer'
-            ? ALL_DINING_COORDS[d.id] || EXTRA_ALL_DINING_COORDS[d.id]
-            : isJogja
-              ? layoutGrid(dineList.length, idx, 15, 86, 22, 82)
-              : undefined;
+      const rawCoords = isBogor && geo
+        ? projectPointToBounds(geo.lat, geo.lng, BOGOR_MAP_BOUNDS)
+        : customGeo && isJogja
+          ? projectGeoToMap(customGeo.lat, customGeo.lng, mapScope)
+          : showCityStreets
+            ? KOTA_DINING_COORDS[d.id] || layoutGrid(dineList.length, idx, 16, 86, 20, 82)
+            : isJogja && mapScope === 'populer'
+              ? ALL_DINING_COORDS[d.id] || EXTRA_ALL_DINING_COORDS[d.id]
+              : isJogja
+                ? layoutGrid(dineList.length, idx, 15, 86, 22, 82)
+                : undefined;
       const [x, y] = rawCoords
-        ? layer === 'all'
+        ? layer === 'all' && !isBogor
           ? spreadForAllLayer('dining', rawCoords[0], rawCoords[1])
           : rawCoords
         : layoutGrid(dineList.length, idx, 16, 86, 20, 82);
@@ -601,7 +630,11 @@ export function IllustratedTripMap({
     utara: '(UTARA · KALIURANG & LERENG MERAPI)',
     barat: '(BARAT · KULON PROGO & BOROBUDUR)',
   };
-  const mapSubtitle = isJogja ? scopeTitles[mapScope] : '(SEMUA ZONA · KLIK GAMBAR UNTUK PILIH / BATAL)';
+  const mapSubtitle = isJogja
+    ? scopeTitles[mapScope]
+    : isBogor
+      ? '(POSISI GPS ASLI · UTARA DI ATAS · KLIK IKON UNTUK PILIH)'
+      : '(SEMUA ZONA · KLIK GAMBAR UNTUK PILIH / BATAL)';
 
   // Combined selected tray matching visible layers (or all chosen)
   const hotelNightMap = new Map<string, number[]>();

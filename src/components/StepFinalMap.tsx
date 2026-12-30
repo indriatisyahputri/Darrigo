@@ -12,6 +12,7 @@ import {
 import type { Destination, DiningSpot, Hotel, TripDetail } from '../lib/types';
 import { buildDoorToDoorSchedule, getEntryCheckinKey } from '../lib/routeScheduler';
 import { getBasePinCoords, resolveNonOverlappingPositions } from '../lib/mapCoordinates';
+import { computeGeoBounds, getGeoPoint, projectAnchorOnEdge, resolveAnchorGeo } from '../lib/jogjaGeo';
 import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
 import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt, type MapLandmarkArtKind } from './IllustratedMapIcons';
 
@@ -109,22 +110,46 @@ export function StepFinalMap({
     const pinIdByItineraryId = new Map<string, string>();
     const pinIdByHotelId = new Map<string, string>();
 
-    // 1. Titik Awal (Stasiun / Kedatangan)
-    const [sx, sy] = getBasePinCoords({
-      isJogja,
-      kind: 'station',
-      id: 'station-anchor',
-      zone: 'pusat',
-    });
+    // Compute real GPS bounding box for non-Jogja trips (e.g. Bogor / Puncak / Custom City)
+    const selectedGeoPoints: { lat: number; lng: number }[] = [];
+    if (!isJogja) {
+      hotelNightGroups.forEach((_nights, hotelId) => {
+        const h = hotelMap.get(hotelId);
+        const geo = h ? getGeoPoint(h.id, h.zone, false) : null;
+        if (geo) selectedGeoPoints.push(geo);
+      });
+      schedule.days.forEach((day) => {
+        day.entries.forEach((entry) => {
+          if (!entry.itineraryItemId) return;
+          const itin = tripDetail.itinerary.find((i) => i.id === entry.itineraryItemId);
+          if (!itin || (itin.itemType !== 'destination' && itin.itemType !== 'dining')) return;
+          const geo = getGeoPoint(itin.refId || itin.id, itin.zone, false);
+          if (geo) selectedGeoPoints.push(geo);
+        });
+      });
+    }
+    const geoBounds = !isJogja ? computeGeoBounds(selectedGeoPoints) : null;
+    const anchorLabel = originAnchor?.label || stationLabel;
+    const anchorIsTrain = originAnchor ? originAnchor.isTrain : true;
+    const anchorGeo = !isJogja ? resolveAnchorGeo(cityName, anchorLabel, anchorIsTrain) : null;
+
+    // 1. Titik Awal (Stasiun / Kedatangan / Rumah pada arah kompas sebenarnya)
+    const [sx, sy] =
+      !isJogja && geoBounds && anchorGeo
+        ? projectAnchorOnEdge(anchorGeo, geoBounds)
+        : getBasePinCoords({
+            isJogja,
+            kind: 'station',
+            id: 'station-anchor',
+            zone: 'pusat',
+          });
     const outTrain = tripDetail.selectedOutboundTrain;
     const stationKeys = schedule.days[0]?.entries
       .filter((e) => e.id === 'home-depart' || e.id === 'origin-station' || e.id === 'day1-start')
       .map((e) => getEntryCheckinKey(e)) || [];
-    const anchorLabel = originAnchor?.label || stationLabel;
     const anchorShortLabel =
       originAnchor?.shortLabel || (isJogja ? 'Titik Awal · Stasiun Tugu' : `Titik Awal · ${stationLabel}`);
     const anchorArt = originAnchor?.artKind || 'station';
-    const anchorIsTrain = originAnchor ? originAnchor.isTrain : true;
 
     rawPins.push({
       id: 'anchor-station',
@@ -160,6 +185,7 @@ export function StepFinalMap({
         kind: 'hotel',
         id: h.id,
         zone: h.zone,
+        geoBounds,
       });
       const hotelCheckinEntries = schedule.days.flatMap((d) =>
         d.entries.filter((e) => e.kind === 'hotel' && e.title.includes(h.name)),
@@ -214,6 +240,7 @@ export function StepFinalMap({
           zone: itin.zone,
           fallbackX: dest?.mapX,
           fallbackY: dest?.mapY,
+          geoBounds,
         });
         const pinId = `${isDest ? 'dest' : 'dine'}:${itin.id}`;
         pinIdByItineraryId.set(itin.id, pinId);
@@ -264,8 +291,10 @@ export function StepFinalMap({
       });
     });
 
-    // Resolve mild collisions so selected labels stay crystal clear
-    const placed = resolveNonOverlappingPositions(rawPins);
+    // Keep genuinely neighboring places (e.g., Bobocabin & Kebun Teh Gunung Mas) visibly clustered while preventing overlap
+    const placed = geoBounds
+      ? resolveNonOverlappingPositions(rawPins, 8.2, 10.5)
+      : resolveNonOverlappingPositions(rawPins);
     const placedMap = new Map(placed.map((p) => [p.id, p]));
 
     // Build chronological route line segments per day
@@ -757,7 +786,9 @@ export function StepFinalMap({
                 </span>
               </div>
               <span className="text-[#5a6b63]">
-                Klik ikon mana saja di peta untuk detail &amp; ceklis kunjungan
+                {!isJogja
+                  ? 'Posisi mengikuti koordinat GPS asli (Utara di atas) · klik ikon untuk detail & ceklis'
+                  : 'Klik ikon mana saja di peta untuk detail & ceklis kunjungan'}
               </span>
             </div>
           </div>

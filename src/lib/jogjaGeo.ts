@@ -168,6 +168,63 @@ export const PLACE_GEO: Record<string, GeoPoint> = {
   'hotel-bali-nusa': { lat: -8.8005, lng: 115.2292, terrain: 'city' },
   'dest-mlg-bromo': { lat: -7.9425, lng: 112.9530, terrain: 'hills' },
   'hotel-mlg-batu': { lat: -7.8825, lng: 112.5269, terrain: 'hills' },
+
+  // --- Bogor: Destinations (verified ArcGIS World Geocoder) ---
+  'dest-bgr-kebun-raya': { lat: -6.60254, lng: 106.79874, terrain: 'city' },
+  'dest-bgr-istana': { lat: -6.59789, lng: 106.79416, terrain: 'city' },
+  'dest-bgr-museum-alam': { lat: -6.6036, lng: 106.7969, terrain: 'city' },
+  'dest-bgr-the-jungle': { lat: -6.63453, lng: 106.79517, terrain: 'city' },
+  'dest-bgr-devoyage': { lat: -6.63852, lng: 106.79514, terrain: 'city' },
+  'dest-bgr-suryakencana': { lat: -6.62007, lng: 106.8145, terrain: 'city' },
+  'dest-bgr-taman-safari': { lat: -6.7213, lng: 106.9533, terrain: 'hills' },
+  'dest-bgr-cimory-dairyland': { lat: -6.68333, lng: 106.94933, terrain: 'hills' },
+  'dest-bgr-nicoles': { lat: -6.65005, lng: 106.89688, terrain: 'hills' },
+  'dest-bgr-gunung-mas': { lat: -6.7029, lng: 106.9716, terrain: 'hills' },
+  'dest-bgr-matahari': { lat: -6.65241, lng: 106.90987, terrain: 'hills' },
+  'dest-bgr-taman-bunga': { lat: -6.7277, lng: 107.0794, terrain: 'hills' },
+  'dest-bgr-ranch': { lat: -6.65906, lng: 106.91407, terrain: 'hills' },
+  'dest-bgr-jungleland': { lat: -6.5732, lng: 106.8938, terrain: 'arterial' },
+  'dest-bgr-curug-bidadari': { lat: -6.6143, lng: 106.9086, terrain: 'hills' },
+  'dest-bgr-taman-budaya': { lat: -6.58385, lng: 106.88264, terrain: 'arterial' },
+  'dest-bgr-curug-nangka': { lat: -6.66791, lng: 106.72681, terrain: 'hills' },
+  'dest-bgr-kuntum-farmfield': { lat: -6.6416, lng: 106.8397, terrain: 'arterial' },
+  'dest-bgr-pura-jagatkarta': { lat: -6.6689, lng: 106.73546, terrain: 'hills' },
+
+  // --- Bogor: Hotels & Non-Hotel Stays ---
+  'hotel-bgr-royal-safari': { lat: -6.67332, lng: 106.928, terrain: 'hills' },
+  'hotel-bgr-safari-lodge': { lat: -6.7144, lng: 106.9474, terrain: 'hills' },
+  'hotel-bgr-pesona-alam': { lat: -6.7035, lng: 106.9515, terrain: 'hills' },
+  'hotel-bgr-le-eminence': { lat: -6.70849, lng: 107.02296, terrain: 'hills' },
+  'hotel-bgr-aston-bnr': { lat: -6.63495, lng: 106.79389, terrain: 'city' },
+  'hotel-bgr-1o1-suryakencana': { lat: -6.60778, lng: 106.80233, terrain: 'city' },
+  'hotel-bgr-ibis-styles-raya': { lat: -6.60483, lng: 106.83723, terrain: 'arterial' },
+  'hotel-bgr-novotel-bogor': { lat: -6.60003, lng: 106.83645, terrain: 'arterial' },
+  'hotel-bgr-alana-sentul': { lat: -6.56933, lng: 106.84825, terrain: 'arterial' },
+  'hotel-bgr-aston-sentul': { lat: -6.58647, lng: 106.8822, terrain: 'arterial' },
+  'stay-bgr-bobocabin-gunungmas': { lat: -6.7061, lng: 106.9691, terrain: 'hills' },
+  'stay-bgr-bobocabin-tavia': { lat: -6.7089, lng: 106.85068, terrain: 'hills' },
+  'stay-bgr-highland-park': { lat: -6.64323, lng: 106.77165, terrain: 'hills' },
+  'stay-bgr-kopi-daong-glamping': { lat: -6.7248, lng: 106.8756, terrain: 'hills' },
+  'stay-bgr-cisarua-glamping': { lat: -6.67366, lng: 106.93617, terrain: 'hills' },
+  'stay-bgr-jsi-resort': { lat: -6.65955, lng: 106.86688, terrain: 'hills' },
+  'stay-bgr-villa-puncak': { lat: -6.6516, lng: 106.914, terrain: 'hills' },
+  'stay-bgr-villa-sentul': { lat: -6.60051, lng: 106.89442, terrain: 'hills' },
+  'stay-bgr-desalak-resort': { lat: -6.65, lng: 106.7506, terrain: 'hills' },
+  'stay-bgr-homestay-kencana': { lat: -6.58891, lng: 106.80178, terrain: 'city' },
+
+  // --- Bogor: Dining ---
+  'dine-bgr-soto-mie': { lat: -6.60861, lng: 106.80583, terrain: 'city' },
+  'dine-bgr-asinan': { lat: -6.6174, lng: 106.8119, terrain: 'city' },
+  'dine-bgr-laksa': { lat: -6.61151, lng: 106.80534, terrain: 'city' },
+  'dine-bgr-doclang': { lat: -6.60855, lng: 106.80297, terrain: 'city' },
+  'dine-bgr-macaroni': { lat: -6.6162, lng: 106.817, terrain: 'city' },
+  'dine-bgr-apple-pie': { lat: -6.58891, lng: 106.80178, terrain: 'city' },
+  'dine-bgr-sop-buntut': { lat: -6.58175, lng: 106.79693, terrain: 'city' },
+  'dine-bgr-cimory-riverside': { lat: -6.65255, lng: 106.90855, terrain: 'hills' },
+  'dine-bgr-bavarian': { lat: -6.6541, lng: 106.8754, terrain: 'hills' },
+  'dine-bgr-sate-maranggi': { lat: -6.7218, lng: 107.03281, terrain: 'hills' },
+  'dine-bgr-kopi-daong': { lat: -6.7248, lng: 106.8756, terrain: 'hills' },
+  'dine-bgr-dsawah': { lat: -6.58343, lng: 106.88804, terrain: 'arterial' },
 };
 
 const ZONE_FALLBACK_GEO: Record<string, GeoPoint> = {
@@ -367,4 +424,81 @@ export function projectGeoToMap(
   const x = Math.max(8, Math.min(92, 8 + nx * 84));
   const y = Math.max(12, Math.min(86, 12 + ny * 74));
   return [x, y];
+}
+
+export interface GeoBounds {
+  latMin: number;
+  latMax: number;
+  lngMin: number;
+  lngMax: number;
+}
+
+export const BOGOR_MAP_BOUNDS: GeoBounds = {
+  latMin: -6.742,
+  latMax: -6.555,
+  lngMin: 106.715,
+  lngMax: 107.09,
+};
+
+/** Compute honest, slightly padded geographic bounds keeping North up & relative cluster spacing faithful */
+export function computeGeoBounds(points: { lat: number; lng: number }[]): GeoBounds | null {
+  if (!points.length) return null;
+  let latMin = Math.min(...points.map((p) => p.lat));
+  let latMax = Math.max(...points.map((p) => p.lat));
+  let lngMin = Math.min(...points.map((p) => p.lng));
+  let lngMax = Math.max(...points.map((p) => p.lng));
+
+  // Enforce a sensible minimum span so two neighboring places inside one complex stay visibly side-by-side
+  const minLatSpan = 0.032;
+  const minLngSpan = 0.048;
+  const latSpan = Math.max(latMax - latMin, minLatSpan);
+  const lngSpan = Math.max(lngMax - lngMin, minLngSpan);
+  const midLat = (latMin + latMax) / 2;
+  const midLng = (lngMin + lngMax) / 2;
+
+  const padLat = latSpan * 0.28;
+  const padLng = lngSpan * 0.28;
+
+  return {
+    latMin: midLat - latSpan / 2 - padLat,
+    latMax: midLat + latSpan / 2 + padLat,
+    lngMin: midLng - lngSpan / 2 - padLng,
+    lngMax: midLng + lngSpan / 2 + padLng,
+  };
+}
+
+export function projectPointToBounds(lat: number, lng: number, b: GeoBounds): [number, number] {
+  const nx = (lng - b.lngMin) / (b.lngMax - b.lngMin || 1);
+  const ny = 1 - (lat - b.latMin) / (b.latMax - b.latMin || 1);
+  return [
+    Math.max(10, Math.min(90, 10 + nx * 80)),
+    Math.max(14, Math.min(84, 14 + ny * 70)),
+  ];
+}
+
+/** Place an out-of-area departure anchor (e.g., Rumah Bandung) on the true compass edge of the map */
+export function projectAnchorOnEdge(origin: GeoPoint, b: GeoBounds): [number, number] {
+  if (
+    origin.lat >= b.latMin &&
+    origin.lat <= b.latMax &&
+    origin.lng >= b.lngMin &&
+    origin.lng <= b.lngMax
+  ) {
+    return projectPointToBounds(origin.lat, origin.lng, b);
+  }
+  const midLat = (b.latMin + b.latMax) / 2;
+  const midLng = (b.lngMin + b.lngMax) / 2;
+  const dx = origin.lng - midLng;
+  const dy = -(origin.lat - midLat); // south is +y on screen
+  const mag = Math.hypot(dx, dy) || 1;
+  // Project onto an inner rectangle [11..89, 18..82] along true compass bearing
+  const ux = dx / mag;
+  const uy = dy / mag;
+  const tx = ux !== 0 ? (ux > 0 ? 37 / ux : -37 / ux) : Infinity;
+  const ty = uy !== 0 ? (uy > 0 ? 31 / uy : -31 / uy) : Infinity;
+  const t = Math.min(tx, ty);
+  return [
+    Math.max(11, Math.min(89, 50 + ux * t)),
+    Math.max(18, Math.min(82, 50 + uy * t)),
+  ];
 }

@@ -1,4 +1,4 @@
-import { getGeoPoint, projectGeoToMap } from './jogjaGeo';
+import { getGeoPoint, projectGeoToMap, projectPointToBounds, type GeoBounds } from './jogjaGeo';
 
 /**
  * Shared parchment map coordinates + smart collision-free placement for selected pins
@@ -120,12 +120,17 @@ export function getBasePinCoords(params: {
   zone: string;
   fallbackX?: number;
   fallbackY?: number;
+  geoBounds?: GeoBounds | null;
 }): [number, number] {
-  const { isJogja, kind, id, zone, fallbackX, fallbackY } = params;
+  const { isJogja, kind, id, zone, fallbackX, fallbackY, geoBounds } = params;
   if (kind === 'station') {
     return isJogja ? ALL_STATION_POS : [15, 48];
   }
   if (!isJogja) {
+    if (geoBounds) {
+      const geo = getGeoPoint(id, zone, false);
+      if (geo) return projectPointToBounds(geo.lat, geo.lng, geoBounds);
+    }
     return [
       Math.max(12, Math.min(88, fallbackX || 50)),
       Math.max(16, Math.min(84, fallbackY || 50)),
