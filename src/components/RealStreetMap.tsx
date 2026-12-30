@@ -37,6 +37,7 @@ interface RealStreetMapProps {
   heightClass?: string;
   fallbackCenter?: [number, number];
   fallbackZoom?: number;
+  alwaysShowLabels?: boolean;
   onPinClick: (id: string) => void;
   onPinHover?: (id: string | null) => void;
   onMapClick?: () => void;
@@ -98,7 +99,7 @@ function pinIconSvg(kind: StreetPinKind, artKind?: string): string {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
 }
 
-function createPinIcon(pin: StreetMapPin): L.DivIcon {
+function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
   const palette =
     pin.checked
       ? { bg: '#2b6e52', ring: '#ffffff', pillBg: '#2b6e52', pillText: '#ffffff', pillBorder: '#1f533d' }
@@ -111,10 +112,12 @@ function createPinIcon(pin: StreetMapPin): L.DivIcon {
             : { bg: '#1f4739', ring: '#fffdf8', pillBg: '#fffdf8', pillText: '#172620', pillBorder: '#9fb0a5' };
 
   const activeStyle = pin.active
-    ? 'transform:scale(1.14);box-shadow:0 0 0 4px rgba(31,71,57,0.28),0 6px 14px rgba(0,0,0,0.24);'
+    ? 'transform:scale(1.16);box-shadow:0 0 0 4px rgba(31,71,57,0.3),0 6px 14px rgba(0,0,0,0.24);'
     : pin.selected
       ? 'box-shadow:0 0 0 3px rgba(43,110,82,0.35),0 4px 10px rgba(0,0,0,0.22);'
       : 'box-shadow:0 3px 9px rgba(0,0,0,0.22);';
+
+  const size = showLabel || pin.active || pin.selected || pin.checked || pin.kind === 'station' ? 34 : 28;
 
   const topLeftBadge = pin.badgeText
     ? `<span style="position:absolute;left:-7px;top:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:9999px;background:${pin.badgeColor || '#1f4739'};color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,0.25);white-space:nowrap;">${escapeHtml(pin.badgeText)}</span>`
@@ -122,19 +125,21 @@ function createPinIcon(pin: StreetMapPin): L.DivIcon {
 
   const checkBadge =
     pin.selected || pin.checked
-      ? `<span style="position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:9999px;background:#2b6e52;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,0.25);">✓</span>`
+      ? `<span style="position:absolute;right:-6px;top:-6px;width:17px;height:17px;border-radius:9999px;background:#2b6e52;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,0.25);">✓</span>`
       : '';
 
+  const pillHtml = showLabel
+    ? `<div style="margin-top:3px;max-width:136px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9999px;padding:1px 7px;font-size:10px;font-weight:800;line-height:1.35;background:${palette.pillBg};color:${palette.pillText};border:1px solid ${palette.pillBorder};box-shadow:0 2px 6px rgba(0,0,0,0.16);">${escapeHtml(pin.label)}</div>`
+    : '';
+
   const html = `
-    <div class="darrigo-street-pin" style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-72%);pointer-events:auto;">
-      <div style="position:relative;width:36px;height:36px;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
+    <div class="darrigo-street-pin" style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-55%);pointer-events:auto;">
+      <div style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
         ${pinIconSvg(pin.kind, pin.artKind)}
         ${topLeftBadge}
         ${checkBadge}
       </div>
-      <div style="margin-top:3px;max-width:138px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9999px;padding:1px 7px;font-size:10.5px;font-weight:800;line-height:1.35;background:${palette.pillBg};color:${palette.pillText};border:1px solid ${palette.pillBorder};box-shadow:0 2px 6px rgba(0,0,0,0.14);">
-        ${escapeHtml(pin.label)}
-      </div>
+      ${pillHtml}
     </div>
   `;
 
@@ -153,6 +158,7 @@ export function RealStreetMap({
   heightClass = 'h-[480px] sm:h-[560px]',
   fallbackCenter = [-6.65, 106.92],
   fallbackZoom = 12,
+  alwaysShowLabels = false,
   onPinClick,
   onPinHover,
   onMapClick,
@@ -162,10 +168,13 @@ export function RealStreetMap({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const linesLayerRef = useRef<L.LayerGroup | null>(null);
   const lastFitKeyRef = useRef<string>('');
+  const zoomRef = useRef<number>(fallbackZoom);
+  const pinsRef = useRef<StreetMapPin[]>(pins);
   const onPinClickRef = useRef(onPinClick);
   const onPinHoverRef = useRef(onPinHover);
   const onMapClickRef = useRef(onMapClick);
 
+  pinsRef.current = pins;
   onPinClickRef.current = onPinClick;
   onPinHoverRef.current = onPinHover;
   onMapClickRef.current = onMapClick;
@@ -200,17 +209,49 @@ export function RealStreetMap({
       tapHold: false,
     });
 
-    // Clean Google-Maps-style road tiles WITHOUT distracting random shop/bank/office POI icons!
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    // Esri World Street Map: free, zero API key, warm cream/green Google-Maps-style roads & ZERO noisy shop/bank POIs!
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18,
+      attribution: 'Tiles &copy; Esri &mdash; Esri, TomTom, Garmin, USGS',
     }).addTo(map);
 
     map.attributionControl.setPrefix('');
 
     const linesLayer = L.layerGroup().addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
+
+    const drawMarkers = () => {
+      const group = markersLayerRef.current;
+      if (!group) return;
+      group.clearLayers();
+      const showAllLabels = alwaysShowLabels || zoomRef.current >= 13 || pinsRef.current.length <= 12;
+
+      pinsRef.current.forEach((pin) => {
+        const showLabel =
+          showAllLabels ||
+          Boolean(pin.active || pin.selected || pin.checked || pin.badgeText || pin.kind === 'station');
+        const marker = L.marker([pin.lat, pin.lng], {
+          icon: createPinIcon(pin, showLabel),
+          zIndexOffset: pin.active ? 1000 : pin.checked || pin.selected ? 500 : pin.kind === 'station' ? 400 : 100,
+        });
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          onPinClickRef.current(pin.id);
+        });
+        marker.on('mouseover', () => {
+          onPinHoverRef.current?.(pin.id);
+        });
+        marker.on('mouseout', () => {
+          onPinHoverRef.current?.(null);
+        });
+        marker.addTo(group);
+      });
+    };
+
+    map.on('zoomend', () => {
+      zoomRef.current = map.getZoom();
+      drawMarkers();
+    });
 
     map.on('click', () => {
       onMapClickRef.current?.();
@@ -219,6 +260,7 @@ export function RealStreetMap({
     mapRef.current = map;
     linesLayerRef.current = linesLayer;
     markersLayerRef.current = markersLayer;
+    zoomRef.current = map.getZoom();
 
     // Force resize once layout settles (important on iOS Safari flex/tab transitions)
     const t = setTimeout(() => map.invalidateSize(), 180);
@@ -261,15 +303,21 @@ export function RealStreetMap({
     }
   }, [fitKey, fitPoints]);
 
-  // Render markers cleanly
+  // Render markers cleanly (auto-decluttering pills at zoomed-out city view)
   useEffect(() => {
     const group = markersLayerRef.current;
-    if (!group) return;
+    const map = mapRef.current;
+    if (!group || !map) return;
+    zoomRef.current = map.getZoom();
     group.clearLayers();
+    const showAllLabels = alwaysShowLabels || zoomRef.current >= 13 || pins.length <= 12;
 
     pins.forEach((pin) => {
+      const showLabel =
+        showAllLabels ||
+        Boolean(pin.active || pin.selected || pin.checked || pin.badgeText || pin.kind === 'station');
       const marker = L.marker([pin.lat, pin.lng], {
-        icon: createPinIcon(pin),
+        icon: createPinIcon(pin, showLabel),
         zIndexOffset: pin.active ? 1000 : pin.checked || pin.selected ? 500 : pin.kind === 'station' ? 400 : 100,
       });
       marker.on('click', (e) => {
@@ -284,7 +332,7 @@ export function RealStreetMap({
       });
       marker.addTo(group);
     });
-  }, [pins]);
+  }, [pins, alwaysShowLabels]);
 
   // Render real road polylines (OSRM driving geometry with graceful straight dashed fallback)
   useEffect(() => {

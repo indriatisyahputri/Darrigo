@@ -651,6 +651,7 @@ export function StepFinalMap({
                   heightClass="h-[460px] sm:h-[540px]"
                   fallbackCenter={isJogja ? [-7.7956, 110.3695] : [-6.65, 106.92]}
                   fallbackZoom={12}
+                  alwaysShowLabels
                   onPinClick={(id) => setActivePinId((prev) => (prev === id ? null : id))}
                   onMapClick={() => setActivePinId(null)}
                 />
