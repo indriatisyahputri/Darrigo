@@ -26,6 +26,7 @@ export function resolveTripOriginAnchor(tripDetail: TripDetail, city?: City): Tr
   const hasFlight = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:flight]'));
   const hasFerry = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:ferry]'));
   const hasShuttle = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:shuttle]'));
+  const hasHomeRental = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:home_rental]'));
   const hasRoadtrip = budgetLines.some((l) => l.isCustom && (l.notes || '').includes('[mode:roadtrip]'));
 
   if (trip.useTrain) {
@@ -79,8 +80,12 @@ export function resolveTripOriginAnchor(tripDetail: TripDetail, city?: City): Tr
     };
   }
 
-  if (trip.useCarRental || hasRoadtrip) {
-    const modeLabel = trip.useCarRental ? 'Mobil Rental' : 'Mobil Pribadi';
+  if (hasHomeRental || trip.useCarRental || hasRoadtrip) {
+    const modeLabel = hasHomeRental
+      ? 'Rental dari Rumah'
+      : trip.useCarRental
+        ? 'Mobil Rental'
+        : 'Mobil Pribadi';
     return {
       label: `${homeLabel} → ${cityName} (${modeLabel})`,
       shortLabel: `Berangkat: ${homeLabel}`,

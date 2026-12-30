@@ -68,16 +68,29 @@ const CHAPTER_2_MODES: CustomModeDef[] = [
     hint: 'Kurangi jumlah kursi jika anak balita dipangku gratis.',
   },
   {
+    tag: '[mode:home_rental]',
+    label: 'Rental dari Rumah',
+    title: 'Sewa Mobil dari Rumah (PP + Keliling Kota)',
+    desc: 'Sewa mobil di kota asal dan dipakai langsung sampai lokasi liburan & pulang',
+    icon: Car,
+    defaultTitle: (origin) => `Rental Mobil dari Rumah (${origin} ↔ Tujuan)`,
+    defaultQty: (_ppl, days) => Math.max(1, days),
+    defaultUnit: 'hari',
+    defaultPrice: 350000,
+    placeholder: 'Misal: Avanza / Xpander lepas kunci 24 jam',
+    hint: 'Sudah mencakup mobil keliling di kota tujuan (tidak perlu sewa lagi di Babak 3).',
+  },
+  {
     tag: '[mode:roadtrip]',
-    label: 'Mobil Pribadi',
-    title: 'Mobil Pribadi (Bensin + Tol + E-Toll)',
-    desc: 'Road trip darat keluarga lewat tol ke Bandung, Puncak, Jogja, atau Malang',
+    label: 'Mobil Pribadi (BBM & Tol)',
+    title: 'Bensin + Tol + E-Toll (Road Trip)',
+    desc: 'Tambahkan untuk perjalanan darat memakai mobil pribadi atau rental lepas kunci',
     icon: Fuel,
-    defaultTitle: (origin) => `BBM & Tol Mobil Pribadi (${origin} ↔ Tujuan)`,
+    defaultTitle: (origin) => `BBM & Tol Perjalanan (${origin} ↔ Tujuan)`,
     defaultQty: () => 2,
     defaultUnit: 'arah',
-    defaultPrice: 450000,
-    placeholder: 'Misal: Pertamax + Tol Trans-Jawa',
+    defaultPrice: 350000,
+    placeholder: 'Misal: Pertamax + Tol / E-Toll PP',
     hint: 'Set 2 arah untuk estimasi pergi & pulang (PP), atau 1 untuk total keseluruhan.',
   },
   {
@@ -227,6 +240,15 @@ export function StepTransport({
         unitPrice: mode.defaultPrice,
         notes: `${mode.tag} ${mode.placeholder}`,
       });
+      // Avoid double-counting car rental when taking a rental car straight from home
+      if (mode.tag === '[mode:home_rental]') {
+        const patch: Record<string, unknown> = {};
+        if (trip.useCarRental) patch.useCarRental = false;
+        if (trip.useGocarStation) patch.useGocarStation = false;
+        if (Object.keys(patch).length > 0) {
+          await onUpdateTrip(patch, 'Sewa lokal di Babak 3 & GoCar dimatikan agar tidak dobel hitung.');
+        }
+      }
     }
   };
 
@@ -708,6 +730,26 @@ export function StepTransport({
 
         {CHAPTER_2_MODES.map((m) => renderCustomModeCard(m))}
 
+        {findModeLine('[mode:home_rental]') && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#b9d4c4] bg-[#e3efe9]/70 px-3.5 py-2.5 text-xs text-[#1f4739]">
+            <span className="font-semibold">
+              ✓ Mobil rental dipakai langsung dari <strong>{trip.originCity}</strong> sampai pulang — tidak perlu sewa mobil lagi di Babak 3.
+            </span>
+            {!findModeLine('[mode:roadtrip]') && (
+              <button
+                type="button"
+                onClick={() => {
+                  const roadtrip = CHAPTER_2_MODES.find((x) => x.tag === '[mode:roadtrip]');
+                  if (roadtrip) void toggleCustomMode(roadtrip);
+                }}
+                className="bubble-pill shrink-0 cursor-pointer rounded-full bg-[#c46b2f] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#9a4f1c]"
+              >
+                + Tambah BBM &amp; Tol (PP)
+              </button>
+            )}
+          </div>
+        )}
+
         {!trip.useTrain && CHAPTER_2_MODES.every((m) => !findModeLine(m.tag)) && (
           <p className="text-xs italic text-[#5d6e66]">
             Belum ada moda dipilih — klik salah satu pil bubble di atas.
@@ -726,7 +768,11 @@ export function StepTransport({
               <h3 className="text-sm font-extrabold text-[#172620] sm:text-base">
                 Keliling di Kota Tujuan
               </h3>
-              <p className="text-[11px] text-[#5a6b63]">Sewa mobil, motor, GoCar harian, atau transportasi unik lainnya</p>
+              <p className="text-[11px] text-[#5a6b63]">
+                {findModeLine('[mode:home_rental]')
+                  ? 'Opsional — Anda sudah memakai Rental dari Rumah di Babak 2 (isi di sini hanya jika butuh kendaraan tambahan)'
+                  : 'Sewa mobil, motor, GoCar harian, atau transportasi unik lainnya'}
+              </p>
             </div>
           </div>
           {chapter3Total > 0 && (
