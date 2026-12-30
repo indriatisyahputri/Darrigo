@@ -175,6 +175,25 @@ export const SLOT_LABELS: Record<string, string> = {
   malam: 'Malam',
 };
 
+export type LodgingType = 'hotel' | 'glamping' | 'resort' | 'villa' | 'homestay';
+
+export const LODGING_TYPE_LABELS: Record<LodgingType, string> = {
+  hotel: 'Hotel',
+  glamping: 'Glamping & Cabin',
+  resort: 'Resort & Lodge',
+  villa: 'Villa & Cottage',
+  homestay: 'Homestay / Guesthouse',
+};
+
+export function getLodgingType(stay: { name: string; familyHighlights?: string[] }): LodgingType {
+  const hay = `${stay.name} ${(stay.familyHighlights || []).join(' ')}`.toLowerCase();
+  if (/(glamping|bobocabin|cabin|kabin|bubble|camp|yurt)/.test(hay)) return 'glamping';
+  if (/(villa|cottage|bungalow)/.test(hay)) return 'villa';
+  if (/(homestay|guesthouse|guest house|rumah joglo)/.test(hay)) return 'homestay';
+  if (/(resort|lodge)/.test(hay)) return 'resort';
+  return 'hotel';
+}
+
 export const ZONE_LABELS: Record<string, string> = {
   pusat: 'Pusat & Keraton',
   timur: 'Timur & Prambanan',

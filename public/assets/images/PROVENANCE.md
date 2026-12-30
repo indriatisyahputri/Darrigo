@@ -47,3 +47,10 @@ Replaced mismatched/duplicate photos with verified open-license photographs from
 
 ## 2026-12-29 Bogor Catalog Photos (`public/assets/images/bogor/`)
 18 verified open-license photos fetched from Indonesian/English Wikipedia `pageimages` and Wikimedia Commons, compressed locally to 560px JPEGs (0.88 MB total): `kebun-raya-bogor.jpg`, `istana-bogor.jpg`, `taman-safari.jpg`, `taman-bunga-nusantara.jpg`, `gunung-salak.jpg`, `mt-salak.jpg`, `pura-jagatkarta.jpg`, `museum-sejarah-alam.jpg`, `waterpark.jpg`, `soto-mie-bogor.jpg`, `asinan.jpg`, `laksa.jpg`, `sate-maranggi.jpg`, `sunda-dish.jpg`, `apple-pie.jpg`, `bratwurst.jpg`, `macaroni.jpg`, `sop-buntut.jpg`.
+
+## 2026-12-30 Non-Hotel Lodging Photos (`public/assets/images/places/`)
+Added 3 visually verified open-license photos compressed to 560px JPEGs:
+- `lodging-yurt.jpg` (File:SK yurt camp (1 of 1)-8.jpg) — 43.7 KB
+- `lodging-cabin.jpg` (File:Arba domo en la parko de la Château de Langeais 02.jpg) — 69.8 KB
+- `lodging-camping.jpg` (File:Tent camping along the Sulayr trail in La Taha, Sierra Nevada National Park (DSCF5147).jpg) — 76.3 KB
+Rejected `lodging-cottage.jpg` (non-Indonesian stone cottage) and deleted it before committing.

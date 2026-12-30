@@ -21,9 +21,16 @@ import {
   X,
 } from 'lucide-react';
 import type { Destination, DiningSpot, Hotel, HotelNight, ItineraryItem, TrainTicket } from '../lib/types';
-import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
+import {
+  formatDuration,
+  formatRp,
+  getLodgingType,
+  LODGING_TYPE_LABELS,
+  ZONE_LABELS,
+  type TripOriginAnchor,
+} from '../lib/format';
 import { estimateRouteBetween, formatKm, formatTravelMin, getGeoPoint, projectGeoToMap } from '../lib/jogjaGeo';
-import { getDestinationArtKind, getDiningArtKind, MapLandmarkArt } from './IllustratedMapIcons';
+import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt } from './IllustratedMapIcons';
 import { IllustratedMapRoads } from './IllustratedMapRoads';
 
 export type MapLayerFilter = 'all' | 'destinations' | 'hotels' | 'dining';
@@ -247,6 +254,7 @@ export function IllustratedTripMap({
   const [catalogCat, setCatalogCat] = useState('all');
   const [catalogTab, setCatalogTab] = useState<'destinations' | 'hotels' | 'dining'>('destinations');
   const [hotelStarFilter, setHotelStarFilter] = useState('all');
+  const [lodgingTypeFilter, setLodgingTypeFilter] = useState('all');
 
   useEffect(() => {
     setLayer(initialLayer);
@@ -416,11 +424,11 @@ export function IllustratedTripMap({
           .replace(' – MGallery', '')
           .replace(' (Malioboro)', '')
           .replace(' & Convention', ''),
-        category: `Hotel ★${h.stars}`,
+        category: `${LODGING_TYPE_LABELS[getLodgingType(h)]} ★${h.stars}`,
         zone: h.zone,
         x,
         y,
-        artKind: h.stars >= 5 ? 'hotel-grand' : 'hotel',
+        artKind: getLodgingArtKind(h),
         imageUrl: h.imageUrl,
         priceLabel: `${formatRp(h.pricePerNight)} / mlm`,
         priceSub: h.breakfastIncluded ? 'Termasuk sarapan · estimasi online' : 'Tanpa sarapan',
@@ -711,7 +719,7 @@ export function IllustratedTripMap({
             [
               ['all', 'Semua', Layers, '#1f4739'],
               ['destinations', 'Wisata', MapPin, '#2b6e52'],
-              ['hotels', 'Hotel', BedDouble, '#926b17'],
+              ['hotels', 'Penginapan', BedDouble, '#926b17'],
               ['dining', 'Makan', Utensils, '#c46b2f'],
             ] as const
           ).map(([key, lbl, Icon, activeBg]) => {
@@ -1328,7 +1336,7 @@ export function IllustratedTripMap({
                 <span className="h-2.5 w-2.5 rounded-full bg-[#2b6e52]" /> Destinasi Wisata
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#b88b2a]" /> Hotel Keluarga
+                <span className="h-2.5 w-2.5 rounded-full bg-[#b88b2a]" /> Penginapan (Hotel/Villa/Glamping)
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#c46b2f]" /> Tempat Makan
@@ -1470,6 +1478,7 @@ export function IllustratedTripMap({
         const hotelFiltered = hotels
           .filter((h) => {
             if (catalogZone !== 'all' && h.zone !== catalogZone) return false;
+            if (lodgingTypeFilter !== 'all' && getLodgingType(h) !== lodgingTypeFilter) return false;
             if (hotelStarFilter !== 'all' && String(h.stars) !== hotelStarFilter) return false;
             if (q && !`${h.name} ${h.area} ${h.distanceNote} ${h.familyHighlights.join(' ')}`.toLowerCase().includes(q)) return false;
             return true;
@@ -1505,7 +1514,7 @@ export function IllustratedTripMap({
                     catalogTab === 'hotels' ? 'bg-[#926b17] text-white' : 'bg-[#f9f1de] text-[#5a410b] hover:bg-[#f2e6cf]'
                   }`}
                 >
-                  Hotel ({hotels.length})
+                  Penginapan ({hotels.length})
                 </button>
                 <button
                   type="button"
@@ -1529,7 +1538,7 @@ export function IllustratedTripMap({
                     onChange={(e) => setCatalogSearch(e.target.value)}
                     placeholder={
                       catalogTab === 'hotels'
-                        ? 'Cari hotel / area...'
+                        ? 'Cari hotel, glamping, bobocabin, villa...'
                         : catalogTab === 'dining'
                           ? 'Cari kuliner...'
                           : 'Cari wisata...'
@@ -1566,17 +1575,32 @@ export function IllustratedTripMap({
                   </select>
                 )}
                 {catalogTab === 'hotels' && (
-                  <select
-                    value={hotelStarFilter}
-                    onChange={(e) => setHotelStarFilter(e.target.value)}
-                    className="cursor-pointer rounded border border-[#cbb06c] bg-[#f9f1de] px-2.5 py-1.5 text-xs font-bold text-[#5a410b]"
-                    aria-label="Filter bintang hotel"
-                  >
-                    <option value="all">Semua Bintang</option>
-                    <option value="3">Bintang 3</option>
-                    <option value="4">Bintang 4</option>
-                    <option value="5">Bintang 5</option>
-                  </select>
+                  <>
+                    <select
+                      value={lodgingTypeFilter}
+                      onChange={(e) => setLodgingTypeFilter(e.target.value)}
+                      className="cursor-pointer rounded border border-[#cbb06c] bg-[#f9f1de] px-2.5 py-1.5 text-xs font-bold text-[#5a410b]"
+                      aria-label="Filter tipe penginapan"
+                    >
+                      <option value="all">Semua Tipe</option>
+                      <option value="hotel">Hotel</option>
+                      <option value="glamping">Glamping &amp; Cabin</option>
+                      <option value="resort">Resort &amp; Lodge</option>
+                      <option value="villa">Villa &amp; Cottage</option>
+                      <option value="homestay">Homestay / Guesthouse</option>
+                    </select>
+                    <select
+                      value={hotelStarFilter}
+                      onChange={(e) => setHotelStarFilter(e.target.value)}
+                      className="cursor-pointer rounded border border-[#cbb06c] bg-[#f9f1de] px-2.5 py-1.5 text-xs font-bold text-[#5a410b]"
+                      aria-label="Filter bintang penginapan"
+                    >
+                      <option value="all">Semua Bintang</option>
+                      <option value="3">Bintang 3</option>
+                      <option value="4">Bintang 4</option>
+                      <option value="5">Bintang 5</option>
+                    </select>
+                  </>
                 )}
               </div>
             </div>
@@ -1691,7 +1715,7 @@ export function IllustratedTripMap({
                             {h.name}
                           </p>
                           <p className="truncate text-[10px] text-[#5d6e66]">
-                            {'★'.repeat(h.stars)} · {ZONE_LABELS[h.zone] || h.zone} · {h.breakfastIncluded ? 'Sarapan' : 'Room only'}
+                            <span className="font-bold text-[#9a4f1c]">{LODGING_TYPE_LABELS[getLodgingType(h)]}</span> · {'★'.repeat(h.stars)} · {ZONE_LABELS[h.zone] || h.zone}
                           </p>
                           <p className="num-tabular mt-0.5 text-[11px] font-extrabold text-[#5a410b]">
                             {formatRp(h.pricePerNight)} / mlm

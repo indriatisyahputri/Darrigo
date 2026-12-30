@@ -13,7 +13,7 @@ import type { Destination, DiningSpot, Hotel, TripDetail } from '../lib/types';
 import { buildDoorToDoorSchedule, getEntryCheckinKey } from '../lib/routeScheduler';
 import { getBasePinCoords, resolveNonOverlappingPositions } from '../lib/mapCoordinates';
 import { formatDuration, formatRp, ZONE_LABELS, type TripOriginAnchor } from '../lib/format';
-import { getDestinationArtKind, getDiningArtKind, MapLandmarkArt, type MapLandmarkArtKind } from './IllustratedMapIcons';
+import { getDestinationArtKind, getDiningArtKind, getLodgingArtKind, MapLandmarkArt, type MapLandmarkArtKind } from './IllustratedMapIcons';
 
 interface StepFinalMapProps {
   tripDetail: TripDetail;
@@ -182,7 +182,7 @@ export function StepFinalMap({
         zone: h.zone,
         x: hx,
         y: hy,
-        artKind: h.stars >= 5 ? 'hotel-grand' : 'hotel',
+        artKind: getLodgingArtKind(h),
         nightBadge: formatNightBadge(nights),
         subtitle: `${h.area} · ${formatNightBadge(nights)} · ${tripDetail.trip.hotelRooms} kamar`,
         priceText: `${formatRp(h.pricePerNight)} / mlm`,

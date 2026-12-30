@@ -17,10 +17,11 @@ import {
   BOGOR_HOTELS,
   BOGOR_TRANSPORT,
 } from '../server/shared/bogorCatalog.js';
+import { EXTRA_STAYS } from '../server/shared/extraStays.js';
 
 const allCities = [...CITIES, BOGOR_CITY];
 const allDests = [...DESTINATIONS, ...EXTRA_JOGJA_DESTINATIONS, ...BOGOR_DESTINATIONS];
-const allHotels = [...HOTELS, ...EXTRA_JOGJA_HOTELS, ...BOGOR_HOTELS];
+const allHotels = [...HOTELS, ...EXTRA_JOGJA_HOTELS, ...BOGOR_HOTELS, ...EXTRA_STAYS];
 const allDining = [...DINING_SPOTS, ...EXTRA_JOGJA_DINING, ...BOGOR_DINING];
 const allTransport = [...TRANSPORT_OPTIONS, ...BOGOR_TRANSPORT];
 

@@ -20,6 +20,8 @@ export type MapLandmarkArtKind =
   | 'tugu'
   | 'hotel'
   | 'hotel-grand'
+  | 'cabin'
+  | 'villa'
   | 'dining'
   | 'coffee'
   | 'gelato'
@@ -374,6 +376,34 @@ export function MapLandmarkArt({
           <path d="M22 27 L18 16 L23 14 L31 24 Z" fill="#c46b2f" stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       );
+    case 'cabin':
+      return (
+        <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="49" rx="26" ry="4.5" fill="#d8e6c2" stroke={stroke} strokeWidth="1.2" />
+          {/* Little pine tree beside cabin */}
+          <rect x="46" y="37" width="3.5" height="9" fill="#7a5131" />
+          <path d="M39 38 L47.7 21 L56.5 38 Z" fill="#4f7448" stroke={stroke} strokeWidth="1.1" strokeLinejoin="round" />
+          {/* Cute A-frame glamping cabin */}
+          <path d="M9 47 L26 14 L43 47 Z" fill="#c46b2f" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M14 47 L26 23 L38 47 Z" fill="#f7eedc" stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" />
+          {/* Warm glowing door/window */}
+          <rect x="22" y="35" width="8" height="12" rx="1" fill="#f3c563" stroke={stroke} strokeWidth="1" />
+          <circle cx="26" cy="29" r="2.6" fill="#f3c563" stroke={stroke} strokeWidth="0.9" />
+        </svg>
+      );
+    case 'villa':
+      return (
+        <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="49" rx="26" ry="4.5" fill="#dce6c6" stroke={stroke} strokeWidth="1.2" />
+          {/* Small blue private pool */}
+          <rect x="13" y="42" width="38" height="6" rx="2" fill="#89bdd1" stroke={stroke} strokeWidth="1" />
+          {/* Villa pavilion */}
+          <rect x="14" y="26" width="36" height="17" rx="1.5" fill="#fcf4e6" stroke={stroke} strokeWidth="1.3" />
+          <path d="M8 27 L24 14 H40 L56 27 Z" fill="#9a5a2a" stroke={stroke} strokeWidth="1.3" strokeLinejoin="round" />
+          <rect x="24" y="31" width="16" height="12" fill="#6b4428" stroke={stroke} strokeWidth="1" />
+          <line x1="32" y1="31" x2="32" y2="43" stroke="#f7eedc" strokeWidth="1.1" />
+        </svg>
+      );
     case 'station':
       return (
         <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
@@ -435,6 +465,13 @@ export function getDestinationArtKind(destId: string, category: string): MapLand
   if (category === 'Alam') return 'pine';
   if (category === 'Keluarga') return 'zoo';
   return 'museum';
+}
+
+export function getLodgingArtKind(stay: { name: string; stars: number; familyHighlights?: string[] }): MapLandmarkArtKind {
+  const hay = `${stay.name} ${(stay.familyHighlights || []).join(' ')}`.toLowerCase();
+  if (/(glamping|bobocabin|cabin|kabin|bubble|camp|yurt)/.test(hay)) return 'cabin';
+  if (/(villa|cottage|bungalow|resort)/.test(hay)) return 'villa';
+  return stay.stars >= 5 ? 'hotel-grand' : 'hotel';
 }
 
 export function getDiningArtKind(diningId: string): MapLandmarkArtKind {
