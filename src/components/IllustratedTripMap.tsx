@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   BedDouble,
@@ -258,6 +258,8 @@ export function IllustratedTripMap({
     initialLayer === 'hotels' && isJogja ? 'pusat' : 'populer',
   );
   const [hovered, setHovered] = useState<MapPinItem | null>(null);
+  const [focusedPinId, setFocusedPinId] = useState<string | null>(null);
+  const detailCardRef = useRef<HTMLDivElement | null>(null);
   const [measureMode, setMeasureMode] = useState(false);
   const [pointA, setPointA] = useState<MapPinItem | null>(null);
   const [pointB, setPointB] = useState<MapPinItem | null>(null);
@@ -270,8 +272,17 @@ export function IllustratedTripMap({
   const [mapStyle, setMapStyle] = useState<'street' | 'illustrated'>('street');
 
   useEffect(() => {
+    if (!focusedPinId) return;
+    const t = setTimeout(() => {
+      detailCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [focusedPinId]);
+
+  useEffect(() => {
     setLayer(initialLayer);
     setHovered(null);
+    setFocusedPinId(null);
     if (initialLayer === 'hotels' && isJogja) {
       setMapScope('pusat');
     }
@@ -601,11 +612,12 @@ export function IllustratedTripMap({
       }
       return;
     }
-    if (item.layer === 'station') return;
-    if (item.layer === 'destinations') onToggleDestination(item.id);
-    else if (item.layer === 'hotels') onToggleHotel(item.id);
-    else if (item.layer === 'dining') onToggleDining(item.id);
+    // Always open the Detail Card first so user can review HTM/rate/facilities before checking/selecting!
+    setFocusedPinId((prev) => (prev === item.id ? null : item.id));
+    setHovered(null);
   };
+
+  const focusedPin = focusedPinId ? pins.find((p) => p.id === focusedPinId) || null : null;
 
   const routeEstimate =
     pointA && pointB
@@ -1126,7 +1138,8 @@ export function IllustratedTripMap({
               lat: geo.lat,
               lng: geo.lng,
               selected,
-              active: isA || isB || hovered?.id === item.id,
+              // IMPORTANT: Never tie `active` to `hovered?.id` or Leaflet tears down the marker between mouseover & click!
+              active: isA || isB || focusedPinId === item.id,
               badgeText: isA ? 'A' : isB ? 'B' : undefined,
               badgeColor: isA ? '#1f4739' : isB ? '#c46b2f' : undefined,
               artKind: item.artKind,
@@ -1177,7 +1190,10 @@ export function IllustratedTripMap({
                   const found = pins.find((p) => p.id === id);
                   if (found) setHovered(found);
                 }}
-                onMapClick={() => setHovered(null)}
+                onMapClick={() => {
+                  setHovered(null);
+                  setFocusedPinId(null);
+                }}
               />
 
               {/* Subtle Legend Pill bottom-left */}
@@ -1196,8 +1212,8 @@ export function IllustratedTripMap({
                 </span>
               </div>
 
-              {/* Clean floating desktop hover card docked bottom-right so it never blocks hovered pin */}
-              {hovered && (
+              {/* Clean floating desktop hover card docked bottom-right (hidden while a pin Detail Card is open) */}
+              {hovered && !focusedPin && (
                 <div className="animate-popover pointer-events-none absolute bottom-5 right-5 z-[500] hidden w-72 overflow-hidden rounded-2xl border border-[#9fb0a5] bg-[#fffdf8] shadow-[0_14px_32px_rgba(23,38,32,0.24)] md:block lg:w-80">
                   {hovered.imageUrl ? (
                     <div className="relative h-28 w-full bg-[#e3e8e2]">
@@ -1235,6 +1251,9 @@ export function IllustratedTripMap({
                         </span>
                       ))}
                     </div>
+                    <p className="mt-2 border-t border-[#dde3dc] pt-1.5 text-[10px] font-bold text-[#1f4739]">
+                      Klik ikon untuk lihat detail &amp; ceklis pilihan
+                    </p>
                   </div>
                 </div>
               )}
@@ -1642,6 +1661,200 @@ export function IllustratedTripMap({
         </>
         )}
       </div>
+
+      {/* Interactive Pin Detail Card (opens when clicking/tapping ANY location on Peta Jalan or Ilustrasi!) */}
+      {focusedPin && (() => {
+        const selected = isSelectedItem(focusedPin);
+        const isDest = focusedPin.layer === 'destinations';
+        const isDine = focusedPin.layer === 'dining';
+        const isHotel = focusedPin.layer === 'hotels';
+        const isStation = focusedPin.layer === 'station';
+        const assignedDay = isDest || isDine
+          ? itemDayMap.get(`${isDest ? 'destination' : 'dining'}:${focusedPin.id}`)
+          : undefined;
+        const hotelNightsForPin = isHotel ? hotelNightMap.get(focusedPin.id) || [] : [];
+        const isAssignedActiveNight = isHotel && activeNightEntry?.hotelId === focusedPin.id;
+        const estFromAnchor = !isStation
+          ? estimateRouteBetween(
+              measureMode && pointA ? pointA.id : 'anchor-station',
+              measureMode && pointA ? pointA.zone : 'pusat',
+              focusedPin.id,
+              focusedPin.zone,
+              routeOpts,
+            )
+          : null;
+        const mapsUrl =
+          focusedPin.rawDest?.sourceUrl ||
+          focusedPin.rawHotel?.sourceUrl ||
+          focusedPin.rawDining?.sourceUrl ||
+          `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${focusedPin.label} ${cityName}`)}`;
+        const isCustom = focusedPin.id.startsWith('custom-place-');
+
+        return (
+          <div
+            ref={detailCardRef}
+            className="bubble-card border-2 border-[#1f4739] bg-[#fffdf8] p-3.5 shadow-[0_10px_28px_rgba(23,38,32,0.16)] sm:p-4"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              {focusedPin.imageUrl && (
+                <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-[#e3e8e2] sm:h-28 sm:w-36">
+                  <img
+                    src={focusedPin.imageUrl}
+                    alt={focusedPin.label}
+                    decoding="async"
+                    className="h-full w-full object-cover object-[50%_35%]"
+                  />
+                  <span className="absolute left-2 top-2 rounded-full bg-[#172620]/85 px-2 py-0.5 text-[10px] font-bold text-[#fffdf8]">
+                    {focusedPin.category}
+                  </span>
+                  <span className="num-tabular absolute bottom-2 right-2 rounded-full bg-[#fffdf8]/95 px-2.5 py-0.5 text-xs font-extrabold text-[#1f4739]">
+                    {focusedPin.priceLabel}
+                  </span>
+                </div>
+              )}
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {!focusedPin.imageUrl && (
+                        <span className="rounded-full bg-[#e9e7de] px-2 py-0.5 text-[10px] font-bold text-[#172620]">
+                          {focusedPin.category}
+                        </span>
+                      )}
+                      {selected && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#dce9d5] px-2 py-0.5 text-[10px] font-extrabold text-[#2b4732]">
+                          <Check className="h-3 w-3 stroke-[3]" />
+                          {isHotel
+                            ? formatNightBadge(hotelNightsForPin)
+                            : assignedDay
+                              ? `Terpilih · Hari ${assignedDay.day}`
+                              : 'Dipilih'}
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="mt-1 text-base font-extrabold leading-snug text-[#172620]">
+                      {focusedPin.label}
+                    </h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFocusedPinId(null)}
+                    className="shrink-0 cursor-pointer rounded-full p-1.5 text-[#5d6e66] hover:bg-[#e4ece7]"
+                    aria-label="Tutup detail lokasi"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {focusedPin.priceSub && (
+                  <p className="num-tabular mt-0.5 text-xs font-semibold text-[#9a4f1c]">{focusedPin.priceSub}</p>
+                )}
+
+                <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[#3c4e46]">
+                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2b6e52]" />
+                  <span>{focusedPin.extraLine}</span>
+                </p>
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {focusedPin.badges.map((b) => (
+                    <span
+                      key={b}
+                      className="rounded-full bg-[#f3f1e9] px-2.5 py-0.5 text-[11px] font-medium text-[#3c4e46]"
+                    >
+                      {b}
+                    </span>
+                  ))}
+                </div>
+
+                {estFromAnchor && (
+                  <p className="num-tabular mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#f9f1de] px-3 py-1 text-[11px] font-bold text-[#5a410b]">
+                    <Route className="h-3.5 w-3.5 shrink-0" />
+                    {measureMode && pointA ? `Dari ${pointA.shortLabel}: ` : `Dari ${anchorShortLabel}: `}
+                    ±{formatKm(estFromAnchor.distanceKm)} · ±{formatTravelMin(estFromAnchor.carMinutes)} mobil
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Action Footer: Explicit Check / Select button + Edit / Maps / Delete */}
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#dde3dc] pt-3">
+              {!isStation && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isDest) onToggleDestination(focusedPin.id);
+                    else if (isHotel) onToggleHotel(focusedPin.id);
+                    else if (isDine) onToggleDining(focusedPin.id);
+                  }}
+                  className={`bubble-pill inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-colors sm:flex-none ${
+                    isHotel
+                      ? isAssignedActiveNight
+                        ? 'border border-[#9fb592] bg-[#e7f1ec] text-[#2b4732] hover:bg-[#dce9d5]'
+                        : 'bg-[#2b6e52] text-white shadow-[0_3px_0_#1d4b37] hover:bg-[#1f533d]'
+                      : assignedDay?.day === activeDay
+                        ? 'border border-[#9fb592] bg-[#e7f1ec] text-[#2b4732] hover:bg-[#dce9d5]'
+                        : 'bg-[#2b6e52] text-white shadow-[0_3px_0_#1d4b37] hover:bg-[#1f533d]'
+                  }`}
+                >
+                  <Check className="h-4 w-4 stroke-[2.8]" />
+                  {isHotel
+                    ? isAssignedActiveNight
+                      ? `Batal dari Malam ${activeNight}`
+                      : `Pilih untuk Malam ${activeNight}`
+                    : assignedDay?.day === activeDay
+                      ? `Terpilih di Hari ${activeDay} · Batal`
+                      : assignedDay
+                        ? `Pindah ke Hari ${activeDay}`
+                        : `Pilih ke Hari ${activeDay}`}
+                </button>
+              )}
+
+              {isHotel && nightsCount > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onApplyHotelAllNights(focusedPin.id)}
+                  className="bubble-pill cursor-pointer rounded-full border border-[#cbb06c] bg-[#f9f1de] px-3 py-2 text-xs font-bold text-[#5a410b] hover:bg-[#f2e6cf]"
+                >
+                  Semua {nightsCount} mlm
+                </button>
+              )}
+
+              {onEditItem && !isStation && (
+                <button
+                  type="button"
+                  onClick={() => onEditItem(focusedPin)}
+                  className="bubble-pill inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#ccd3cb] bg-[#fffdf8] px-3 py-2 text-xs font-bold text-[#3c4e46] hover:bg-[#e4ece7]"
+                >
+                  <Pencil className="h-3.5 w-3.5" /> Edit Harga
+                </button>
+              )}
+
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bubble-pill inline-flex items-center gap-1 rounded-full border border-[#ccd3cb] bg-[#fffdf8] px-3 py-2 text-xs font-bold text-[#1f4739] hover:bg-[#e4ece7]"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Maps
+              </a>
+
+              {isCustom && onDeleteCustomPlace && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteCustomPlace(focusedPin.id);
+                    setFocusedPinId(null);
+                  }}
+                  className="bubble-pill ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#e7c2c2] bg-[#fffdf8] px-3 py-2 text-xs font-bold text-[#9e2a2b] hover:bg-[#fcecec]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Hapus
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Combined Selected Tray */}
       <div className="rounded-lg border border-[#ccd3cb] bg-[#fffdf8] p-4">

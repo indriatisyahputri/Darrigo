@@ -133,8 +133,8 @@ function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
     : '';
 
   const html = `
-    <div class="darrigo-street-pin" style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-55%);pointer-events:auto;">
-      <div style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
+    <div class="darrigo-street-pin" style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-55%);pointer-events:auto;cursor:pointer;">
+      <div class="darrigo-pin-circle" style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
         ${pinIconSvg(pin.kind, pin.artKind)}
         ${topLeftBadge}
         ${checkBadge}
@@ -206,7 +206,6 @@ export function RealStreetMap({
       zoomControl: true,
       attributionControl: true,
       scrollWheelZoom: false,
-      tapHold: false,
     });
 
     // Esri World Street Map: free, zero API key, warm cream/green Google-Maps-style roads & ZERO noisy shop/bank POIs!
