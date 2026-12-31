@@ -117,11 +117,11 @@ function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
       ? 'box-shadow:0 0 0 3px rgba(43,110,82,0.35),0 4px 10px rgba(0,0,0,0.22);'
       : 'box-shadow:0 3px 9px rgba(0,0,0,0.22);';
 
-  const size = showLabel || pin.active || pin.selected || pin.checked || pin.kind === 'station' ? 34 : 28;
-  const iconW = showLabel ? 144 : size + 12;
-  const iconH = showLabel ? size + 30 : size + 12;
+  const size = showLabel || pin.active || pin.selected || pin.checked || pin.kind === 'station' ? 32 : 26;
+  const iconW = showLabel ? 124 : size + 10;
+  const iconH = showLabel ? size + 28 : size + 10;
   const anchorX = Math.round(iconW / 2);
-  const anchorY = Math.round(size / 2 + 6);
+  const anchorY = Math.round(size / 2 + 5);
 
   const topLeftBadge = pin.badgeText
     ? `<span style="position:absolute;left:-7px;top:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:9999px;background:${pin.badgeColor || '#1f4739'};color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,0.25);white-space:nowrap;">${escapeHtml(pin.badgeText)}</span>`
@@ -133,11 +133,11 @@ function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
       : '';
 
   const pillHtml = showLabel
-    ? `<div class="darrigo-pin-pill" style="pointer-events:auto;margin-top:3px;max-width:136px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9999px;padding:1px 7px;font-size:10px;font-weight:800;line-height:1.35;background:${palette.pillBg};color:${palette.pillText};border:1px solid ${palette.pillBorder};box-shadow:0 2px 6px rgba(0,0,0,0.16);">${escapeHtml(pin.label)}</div>`
+    ? `<div class="darrigo-pin-pill" style="pointer-events:auto;margin-top:2px;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9999px;padding:1px 6px;font-size:9.5px;font-weight:800;line-height:1.3;background:${palette.pillBg};color:${palette.pillText};border:1px solid ${palette.pillBorder};box-shadow:0 2px 6px rgba(0,0,0,0.16);">${escapeHtml(pin.label)}</div>`
     : '';
 
   const html = `
-    <div class="darrigo-street-pin" role="button" tabindex="0" style="width:${iconW}px;height:${iconH}px;padding-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;cursor:pointer;">
+    <div class="darrigo-street-pin" role="button" tabindex="0" style="width:${iconW}px;height:${iconH}px;padding-top:5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;cursor:pointer;">
       <div class="darrigo-pin-circle" style="pointer-events:auto;position:relative;width:${size}px;height:${size}px;flex-shrink:0;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
         ${pinIconSvg(pin.kind, pin.artKind)}
         ${topLeftBadge}
@@ -175,11 +175,14 @@ export function RealStreetMap({
   const lastPinClickAtRef = useRef<number>(0);
   const zoomRef = useRef<number>(fallbackZoom);
   const pinsRef = useRef<StreetMapPin[]>(pins);
+  const alwaysShowLabelsRef = useRef<boolean>(alwaysShowLabels);
+  const renderMarkersRef = useRef<() => void>(() => {});
   const onPinClickRef = useRef(onPinClick);
   const onPinHoverRef = useRef(onPinHover);
   const onMapClickRef = useRef(onMapClick);
 
   pinsRef.current = pins;
+  alwaysShowLabelsRef.current = alwaysShowLabels;
   onPinClickRef.current = onPinClick;
   onPinHoverRef.current = onPinHover;
   onMapClickRef.current = onMapClick;
@@ -228,15 +231,48 @@ export function RealStreetMap({
       const group = markersLayerRef.current;
       if (!group) return;
       group.clearLayers();
-      const showAllLabels = alwaysShowLabels || zoomRef.current >= 13 || pinsRef.current.length <= 12;
+      const allPins = pinsRef.current;
+      const forceAll = alwaysShowLabelsRef.current || zoomRef.current >= 14 || allPins.length <= 12;
 
-      pinsRef.current.forEach((pin) => {
-        const showLabel =
-          showAllLabels ||
-          Boolean(pin.active || pin.selected || pin.checked || pin.badgeText || pin.kind === 'station');
+      // Smart screen-space collision detection: always show priority pins + as many place names
+      // as fit cleanly on mobile/desktop without overlapping pills!
+      const isPriority = (p: StreetMapPin) =>
+        Boolean(p.active || p.selected || p.checked || p.badgeText || p.kind === 'station');
+      const sorted = [...allPins].sort((a, b) => Number(isPriority(b)) - Number(isPriority(a)));
+      const labelBoxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
+      const showLabelIds = new Set<string>();
+
+      sorted.forEach((pin) => {
+        if (forceAll || isPriority(pin)) {
+          showLabelIds.add(pin.id);
+          const pt = map.latLngToContainerPoint([pin.lat, pin.lng]);
+          labelBoxes.push({ x1: pt.x - 54, y1: pt.y - 16, x2: pt.x + 54, y2: pt.y + 34 });
+          return;
+        }
+        const pt = map.latLngToContainerPoint([pin.lat, pin.lng]);
+        const box = { x1: pt.x - 52, y1: pt.y - 14, x2: pt.x + 52, y2: pt.y + 32 };
+        const overlaps = labelBoxes.some(
+          (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2),
+        );
+        if (!overlaps) {
+          showLabelIds.add(pin.id);
+          labelBoxes.push(box);
+        }
+      });
+
+      allPins.forEach((pin) => {
+        const showLabel = showLabelIds.has(pin.id);
         const marker = L.marker([pin.lat, pin.lng], {
           icon: createPinIcon(pin, showLabel),
-          zIndexOffset: pin.active ? 1000 : pin.checked || pin.selected ? 500 : pin.kind === 'station' ? 400 : 100,
+          zIndexOffset: pin.active
+            ? 1000
+            : pin.checked || pin.selected
+              ? 600
+              : showLabel
+                ? 300
+                : pin.kind === 'station'
+                  ? 400
+                  : 100,
         });
         marker.on('click', (e) => {
           lastPinClickAtRef.current = Date.now();
@@ -252,6 +288,8 @@ export function RealStreetMap({
         marker.addTo(group);
       });
     };
+
+    renderMarkersRef.current = drawMarkers;
 
     map.on('zoomend', () => {
       zoomRef.current = map.getZoom();
@@ -311,36 +349,12 @@ export function RealStreetMap({
     }
   }, [fitKey, fitPoints]);
 
-  // Render markers cleanly (auto-decluttering pills at zoomed-out city view)
+  // Render markers cleanly using smart screen-space collision decluttering
   useEffect(() => {
-    const group = markersLayerRef.current;
     const map = mapRef.current;
-    if (!group || !map) return;
+    if (!map) return;
     zoomRef.current = map.getZoom();
-    group.clearLayers();
-    const showAllLabels = alwaysShowLabels || zoomRef.current >= 13 || pins.length <= 12;
-
-    pins.forEach((pin) => {
-      const showLabel =
-        showAllLabels ||
-        Boolean(pin.active || pin.selected || pin.checked || pin.badgeText || pin.kind === 'station');
-      const marker = L.marker([pin.lat, pin.lng], {
-        icon: createPinIcon(pin, showLabel),
-        zIndexOffset: pin.active ? 1000 : pin.checked || pin.selected ? 500 : pin.kind === 'station' ? 400 : 100,
-      });
-      marker.on('click', (e) => {
-        lastPinClickAtRef.current = Date.now();
-        L.DomEvent.stopPropagation(e);
-        onPinClickRef.current(pin.id);
-      });
-      marker.on('mouseover', () => {
-        onPinHoverRef.current?.(pin.id);
-      });
-      marker.on('mouseout', () => {
-        onPinHoverRef.current?.(null);
-      });
-      marker.addTo(group);
-    });
+    renderMarkersRef.current();
   }, [pins, alwaysShowLabels]);
 
   // Render real road polylines (OSRM driving geometry with graceful straight dashed fallback)
