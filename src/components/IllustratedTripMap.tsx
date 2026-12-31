@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   BedDouble,
@@ -259,7 +259,6 @@ export function IllustratedTripMap({
   );
   const [hovered, setHovered] = useState<MapPinItem | null>(null);
   const [focusedPinId, setFocusedPinId] = useState<string | null>(null);
-  const detailCardRef = useRef<HTMLDivElement | null>(null);
   const [measureMode, setMeasureMode] = useState(false);
   const [pointA, setPointA] = useState<MapPinItem | null>(null);
   const [pointB, setPointB] = useState<MapPinItem | null>(null);
@@ -270,14 +269,6 @@ export function IllustratedTripMap({
   const [hotelStarFilter, setHotelStarFilter] = useState('all');
   const [lodgingTypeFilter, setLodgingTypeFilter] = useState('all');
   const [mapStyle, setMapStyle] = useState<'street' | 'illustrated'>('street');
-
-  useEffect(() => {
-    if (!focusedPinId) return;
-    const t = setTimeout(() => {
-      detailCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 60);
-    return () => clearTimeout(t);
-  }, [focusedPinId]);
 
   useEffect(() => {
     setLayer(initialLayer);
@@ -1183,6 +1174,7 @@ export function IllustratedTripMap({
                   if (found) handlePinClick(found);
                 }}
                 onPinHover={(id) => {
+                  if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
                   if (!id) {
                     setHovered(null);
                     return;
@@ -1691,10 +1683,8 @@ export function IllustratedTripMap({
         const isCustom = focusedPin.id.startsWith('custom-place-');
 
         return (
-          <div
-            ref={detailCardRef}
-            className="bubble-card border-2 border-[#1f4739] bg-[#fffdf8] p-3.5 shadow-[0_10px_28px_rgba(23,38,32,0.16)] sm:p-4"
-          >
+          <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 max-h-[72dvh] overflow-y-auto md:bottom-6 md:left-auto md:right-6 md:w-[430px] md:max-w-[calc(100vw-3rem)]">
+            <div className="bubble-card border-2 border-[#1f4739] bg-[#fffdf8] p-3.5 shadow-[0_16px_40px_rgba(23,38,32,0.3)] sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
               {focusedPin.imageUrl && (
                 <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-[#e3e8e2] sm:h-28 sm:w-36">
@@ -1851,6 +1841,7 @@ export function IllustratedTripMap({
                   <Trash2 className="h-3.5 w-3.5" /> Hapus
                 </button>
               )}
+            </div>
             </div>
           </div>
         );

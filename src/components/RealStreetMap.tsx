@@ -118,6 +118,10 @@ function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
       : 'box-shadow:0 3px 9px rgba(0,0,0,0.22);';
 
   const size = showLabel || pin.active || pin.selected || pin.checked || pin.kind === 'station' ? 34 : 28;
+  const iconW = showLabel ? 144 : size + 12;
+  const iconH = showLabel ? size + 30 : size + 12;
+  const anchorX = Math.round(iconW / 2);
+  const anchorY = Math.round(size / 2 + 6);
 
   const topLeftBadge = pin.badgeText
     ? `<span style="position:absolute;left:-7px;top:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:9999px;background:${pin.badgeColor || '#1f4739'};color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,0.25);white-space:nowrap;">${escapeHtml(pin.badgeText)}</span>`
@@ -129,12 +133,12 @@ function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
       : '';
 
   const pillHtml = showLabel
-    ? `<div style="margin-top:3px;max-width:136px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9999px;padding:1px 7px;font-size:10px;font-weight:800;line-height:1.35;background:${palette.pillBg};color:${palette.pillText};border:1px solid ${palette.pillBorder};box-shadow:0 2px 6px rgba(0,0,0,0.16);">${escapeHtml(pin.label)}</div>`
+    ? `<div class="darrigo-pin-pill" style="pointer-events:auto;margin-top:3px;max-width:136px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9999px;padding:1px 7px;font-size:10px;font-weight:800;line-height:1.35;background:${palette.pillBg};color:${palette.pillText};border:1px solid ${palette.pillBorder};box-shadow:0 2px 6px rgba(0,0,0,0.16);">${escapeHtml(pin.label)}</div>`
     : '';
 
   const html = `
-    <div class="darrigo-street-pin" style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-55%);pointer-events:auto;cursor:pointer;">
-      <div class="darrigo-pin-circle" style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
+    <div class="darrigo-street-pin" role="button" tabindex="0" style="width:${iconW}px;height:${iconH}px;padding-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;cursor:pointer;">
+      <div class="darrigo-pin-circle" style="pointer-events:auto;position:relative;width:${size}px;height:${size}px;flex-shrink:0;border-radius:9999px;background:${palette.bg};color:#fff;border:2.5px solid ${palette.ring};display:flex;align-items:center;justify-content:center;transition:transform 140ms ease;${activeStyle}">
         ${pinIconSvg(pin.kind, pin.artKind)}
         ${topLeftBadge}
         ${checkBadge}
@@ -146,8 +150,8 @@ function createPinIcon(pin: StreetMapPin, showLabel: boolean): L.DivIcon {
   return L.divIcon({
     html,
     className: 'darrigo-div-icon',
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
+    iconSize: [iconW, iconH],
+    iconAnchor: [anchorX, anchorY],
   });
 }
 
@@ -168,6 +172,7 @@ export function RealStreetMap({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const linesLayerRef = useRef<L.LayerGroup | null>(null);
   const lastFitKeyRef = useRef<string>('');
+  const lastPinClickAtRef = useRef<number>(0);
   const zoomRef = useRef<number>(fallbackZoom);
   const pinsRef = useRef<StreetMapPin[]>(pins);
   const onPinClickRef = useRef(onPinClick);
@@ -234,6 +239,7 @@ export function RealStreetMap({
           zIndexOffset: pin.active ? 1000 : pin.checked || pin.selected ? 500 : pin.kind === 'station' ? 400 : 100,
         });
         marker.on('click', (e) => {
+          lastPinClickAtRef.current = Date.now();
           L.DomEvent.stopPropagation(e);
           onPinClickRef.current(pin.id);
         });
@@ -252,7 +258,10 @@ export function RealStreetMap({
       drawMarkers();
     });
 
-    map.on('click', () => {
+    map.on('click', (e) => {
+      const target = e.originalEvent?.target as HTMLElement | null;
+      if (Date.now() - lastPinClickAtRef.current < 260) return;
+      if (target?.closest?.('.darrigo-street-pin')) return;
       onMapClickRef.current?.();
     });
 
@@ -320,6 +329,7 @@ export function RealStreetMap({
         zIndexOffset: pin.active ? 1000 : pin.checked || pin.selected ? 500 : pin.kind === 'station' ? 400 : 100,
       });
       marker.on('click', (e) => {
+        lastPinClickAtRef.current = Date.now();
         L.DomEvent.stopPropagation(e);
         onPinClickRef.current(pin.id);
       });

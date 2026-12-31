@@ -109,6 +109,7 @@
 .darrigo-div-icon {
   background: transparent !important;
   border: none !important;
+  pointer-events: none !important;
 }
 .darrigo-street-pin:hover {
   z-index: 999;
